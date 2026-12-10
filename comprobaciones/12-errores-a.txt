@@ -1,0 +1,11 @@
+$ go run programa.go
+4 <nil>
+0 7 es impar
+12 <nil>
+false
+0 strconv.Atoi: parsing "tres": invalid syntax
+5 <nil>
+true false
+mesa 2: no está en la carta | mesa 2: no está en la carta
+<nil> cerrado desde las 23
+(código 0)

@@ -1,0 +1,5 @@
+$ go run programa.go
+true sábado: mesa 4: solo quedan 3 de croquetas
+40 <nil>
+pulpo: no está en la carta false
+(código 0)

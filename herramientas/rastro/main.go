@@ -627,7 +627,9 @@ func main() {
 	redir := proc.OutputRedirect{Path: r.salida}
 	l, c := service.ListenerPipe()
 	s := rpccommon.NewServer(&service.Config{Listener: l, ProcessArgs: []string{os.Args[1]}, APIVersion: 2,
-		Debugger: debugger.Config{WorkingDir: ".", Backend: "native", Stdout: redir, Stderr: redir}})
+		// sin direcciones al azar: algunas cosas que Go monta al ejecutar (como la tabla de métodos de un
+		// error metido en otro) van a memoria del sistema, que sin esto cambiaría en cada ejecución
+		Debugger: debugger.Config{WorkingDir: ".", Backend: "native", DisableASLR: true, Stdout: redir, Stderr: redir}})
 	falla(s.Run())
 	r.cl = rpc2.NewClientFromConn(c)
 	for i := range r.lineas {
