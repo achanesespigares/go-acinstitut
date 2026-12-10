@@ -268,7 +268,7 @@ Comprobado con Go 1.27, Python 3.13 y Rust 1.97. En Go, `7 / 2.0` da 3.5 porque 
 {"libro":"c","ruta":"/capitulos/compilar","texto":"El mismo camino, con GCC, y las cuatro etapas que hay entre el texto y el ejecutable."},
 {"libro":"rust","ruta":"/capitulos/compilar","texto":"Un compilador que tarda más y comprueba mucho más: una lista de despegue, punto por punto."},
 {"libro":"cpp","texto":"Los programas gigantes que tardaban 45 minutos en compilar eran de C++. Aquí se ve por qué."},
-{"libro":"haskell","texto":"El otro extremo: un lenguaje en el que escribir en la terminal es un asunto muy serio."}
+{"libro":"haskell","ruta":"/capitulos/ghci","texto":"El otro extremo: un lenguaje en el que escribir en la terminal es un asunto muy serio."}
 ]}
 ```
 

@@ -296,7 +296,7 @@ Comprobado con Go 1.27, Python 3.13 y Rust 1.97. Tres respuestas a la misma preg
 {"libro":"python","ruta":"/capitulos/variables-asignacion","texto":"Aquí no hay cuencos, sino etiquetas: el mismo nombre puede pegarse hoy a un número y mañana a un texto."},
 {"libro":"rust","ruta":"/capitulos/variables","texto":"Una variable que, si no dices lo contrario, no puede variar."},
 {"libro":"cpp","texto":"Hereda los cuencos de C, y añade `constexpr`: cuentas hechas antes de ejecutar."},
-{"libro":"haskell","texto":"Aquí nada varía: ni siquiera hay un `=` que cambie un valor."}
+{"libro":"haskell","ruta":"/capitulos/nombres","texto":"Aquí nada varía: ni siquiera hay un `=` que cambie un valor."}
 ]}
 ```
 

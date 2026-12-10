@@ -2,7 +2,7 @@
 
 Libro interactivo para aprender Go viendo cómo piensa cada programa: línea a línea, con la memoria a la vista y cada goroutine en su carril. De Antonio Chanes Espigares, con la marca AC Institut. Se lee en **https://go.antonychanes.com**.
 
-Es parte de la colección «Mirar y ver», con los libros de Python, R, Julia, SageMath, Lean 4, MATLAB, SQL, C y Rust. Hecho con Jupyter Book 2 (MyST).
+Es parte de la colección «Mirar y ver», con los libros de Python, R, Julia, SageMath, Lean 4, MATLAB, SQL, C, Rust y Haskell. Hecho con Jupyter Book 2 (MyST).
 
 ## Comprobado con Go de verdad
 

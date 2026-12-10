@@ -3,7 +3,7 @@ title: Mirar y ver · Go
 subtitle: cómo piensa tu código
 ---
 
-Un libro para aprender Go viendo cómo piensa cada programa: línea a línea, con la memoria a la vista y **con todo lo que hace a la vez puesto en fila, carril por carril**. Es parte de una colección, con los libros de Python, R, Julia, SageMath, Lean 4, MATLAB, SQL, C y Rust, y está hecho con el mismo método. Cada idea parte de una situación cotidiana, se construye con código y se comprueba visualizando la ejecución.
+Un libro para aprender Go viendo cómo piensa cada programa: línea a línea, con la memoria a la vista y **con todo lo que hace a la vez puesto en fila, carril por carril**. Es parte de una colección, con los libros de Python, R, Julia, SageMath, Lean 4, MATLAB, SQL, C, Rust y Haskell, y está hecho con el mismo método. Cada idea parte de una situación cotidiana, se construye con código y se comprueba visualizando la ejecución.
 
 Piensa en un restaurante un sábado por la noche. La cocina prepara tres platos mientras la sala toma nota en dos mesas, y alguien friega. Nadie espera a que otro acabe para empezar lo suyo. Y, sin embargo, los platos llegan a su mesa, porque hay un sitio en el que todos se encuentran: el pasaplatos.
 
