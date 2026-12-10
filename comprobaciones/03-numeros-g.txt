@@ -1,0 +1,3 @@
+$ go run programa.go
++Inf -Inf NaN false
+(código 0)

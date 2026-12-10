@@ -1,0 +1,5 @@
+$ go run programa.go
+-3 21 4 -3
+44 true
+fallos del detective: 0
+(código 0)
