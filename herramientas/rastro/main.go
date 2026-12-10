@@ -56,6 +56,7 @@ type Variable struct {
 	Escapa    bool       `json:"escapa,omitempty"`
 	Linea     int64      `json:"linea,omitempty"`
 	Elementos []Variable `json:"elementos,omitempty"`
+	Debajo    []string   `json:"debajo,omitempty"` // un slice de enteros: todo el array de debajo, hasta cap
 	Pares     []Par      `json:"pares,omitempty"`
 	Dentro    *Variable  `json:"dentro,omitempty"`
 }
@@ -204,6 +205,7 @@ func (r *rastreador) variable(v api.Variable, hondo int) Variable {
 		o.Clase, o.Texto, o.Len, o.Ptr = "string", &t, &n, uint64(v.Base)
 	case k == reflect.Slice:
 		o.Clase, o.Len, o.Cap, o.Ptr, o.Elementos = "slice", &n, &c, uint64(v.Base), hijos()
+		o.Debajo = r.debajo(o.Tipo, o.Ptr, c)
 	case k == reflect.Array:
 		o.Clase, o.Len, o.Elementos = "array", &n, hijos()
 	case k == reflect.Struct:
@@ -249,6 +251,34 @@ func (r *rastreador) variable(v api.Variable, hondo int) Variable {
 		o.Clase, o.Valor = "otro", v.Value
 	}
 	return o
+}
+
+// debajo lee el array que hay debajo de un slice de enteros, también los huecos que aún no se ven
+// (de len a cap): así se ve dónde pondrá append lo siguiente.
+func (r *rastreador) debajo(tipo string, ptr uint64, c int64) []string {
+	tam := map[string]int{"[]int": 8, "[]int64": 8, "[]uint64": 8, "[]int32": 4, "[]rune": 4, "[]uint32": 4, "[]int16": 2, "[]uint16": 2, "[]int8": 1, "[]uint8": 1, "[]byte": 1}[tipo]
+	if tam == 0 || ptr == 0 || c <= 0 || c > 64 {
+		return nil
+	}
+	b, _, err := r.cl.ExamineMemory(ptr, int(c)*tam)
+	if err != nil || len(b) < int(c)*tam {
+		return nil
+	}
+	con := !strings.Contains(tipo, "uint") && tipo != "[]byte"
+	out := []string{}
+	for i := 0; i < int(c); i++ {
+		x := b[i*tam : (i+1)*tam]
+		var u uint64
+		for j := tam - 1; j >= 0; j-- {
+			u = u<<8 | uint64(x[j])
+		}
+		if con {
+			out = append(out, strconv.FormatInt(int64(u<<(64-8*tam))>>(64-8*tam), 10))
+		} else {
+			out = append(out, strconv.FormatUint(u, 10))
+		}
+	}
+	return out
 }
 
 func clave(v Variable) string {

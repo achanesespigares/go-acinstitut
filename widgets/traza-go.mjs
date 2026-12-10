@@ -59,6 +59,13 @@ pre.tc-term .lee{ color:#F2D38A; }
 .tc-el .dir{ color:var(--banda); font-size:11.5px; }
 .tc-el .off{ color:var(--banda); font-size:11.5px; min-width:3.5ch; }
 .tc-el.cambia{ background:var(--sisuave); }
+.tc-ven{ margin-top:6px; }
+.tc-ven .fila{ display:flex; flex-wrap:wrap; gap:3px; }
+.tc-ven .cel{ min-width:34px; text-align:center; font:700 13px/1.2 var(--mono); border:2px solid var(--acento); border-radius:3px; padding:4px 3px 2px; background:#fff; }
+.tc-ven .cel.fuera{ border:1.5px dashed var(--filete); color:var(--banda); font-weight:400; background:transparent; }
+.tc-ven .cel.cambia{ background:var(--sisuave); color:var(--si); }
+.tc-ven .cel i{ display:block; font:400 10px/1.2 var(--mono); color:var(--banda); font-style:normal; margin-top:2px; }
+.tc-ven .pie{ font:400 11.5px/1.5 var(--mono); color:var(--banda); margin-top:3px; }
 .tc-el.cambia .vl{ color:var(--si); }
 .tc-var.cambia{ background:var(--sisuave); }
 .tc-var.cambia .vl{ color:var(--si); }
@@ -220,9 +227,22 @@ function dibuja(el, C, D) {
   }
 
   // ── la memoria: cada goroutine con su pila ──
-  const varHtml = (v, ant, tapada) => {
+  // un slice: la ventana (de 0 a len) sobre el array de debajo (hasta cap)
+  const ventana = (v, ant, comparte) => '<div class="tc-ven"><div class="fila">' + v.debajo.map((x, i) =>
+      '<span class="cel' + (i >= v.len ? " fuera" : "") + (ant && ant.debajo && ant.ptr === v.ptr && ant.debajo[i] !== x && i < v.len ? " cambia" : "") + '">' + esc(i < v.len ? x : "·") + "<i>" + i + "</i></span>").join("") + "</div>" +
+    '<div class="pie">len ' + v.len + " · cap " + v.cap + " · array de debajo en " + hex(v.ptr) + (comparte ? "<br>" + comparte : "") + "</div></div>";
+  const TAM = { "[]int": 8, "[]int64": 8, "[]uint64": 8, "[]int32": 4, "[]rune": 4, "[]uint32": 4, "[]int16": 2, "[]uint16": 2, "[]int8": 1, "[]uint8": 1, "[]byte": 1 };
+  function comparten(vs, fuera) {   // qué slices miran el array de otro slice (de este marco o de los de debajo), y desde dónde
+    const o = {};
+    vs.forEach((v, j) => { if (!v.debajo) return; const t = TAM[v.tipo];
+      const mira = (u, antes) => u !== v && u.debajo && TAM[u.tipo] === t && u.ptr <= v.ptr && v.ptr < u.ptr + u.cap * t && (u.ptr < v.ptr || antes);
+      const u = vs.find((u, h) => mira(u, h < j)), w = !u && fuera.find(f => mira(f.v, true)), x = u || (w && w.v);
+      if (x) o[j] = "el mismo array que " + x.nombre + (w ? " de " + w.fn : "") + (v.ptr > x.ptr ? ", desde su posición " + (v.ptr - x.ptr) / t : ""); });
+    return o;
+  }
+  const varHtml = (v, ant, tapada, comparte) => {
     const t = texto(v), cambia = ant === undefined ? "" : ant === null ? " nueva" : texto(ant) !== t ? " cambia" : "";
-    const ls = ["slice", "array", "struct"].includes(v.clase) && (v.elementos || []).length ? '<div class="tc-elems">' + v.elementos.map((e, i) =>
+    const ls = v.debajo ? ventana(v, ant, comparte) : ["slice", "array", "struct"].includes(v.clase) && (v.elementos || []).length ? '<div class="tc-elems">' + v.elementos.map((e, i) =>
       '<div class="tc-el"><span class="ix">' + esc(e.nombre || "[" + i + "]") + '</span><span class="vl">' + esc(texto(e)) + '</span><span class="dir">' + hex(e.dir) + "</span></div>").join("") + "</div>" : "";
     return '<div class="tc-var' + cambia + '"><div class="l1"><span class="nm">' + esc(v.nombre) + '</span><span class="ty">' + esc(v.tipo) + '</span><span class="vl">' + esc(t) + "</span>" + (tapada ? '<span class="nota">tapada</span>' : "") + "</div>" +
       '<div class="l2"><span>' + hex(v.dir) + '</span><span class="bytes">' + bytesHtml(v.bytes) + "</span></div>" + ls + "</div>";
@@ -231,7 +251,7 @@ function dibuja(el, C, D) {
     return g.pila.map((m, i) => {
       const a = ant && ant.pila[ant.pila.length - (g.pila.length - i)], mismo = a && a.funcion === m.funcion;
       return '<div class="tc-marco' + (i ? " viejo" : "") + '"><div class="tc-marco-cab"><span>' + esc(m.funcion) + "</span><span>línea " + m.linea + "</span></div>" +
-        (m.variables.length ? m.variables.map((v, j) => varHtml(v, k === 0 ? undefined : mismo ? a.variables.find(x => x.nombre === v.nombre && x.linea === v.linea) || null : null, m.variables.some((u, h) => h > j && u.nombre === v.nombre))).join("") : '<div class="tc-var"><span class="tc-vacio">sin variables</span></div>') +
+        (m.variables.length ? (cmp => m.variables.map((v, j) => varHtml(v, k === 0 ? undefined : mismo ? a.variables.find(x => x.nombre === v.nombre && x.linea === v.linea) || null : null, m.variables.some((u, h) => h > j && u.nombre === v.nombre), cmp[j])).join(""))(comparten(m.variables, g.pila.slice(i + 1).flatMap(f => f.variables.map(v => ({ v, fn: f.funcion }))))) : '<div class="tc-var"><span class="tc-vacio">sin variables</span></div>') +
         (m.pendiente ? '<div class="tc-pend"><b>Pendiente, para cuando acabe</b>' + m.pendiente.map(l => esc(pendiente(l))).join("<br>") + "</div>" : "") + "</div>";
     }).join("");
   }
@@ -320,16 +340,37 @@ function dibuja(el, C, D) {
       if (a && a.funcion === b.funcion && pn.length <= pa.length) {
         const nuevas = b.variables.filter(v => !a.variables.some(u => u.nombre === v.nombre && u.linea === v.linea));
         const otras = b.variables.filter(v => { const u = a.variables.find(u => u.nombre === v.nombre && u.linea === v.linea); return u && texto(u) !== texto(v); });
+        const cp = lineas[ant.linea - 1].match(/^\s*(\w+)\s*:?=\s*(\w+)\s*$/), copiaDe = cp && b.variables.find(u => u.nombre === cp[2] && u.clase === "array");
+        if (copiaDe && nuevas.length === 1 && nuevas[0].nombre === cp[1]) { x.push("Aparece " + cod(cp[1]) + ": una copia entera de " + cod(cp[2]) + ", con sus " + copiaDe.len + " valores, en otro sitio de la memoria."); nuevas.length = 0; }
         if (nuevas.length) x.push((nuevas.length > 1 ? "Aparecen " : "Aparece ") + lista(nuevas.map(v => v.clase === "canal" ? cod(v.nombre) + ", " + (v.cap ? "un canal con " + v.cap + (v.cap > 1 ? " huecos" : " hueco") : "un canal de mano en mano") : cod(v.nombre + " = " + texto(v)))) + (varias ? " en " + nombre : "") + ".");
         const tapa = nuevas.filter(v => b.variables.some(u => u !== v && u.nombre === v.nombre && u.linea < v.linea));
         if (tapa.length) x.push("Se llama como otra que ya había, y la tapa.");
-        otras.forEach(v => x.push(cod(v.nombre) + " pasa a valer " + cod(texto(v)) + (varias ? " en " + nombre : "") + "."));
+        const enLinea = v => new RegExp("\\b" + v.nombre + "\\b").test(lineas[ant.linea - 1]);
+        otras.sort((p, q) => enLinea(q) - enLinea(p)).forEach(v => {
+          const u = a.variables.find(u => u.nombre === v.nombre && u.linea === v.linea), aqui = enLinea(v);
+          const cam = u && (v.clase === "array" || (v.clase === "slice" && u.ptr === v.ptr && u.len === v.len)) && (v.elementos || []).map((e, i) => [i, e]).filter(([i, e]) => u.elementos && u.elementos[i] && texto(u.elementos[i]) !== texto(e));
+          if (aqui && cam && cam.length && cam.length <= 3) return x.push(lista(cam.map(([i]) => cod(v.nombre + "[" + i + "]"))) + (cam.length > 1 ? " pasan" : " pasa") + " a valer " + lista(cam.map(([, e]) => cod(texto(e)))) + (varias ? " en " + nombre : "") + ".");
+          if (v.clase === "slice" && !aqui) return x.push("Y también cambia " + cod(v.nombre) + ", porque mira el mismo array: ahora es " + cod(texto(v)) + ".");
+          if (v.clase === "slice" && v.ptr && v.len > u.len && /\bappend\(/.test(lineas[ant.linea - 1])) {
+            if (!u.ptr) return x.push(cod("append") + " ve que " + cod(v.nombre) + " no tiene array, y reserva uno para " + v.cap + ": " + cod(v.nombre) + " pasa a valer " + cod(texto(v)) + ".");
+            if (u.ptr !== v.ptr) return x.push("No cabía: el array de debajo era de " + u.cap + ". " + cod("append") + " reserva otro de " + v.cap + " en otro sitio, copia lo que había y añade lo nuevo. " + cod(v.nombre) + " ahora mira ahí, y vale " + cod(texto(v)) + ".");
+            return x.push(cod("append") + " lo pone en el hueco siguiente del mismo array: len pasa a " + v.len + ", y cap sigue en " + v.cap + ".");
+          }
+          x.push(cod(v.nombre) + " pasa a valer " + cod(texto(v)) + (varias ? " en " + nombre : "") + ".");
+        });
         const idas = a.variables.filter(v => !b.variables.some(u => u.nombre === v.nombre && u.linea === v.linea));
         const deBucle = idas.length && idas.every(v => /^\s*for\b/.test(lineas[v.linea - 1]));
         if (deBucle) { if (!varias && paso.linea !== idas[0].linea) x.push("Con el bucle, " + (idas.length > 1 ? "desaparecen " : "desaparece ") + lista(idas.map(v => cod(v.nombre))) + "."); }
         else if (idas.length && !nuevas.length && !varias) x.push("Se cierra su bloque, y " + (idas.length > 1 ? "desaparecen " : "desaparece ") + lista(idas.map(v => cod(v.nombre + " = " + texto(v))))+ ".");
       }
     }
+    if (paso.g === ant.g && ahora && ahora.pila.length === quien.pila.length && !varias)
+      for (let i = 1; i < ahora.pila.length; i++) {
+        const m = ahora.pila[i], viejo = quien.pila[i];
+        if (!viejo || viejo.funcion !== m.funcion) continue;
+        m.variables.filter(v => v.clase === "slice").forEach(v => { const u = viejo.variables.find(u => u.nombre === v.nombre && u.linea === v.linea);
+          if (u && texto(u) !== texto(v)) x.push("Y en " + cod(m.funcion) + " también cambia " + cod(v.nombre) + ", que ahora es " + cod(texto(v)) + ": la copia que recibió " + cod(ahora.pila[0].funcion) + " mira el mismo array."); });
+      }
     if (paso.g === ant.g && ahora && ahora.pila.length === quien.pila.length) { const d = decide(ant.linea, paso.linea); if (d) x.push(d); }
     if (/^\s*defer\b/.test(lineas[ant.linea - 1]) && ahora && ahora.pila.length === quien.pila.length) x.push("No lo hace todavía: lo deja apuntado, para cuando acabe " + cod(ahora.pila[0].funcion) + ".");
     const nacen = paso.goroutines.filter(g => !gDe(ant, g.id)), mueren = ant.goroutines.filter(g => !gDe(paso, g.id));
