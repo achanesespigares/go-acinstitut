@@ -25,8 +25,8 @@ Un byte puede estar de 256 maneras distintas, así que en una variable de un byt
 |---|---|---|---|
 | `uint8` | 1 | 0 | 255 |
 | `int8` | 1 | −128 | 127 |
-| `int16` | 2 | −32 768 | 32 767 |
-| `int32` | 4 | −2 147 483 648 | 2 147 483 647 |
+| `int16` | 2 | −32 768 | 32 767 |
+| `int32` | 4 | −2 147 483 648 | 2 147 483 647 |
 | `int64` e `int` | 8 | unos −9,2 trillones | unos 9,2 trillones |
 
 La `u` de `uint8` viene de *unsigned*, «sin signo»: no guarda negativos y, a cambio, llega más arriba. También hay `uint16`, `uint32` y `uint64`.
@@ -285,7 +285,7 @@ Con `float64`, dividir entre cero no es un pánico. Con `a := 0.0`:
 | | Go | Python | Rust |
 |---|---|---|---|
 | 255 + 1 en un byte | 0, sin avisar | No hay bytes sueltos: el entero crece | Pánico; con `-O`, 0 |
-| El mayor entero | `int`: unos 9,2 trillones | No hay | Depende del tipo; el normal, `i32`, llega a unos 2 100 millones |
+| El mayor entero | `int`: unos 9,2 trillones | No hay | Depende del tipo; el normal, `i32`, llega a unos 2 100 millones |
 | 7.99 a entero | 7 | 7 | 7 |
 | −7 entre 2, entero | −3 | −4 | −3 |
 | 0.1 + 0.2 | 0.30000000000000004 | 0.30000000000000004 | 0.30000000000000004 |
@@ -296,14 +296,14 @@ Comprobado con Go 1.27, Python 3.13 y Rust 1.97. La fila de los decimales es la 
 ## Conexiones
 
 - **Matemáticas.** Dar la vuelta es la **aritmética modular**, la del reloj. Un `uint8` calcula módulo 256: $255 + 1 \equiv 0$. Y explica los negativos: $-1 \equiv 255 \pmod{256}$, así que los dos se guardan con el mismo byte, `ff`. `uint8` e `int8` no son dos maneras de calcular, sino dos maneras de leer.
-- **Historia.** El contador de visitas de YouTube era un entero de 32 bits: llegaba a 2 147 483 647. En diciembre de 2014, *Gangnam Style* [pasó de ahí](https://guinnessworldrecords.com/world-records/381953-first-youtube-video-to-require-a-64-bit-counter), y YouTube anunció que había pasado a los 64 bits. Con 64, hay para rato.
+- **Historia.** El contador de visitas de YouTube era un entero de 32 bits: llegaba a 2 147 483 647. En diciembre de 2014, *Gangnam Style* [pasó de ahí](https://guinnessworldrecords.com/world-records/381953-first-youtube-video-to-require-a-64-bit-counter), y YouTube anunció que había pasado a los 64 bits. Con 64, hay para rato.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
 {"libro":"rust","ruta":"/capitulos/expresiones","texto":"La misma vuelta, pero aquí es un pánico, y hay una función distinta para cada cosa que puedas querer."},
 {"libro":"c","ruta":"/capitulos/expresiones","texto":"Pasarse con un entero con signo no da la vuelta: es terreno sin ley."},
 {"libro":"haskell","ruta":"/capitulos/tipos","texto":"Dos enteros para elegir: `Int`, que da la vuelta, e `Integer`, que no se acaba."},
-{"libro":"sage","ruta":"/capitulos/exacto-aproximado","texto":"Números exactos: un tercio es un tercio, y $0{,}1 + 0{,}2$ son tres décimas."}
+{"libro":"sage","ruta":"/capitulos/exacto-aproximado","texto":"Números exactos: un tercio es un tercio, y una décima más dos décimas son tres."}
 ]}
 ```
 

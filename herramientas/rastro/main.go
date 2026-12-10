@@ -153,12 +153,21 @@ var tamanos = map[reflect.Kind]int{
 }
 
 var paquete = regexp.MustCompile(`\bmain\.`)
+var bits = regexp.MustCompile(`(8|16|32|64)$`)
 
 func (r *rastreador) variable(v api.Variable, hondo int) Variable {
 	o := Variable{Nombre: v.Name, Tipo: paquete.ReplaceAllString(v.Type, ""), Dir: v.Addr,
 		Argumento: v.Flags&api.VariableArgument != 0, Escapa: v.Flags&api.VariableEscaped != 0, Linea: v.DeclLine}
 	k := v.Kind
-	if t := tamanos[k]; t > 0 && v.Addr != 0 {
+	t := tamanos[k]
+	// Delve llama Int a todos los enteros con signo y Uint a todos los demás: el tamaño lo dice el tipo
+	if k == reflect.Int || k == reflect.Uint {
+		if x := bits.FindString(v.RealType); x != "" {
+			n, _ := strconv.Atoi(x)
+			t = n / 8
+		}
+	}
+	if t > 0 && v.Addr != 0 {
 		if b, _, err := r.cl.ExamineMemory(v.Addr, t); err == nil {
 			o.Bytes = hex.EncodeToString(b)
 		}
