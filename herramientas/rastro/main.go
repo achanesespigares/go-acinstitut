@@ -207,6 +207,22 @@ func medida(v api.Variable) (int, int) {
 	return 0, 0
 }
 
+// cubre marca los bytes de v que guardan datos de verdad, y no relleno
+func cubre(v api.Variable, base uint64, usado []bool) {
+	if v.Kind == reflect.Struct || v.Kind == reflect.Array {
+		for _, h := range v.Children {
+			cubre(h, base, usado)
+		}
+		return
+	}
+	t, _ := medida(v)
+	for i := int(v.Addr - base); i < int(v.Addr-base)+t; i++ {
+		if i >= 0 && i < len(usado) {
+			usado[i] = true
+		}
+	}
+}
+
 var paquete = regexp.MustCompile(`\bmain\.`)
 var bits = regexp.MustCompile(`(8|16|32|64)$`)
 
@@ -262,9 +278,17 @@ func (r *rastreador) variable(v api.Variable, hondo int) Variable {
 		o.Clase, o.Len, o.Elementos = "array", &n, hijos()
 	case k == reflect.Struct:
 		o.Clase, o.Elementos = "struct", hijos()
-		// sus bytes, todos: los de cada campo y el relleno que queda entre ellos
+		// sus bytes, todos: los de cada campo y el relleno que queda entre ellos. Lo que hay en el
+		// relleno no se usa nunca, y cambia de un ordenador a otro: se guarda como ceros
 		if t, _ := medida(v); t > 0 && t <= 256 && v.Addr != 0 {
 			if b, _, err := r.cl.ExamineMemory(v.Addr, t); err == nil {
+				usado := make([]bool, len(b))
+				cubre(v, v.Addr, usado)
+				for i := range b {
+					if !usado[i] {
+						b[i] = 0
+					}
+				}
 				o.Bytes = hex.EncodeToString(b)
 			}
 		}

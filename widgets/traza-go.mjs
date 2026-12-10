@@ -300,7 +300,7 @@ function dibuja(el, C, D) {
   // un struct: la ficha, campo a campo, con los bytes de cada uno y el relleno que queda entre ellos
   const ficha = (v, ant) => {
     const B = v.bytes.match(/../g) || [], viejos = ant && ant.elementos ? Object.fromEntries(ant.elementos.map(e => [e.nombre, texto(e)])) : null;
-    const fila = (n, x, de, a, cl) => '<div class="cam' + cl + '"><span class="nc">' + esc(n) + '</span><span class="vc">' + esc(x) + '</span><span class="oc">bytes ' + de + (a - de > 1 ? "–" + (a - 1) : "") + '</span><span class="bytes">' + bytesHtml(B.slice(de, a).join(""), 16) + "</span></div>";
+    const fila = (n, x, de, a, cl) => '<div class="cam' + cl + '"><span class="nc">' + esc(n) + '</span><span class="vc">' + esc(x) + '</span><span class="oc">bytes ' + de + (a - de > 1 ? "–" + (a - 1) : "") + '</span><span class="bytes">' + (cl === " relleno" ? "<span>··</span>".repeat(a - de) : bytesHtml(B.slice(de, a).join(""), 16)) + "</span></div>";
     let pos = 0, h = "", rell = 0;
     v.elementos.forEach(e => { const de = e.dir - v.dir, a = de + (e.bytes || "").length / 2;
       if (de > pos) { h += fila("relleno", "", pos, de, " relleno"); rell += de - pos; }
