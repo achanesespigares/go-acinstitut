@@ -35,11 +35,13 @@ ORDEN = ["go", "run", "programa.go"]
 @functools.cache
 def goroot():
     """La carpeta de Go 1.27.5. Se pueden cambiar archivos suyos al compilar (-overlay), salvo si está
-    en la caché de módulos: en ese caso se hace una copia."""
+    en la caché de módulos: en ese caso se hace una copia, en la misma carpeta en la que lo instala
+    GitHub. El programa compilado lleva dentro esa ruta, y si su largo cambia, cambian las direcciones
+    de lo que va detrás (como la tabla de métodos de una interfaz)."""
     env = dict(os.environ, GOTOOLCHAIN="go" + VERSION)
     r = pathlib.Path(subprocess.run(["go", "env", "GOROOT"], capture_output=True, text=True, env=env, check=True).stdout.strip())
     if "pkg/mod" in str(r):
-        copia = TALLER / "goroot"
+        copia = pathlib.Path("/opt/hostedtoolcache/go") / VERSION / "x64"
         if not (copia / "VERSION").exists():
             shutil.copytree(r, copia, dirs_exist_ok=True)
             for p in [copia, *copia.rglob("*")]:
