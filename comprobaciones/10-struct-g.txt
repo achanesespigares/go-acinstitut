@@ -1,0 +1,4 @@
+$ go run programa.go
+# command-line-arguments
+./programa.go:13:8: invalid operation: cannot take address of carta["bravas"] (map index expression of struct type Plato)
+(código 1)

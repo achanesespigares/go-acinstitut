@@ -1,0 +1,3 @@
+$ go run programa.go
+4 {{9 4} true}
+(código 0)

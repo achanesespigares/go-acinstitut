@@ -7,10 +7,12 @@ Para cada programas/NN-nombre-k.go:
      línea, columna y mensaje) y la traza se queda ahí.
   2. lo compila otra vez para Delve y lo traza con herramientas/rastro (un programa en Go).
 
-Para que la traza salga siempre igual, esta segunda compilación cambia cuatro cosas, y ninguna toca
+Para que la traza salga siempre igual, esta segunda compilación cambia cinco cosas, y ninguna toca
 el programa: el reloj es simulado, como en el Go Playground (-tags=faketime); el montón empieza
-siempre en la misma dirección; el azar de Go tiene siempre la misma semilla; y hay un solo
-procesador, sin el vigilante que reparte el tiempo (sysmon).
+siempre en la misma dirección; el azar de Go tiene siempre la misma semilla; hay un solo
+procesador, sin el vigilante que reparte el tiempo (sysmon); y cada goroutine empieza con una pila
+de 32 KB en lugar de 2 KB. Así la pila de un programa del libro no tiene que crecer, y al crecer se
+mudaría entera a otro sitio: sus variables cambiarían de dirección a mitad de la traza.
 
 Uso:  python3 herramientas/trazar.py [programas/NOMBRE.go ...]
 """
@@ -59,13 +61,14 @@ def entorno():
 
 @functools.cache
 def rastro():
-    """Prepara el rastreador y los dos archivos cambiados de Go."""
+    """Prepara el rastreador y los tres archivos cambiados de Go."""
     TALLER.mkdir(exist_ok=True)
     subprocess.run(["go", "build", "-o", str(TALLER / "rastro"), "."], cwd=RAIZ / "herramientas" / "rastro", env=entorno(), check=True)
     cambios = {}
     for nombre, antes, despues in (
             ("rand.go", "\tglobalRand.state.Init(*seed)\n", "\tfor i := range seed {\n\t\tseed[i] = byte(i + 1)\n\t}\n\tglobalRand.state.Init(*seed)\n"),
-            ("proc.go", 'const haveSysmon = GOARCH != "wasm"\n', "const haveSysmon = false\n")):
+            ("proc.go", 'const haveSysmon = GOARCH != "wasm"\n', "const haveSysmon = false\n"),
+            ("stack.go", "\tstackMin = 2048\n", "\tstackMin = 32768\n")):
         original = goroot() / "src" / "runtime" / nombre
         texto = original.read_text(encoding="utf-8")
         if texto.count(antes) != 1:

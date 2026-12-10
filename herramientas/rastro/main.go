@@ -163,6 +163,50 @@ var tamanos = map[reflect.Kind]int{
 	reflect.String: 16, reflect.Interface: 16, reflect.Slice: 24,
 }
 
+// medida devuelve cuántos bytes ocupa un valor y a qué múltiplo tiene que empezar. En un struct,
+// cada campo empieza donde dice su dirección, y el total se redondea al múltiplo mayor de sus
+// campos: lo que sobra es relleno.
+func medida(v api.Variable) (int, int) {
+	k := v.Kind
+	if t := tamanos[k]; t > 0 {
+		if k == reflect.Int || k == reflect.Uint {
+			if x := bits.FindString(v.RealType); x != "" {
+				n, _ := strconv.Atoi(x)
+				t = n / 8
+			}
+		}
+		a := t
+		if a > 8 {
+			a = 8
+		}
+		return t, a
+	}
+	switch k {
+	case reflect.Struct:
+		fin, al := 0, 1
+		for _, h := range v.Children {
+			t, a := medida(h)
+			if h.Addr < v.Addr {
+				return 0, 0
+			}
+			if e := int(h.Addr-v.Addr) + t; e > fin {
+				fin = e
+			}
+			if a > al {
+				al = a
+			}
+		}
+		return (fin + al - 1) / al * al, al
+	case reflect.Array:
+		if len(v.Children) == 0 {
+			return 0, 1
+		}
+		t, a := medida(v.Children[0])
+		return t * int(v.Len), a
+	}
+	return 0, 0
+}
+
 var paquete = regexp.MustCompile(`\bmain\.`)
 var bits = regexp.MustCompile(`(8|16|32|64)$`)
 
@@ -218,6 +262,12 @@ func (r *rastreador) variable(v api.Variable, hondo int) Variable {
 		o.Clase, o.Len, o.Elementos = "array", &n, hijos()
 	case k == reflect.Struct:
 		o.Clase, o.Elementos = "struct", hijos()
+		// sus bytes, todos: los de cada campo y el relleno que queda entre ellos
+		if t, _ := medida(v); t > 0 && t <= 256 && v.Addr != 0 {
+			if b, _, err := r.cl.ExamineMemory(v.Addr, t); err == nil {
+				o.Bytes = hex.EncodeToString(b)
+			}
+		}
 	case k == reflect.Map:
 		o.Clase, o.Len = "mapa", &n
 		for i := 0; i+1 < len(v.Children); i += 2 {
@@ -518,6 +568,33 @@ func main() {
 		}
 		return true
 	})
+	// una instrucción partida en varias líneas (una carta escrita ficha a ficha) es un solo paso: no se
+	// para en las líneas de en medio, salvo que haya allí otra instrucción (la de una función de dentro)
+	empiezan, dentroDeFunc, partidas := map[int]bool{}, map[int]bool{}, [][2]int{}
+	ast.Inspect(arbol, func(n ast.Node) bool {
+		switch s := n.(type) {
+		case *ast.FuncLit:
+			for l := fs.Position(s.Body.Lbrace).Line; l <= fs.Position(s.Body.Rbrace).Line; l++ {
+				dentroDeFunc[l] = true
+			}
+		case ast.Stmt:
+			empiezan[fs.Position(s.Pos()).Line] = true
+			switch s.(type) {
+			case *ast.AssignStmt, *ast.DeclStmt, *ast.ExprStmt, *ast.ReturnStmt, *ast.IncDecStmt, *ast.SendStmt, *ast.GoStmt, *ast.DeferStmt:
+				if a, b := fs.Position(s.Pos()).Line, fs.Position(s.End()).Line; b > a {
+					partidas = append(partidas, [2]int{a, b})
+				}
+			}
+		}
+		return true
+	})
+	for _, ab := range partidas {
+		for l := ab[0] + 1; l <= ab[1]; l++ {
+			if !empiezan[l] && !dentroDeFunc[l] {
+				r.saltar[l] = true
+			}
+		}
+	}
 	// el programa arranca siempre con el mismo entorno, para que su memoria sea siempre igual
 	os.Clearenv()
 	os.Setenv("GOMAXPROCS", "1")

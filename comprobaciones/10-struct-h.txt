@@ -1,0 +1,4 @@
+$ go run programa.go
+# command-line-arguments
+./programa.go:18:16: cannot use hoy (variable of struct type DelDia) as Plato value in variable declaration
+(código 1)

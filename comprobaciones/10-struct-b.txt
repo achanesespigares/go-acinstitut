@@ -1,0 +1,4 @@
+$ go run programa.go
+# command-line-arguments
+./programa.go:12:2: cannot assign to struct field mesas[1].Comensales in map
+(código 1)

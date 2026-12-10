@@ -1,0 +1,8 @@
+$ go run programa.go
+{7 4}
+{0 0}
+4 6
+5
+5
+0
+(código 0)

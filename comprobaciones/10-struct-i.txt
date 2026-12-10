@@ -1,0 +1,5 @@
+$ go run programa.go
+true
+false
+2
+(código 0)

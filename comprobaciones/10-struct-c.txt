@@ -1,0 +1,6 @@
+$ go run programa.go
+map[1:{1 2}]
+{1 2}
+map[bravas:{bravas 7 false}]
+{bravas 7 false}
+(código 0)

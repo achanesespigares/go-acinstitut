@@ -1,0 +1,4 @@
+$ go run programa.go
+{"nombre":"tortilla","precio":8}
+{"nombre":"agua"}
+(código 0)
