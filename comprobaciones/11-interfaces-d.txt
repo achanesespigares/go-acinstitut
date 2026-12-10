@@ -1,0 +1,8 @@
+$ go run programa.go
+panic: interface conversion: interface {} is main.Plato, not main.Bebida
+
+goroutine 1 [running]:
+main.main()
+	/tmp/mirar-y-ver-go/programa.go:17 +0xdc
+exit status 2
+(código 1)

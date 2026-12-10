@@ -1,0 +1,4 @@
+$ go run programa.go
+# command-line-arguments
+./programa.go:10:19: cannot use 5 (constant of type int) as Cobrable value in variable declaration: int does not implement Cobrable (missing method Precio)
+(código 1)
