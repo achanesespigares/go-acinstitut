@@ -1,0 +1,2 @@
+go build programa.go
+./programa; echo $?

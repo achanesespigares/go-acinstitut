@@ -1,0 +1,10 @@
+{
+  "title": "Mirar y ver · Go · cómo piensa tu código",
+  "upload_type": "lesson",
+  "description": "Libro interactivo para aprender Go viendo cómo se ejecuta cada programa, línea a línea, con la memoria a la vista y cada goroutine en su carril. Ejecutado con Go 1.27 y trazado con Delve. Dos rutas en cada capítulo (base y a fondo). AC Institut.",
+  "creators": [{ "name": "Chanes Espigares, Antonio" }],
+  "license": "cc-by-nc-nd-4.0",
+  "language": "spa",
+  "keywords": ["Go", "goroutines", "canales", "concurrencia", "educación", "visualización de código", "Jupyter Book"],
+  "related_identifiers": [{ "identifier": "https://go.antonychanes.com/", "relation": "isDocumentedBy", "resource_type": "publication-book" }]
+}

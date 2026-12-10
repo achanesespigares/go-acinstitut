@@ -1,0 +1,18 @@
+$ go run programa.go
+Abrimos
+panic: no queda gas
+
+goroutine 1 [running]:
+main.main()
+	/tmp/mirar-y-ver-go/programa.go:7 +0x58
+exit status 2
+(código 1)
+$ go build programa.go
+$ ./programa; echo $?
+Abrimos
+2
+panic: no queda gas
+
+goroutine 1 [running]:
+main.main()
+	/tmp/mirar-y-ver-go/programa.go:7 +0x58

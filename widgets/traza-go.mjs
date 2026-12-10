@@ -1,0 +1,340 @@
+// traza-go.mjs · el visualizador de Go (AC Institut · anywidget)
+// Enseña un programa de Go línea a línea, con la memoria a la vista. Si el programa hace varias cosas
+// a la vez, cada goroutine tiene su carril: qué hace, qué guarda y a qué espera.
+// Todo sale de datos/trazas/NOMBRE.json, que escribe herramientas/trazar.py con Go y Delve:
+// el visualizador no calcula nada, solo lo cuenta.
+const ESTILOS = `
+.tc{ --acento:#7A1F36; --suave:#F6F0EE; --oscuro:#5A1628; --banda:#6B6B6B; --filete:#9A9A9A; --fila:#D4D4D4;
+  --fondo:#F4F4F4; --sub:#333; --tinta:#111; --si:#2D5A48; --sisuave:#E6EFEA; --monton:#1E4A6B; --montonsuave:#E8EFF5;
+  --titulo:"Montserrat","Helvetica Neue",Arial,sans-serif; --texto:"Arimo","Liberation Sans",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  font:400 15px/1.55 var(--texto); color:var(--tinta); background:#fff; display:flex; flex-direction:column; gap:16px;
+  padding:16px; border:1px solid var(--fila); border-radius:10px; margin:1.25rem 0; }
+.tc *{ box-sizing:border-box; min-width:0; }
+.tc p{ margin:0; }
+.tc-cab{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; }
+.tc-tit{ font:700 18px/1.2 var(--titulo); }
+.tc-etq{ font:600 10.5px/1 var(--titulo); letter-spacing:.1em; text-transform:uppercase; color:var(--acento);
+  border:1.5px solid var(--acento); border-radius:6px; padding:5px 8px; }
+.tc-idea{ border-left:4px solid var(--acento); padding:2px 0 2px 12px; color:var(--sub); }
+.tc-caja{ border:2px solid var(--tinta); background:#fff; }
+.tc-barra{ background:var(--acento); color:#fff; padding:6px 12px; font:600 10.5px/1.2 var(--titulo); letter-spacing:.12em;
+  text-transform:uppercase; display:flex; justify-content:space-between; gap:2px 8px; flex-wrap:wrap; }
+.tc-barra.negro{ background:var(--tinta); }
+.tc-barra.azul{ background:var(--monton); }
+pre.tc-codigo{ margin:0; font:400 14px/1.85 var(--mono); overflow-x:auto; background:var(--fondo); padding:6px 0; border:0; }
+.tc .ln{ display:flex; align-items:center; white-space:pre; padding-right:12px; border-left:4px solid transparent; min-width:max-content; }
+.tc .ln .fl{ width:20px; flex:none; text-align:center; font-size:11px; color:transparent; }
+.tc .ln .no{ width:2.4ch; flex:none; text-align:right; color:var(--filete); margin-right:12px; }
+.tc .ln.activa{ border-left-color:var(--acento); background:#F2DDE2; }
+.tc .ln.activa .fl{ color:var(--acento); }
+.tc .ln.error{ background:#F3E3E6; border-left-color:var(--acento); }
+.tc .ln.aviso{ background:#FBF0D5; border-left-color:#B8862B; }
+.tc .kw{ color:var(--acento); font-weight:600; } .tc .ty{ color:var(--oscuro); } .tc .str{ color:#4A5A2A; }
+.tc .num{ color:#1E4A6B; } .tc .com{ color:var(--filete); font-style:italic; } .tc .pp{ color:#7A5A1F; }
+pre.tc-term{ margin:0; padding:10px 12px; font:400 13px/1.4 var(--mono); background:#1B1B1B; color:#EDEDED; overflow-x:auto; min-height:3em; white-space:pre; }
+pre.tc-term .prompt{ color:#9A9A9A; } pre.tc-term .err{ color:#F2A7B6; } pre.tc-term .avi{ color:#F2D38A; }
+pre.tc-term .fin{ color:#9A9A9A; font-style:italic; } pre.tc-term .nuevo{ background:#3A4A40; }
+pre.tc-term .lee{ color:#F2D38A; }
+.tc-mem{ display:flex; flex-direction:column; gap:12px; padding:12px; }
+.tc-sec{ font:700 11px/1 var(--titulo); letter-spacing:.1em; text-transform:uppercase; color:var(--banda); }
+.tc-marco{ border:2px solid var(--acento); border-radius:6px; overflow:hidden; }
+.tc-marco.viejo{ border-color:var(--fila); }
+.tc-marco-cab{ background:var(--acento); color:#fff; font:600 12.5px/1.2 var(--mono); padding:5px 10px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.tc-marco.viejo .tc-marco-cab{ background:var(--fondo); color:var(--banda); }
+.tc-var{ padding:7px 10px; border-top:1px solid var(--fila); display:flex; flex-direction:column; gap:2px; }
+.tc-var:first-of-type{ border-top:0; }
+.tc-var .l1{ display:flex; flex-wrap:wrap; gap:2px 10px; align-items:baseline; font:500 14px/1.35 var(--mono); }
+.tc-var .ty{ color:var(--banda); font-weight:400; }
+.tc-var .nm{ font-weight:700; }
+.tc-var .vl{ font-weight:700; color:var(--tinta); }
+.tc-var .l2{ font:400 12px/1.4 var(--mono); color:var(--banda); display:flex; flex-wrap:wrap; gap:2px 10px; }
+.tc-var .exacto{ flex-basis:100%; color:var(--oscuro); }
+.tc-var .bytes span{ display:inline-block; padding:0 2px; border:1px solid var(--fila); border-radius:2px; margin-right:2px; background:#fff; }
+.tc .bytes span.nada{ border-style:dashed !important; color:var(--filete); }
+.tc-elems{ display:flex; flex-direction:column; gap:1px; margin-top:4px; border-left:2px solid var(--fila); padding-left:8px; }
+.tc-el{ display:flex; flex-wrap:wrap; gap:0 10px; align-items:baseline; font:400 12.5px/1.5 var(--mono); }
+.tc-el .ix{ color:var(--banda); min-width:3ch; }
+.tc-el .vl{ font-weight:700; min-width:3ch; }
+.tc-el .dir{ color:var(--banda); font-size:11.5px; }
+.tc-el .off{ color:var(--banda); font-size:11.5px; min-width:3.5ch; }
+.tc-el.cambia{ background:var(--sisuave); }
+.tc-el.cambia .vl{ color:var(--si); }
+.tc-var.cambia{ background:var(--sisuave); }
+.tc-var.cambia .vl{ color:var(--si); }
+.tc-var.nueva{ background:var(--sisuave); }
+.tc-var.sinvalor .vl{ color:var(--banda); font-weight:400; }
+.tc-var.antes{ opacity:.45; }
+.tc-var .nota{ font:600 10px/1 var(--titulo); letter-spacing:.06em; text-transform:uppercase; color:var(--banda); border:1px dashed var(--filete); border-radius:3px; padding:2px 4px; }
+.tc .ptr{ color:var(--acento); font-weight:700; }
+.tc .ptr.mon{ color:var(--monton); }
+.tc .ptr.mal{ color:#8A5A00; }
+.tc-vacio{ font-size:14px; color:var(--banda); font-style:italic; }
+.tc-narr{ min-height:4.4em; padding:10px 12px; background:var(--suave); border-left:4px solid var(--acento); }
+.tc-narr code{ font:500 13px/1 var(--mono); background:#fff; padding:2px 5px; border-radius:4px; }
+.tc-narr.error{ background:#F3E3E6; }
+.tc-mandos{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.tc-mandos button{ font:600 14px/1 var(--titulo); min-height:40px; padding:0 14px; border:2px solid var(--tinta); background:#fff; color:var(--tinta); border-radius:6px; cursor:pointer; }
+.tc-mandos button.pri{ background:var(--acento); border-color:var(--acento); color:#fff; }
+.tc-mandos button:disabled{ opacity:.4; cursor:default; }
+.tc-mandos button:focus-visible{ outline:3px solid var(--acento); outline-offset:2px; }
+.tc-cuenta{ font:500 12.5px/1 var(--mono); color:var(--banda); margin-left:auto; }
+.tc .ln.marca{ color:var(--banda); line-height:1.45; } .tc .ln.marca.pral{ color:var(--acento); font-weight:600; }
+.tc .ln.marca .etq{ font-style:italic; } .tc .ln.marca.ahora{ background:#F9EEF0; }
+.tc-gs{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:12px; align-items:start; }
+.tc-g{ border:2px solid var(--fila); border-radius:8px; overflow:hidden; }
+.tc-g.marcha{ border-color:var(--si); } .tc-g.espera{ border-color:#C9982F; } .tc-g.mal{ border-color:#A3152E; }
+.tc-g-cab{ display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:7px 10px; background:var(--fondo); font:700 14px/1.25 var(--titulo); }
+.tc-g.marcha .tc-g-cab{ background:var(--sisuave); color:var(--si); } .tc-g.espera .tc-g-cab{ background:#FBF0D5; color:#6B4E00; } .tc-g.mal .tc-g-cab{ background:#F9E4E8; color:#A3152E; }
+.tc-g-cab span:last-child{ font-weight:600; font-size:12px; }
+.tc-g-den{ padding:8px; display:flex; flex-direction:column; gap:8px; }
+.tc .ln .quien{ margin-left:14px; font:600 11px/1.5 var(--titulo); color:#6B4E00; background:#FBF0D5; border-radius:4px; padding:1px 7px; }
+.tc-reloj{ font-variant-numeric:tabular-nums; }
+`;
+const PLANTILLA = `
+<div class="tc-cab"><p class="tc-tit"></p><span class="tc-etq"></span></div>
+<p class="tc-idea"></p>
+<div class="tc-caja"><div class="tc-barra"><span>Programa</span><span class="tc-donde"></span></div><pre class="tc-codigo"></pre></div>
+<div class="tc-caja tc-caja-mem"><div class="tc-barra negro"><span class="tc-mem-tit">Memoria</span><span class="tc-reloj"></span></div><div class="tc-mem"></div></div>
+<p class="tc-narr" aria-live="polite"></p>
+<div class="tc-caja"><div class="tc-barra negro"><span>Terminal</span><span>go y el programa</span></div><pre class="tc-term"></pre></div>
+<div class="tc-mandos"><button class="atras" aria-label="Paso atrás">◀</button><button class="pri paso">Paso ▶</button>
+  <button class="repro">Reproducir</button><button class="reini">Reiniciar</button><span class="tc-cuenta"></span></div>
+`;
+
+const PALABRAS = new Set("break case chan const continue default defer else fallthrough for func go goto if import interface map package range return select struct switch type var".split(" "));
+const TIPOS = new Set("any bool byte comparable complex64 complex128 error float32 float64 int int8 int16 int32 int64 rune string uint uint8 uint16 uint32 uint64 uintptr".split(" "));
+const ESTADOS = { recibir: "espera que le llegue algo", entregar: "espera a entregar", duerme: "duerme", select: "espera en el select", grupo: "espera a las demás", candado: "espera el candado", aviso: "espera un aviso" };
+const POR_QUE = { recibir: "a que le llegue algo por el canal", entregar: "a que alguien recoja lo que ofrece por el canal", duerme: "", select: "a que algún canal del `select` esté listo", grupo: "a que acaben las demás", candado: "a que quede libre el candado", aviso: "a que la avisen" };
+// los mensajes del compilador salen en inglés, como en el ordenador del lector; en la narración va
+// su traducción. Lo que no está aquí se traduce en cada capítulo (config.traduce)
+const TRADUCE = [
+  [/^(".*") imported and not used$/, "el paquete `$1` está importado y no se usa"],
+  [/^declared and not used: (\w+)$/, "la variable `$1` está declarada y no se usa"],
+  [/^undefined: (\S+)$/, "nadie ha definido `$1`"],
+  [/^syntax error: unexpected semicolon or newline before \{$/, "no esperaba un final de línea antes de la llave `{`"],
+  [/^syntax error: unexpected (.+) at end of statement$/, "no esperaba $1 al final de la instrucción"],
+  [/^missing return$/, "a esta función le falta un `return`"],
+];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const conCodigo = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const cod = s => "<code>" + esc(s) + "</code>";
+const lista = xs => xs.length <= 1 ? xs.join("") : xs.slice(0, -1).join(", ") + " y " + xs[xs.length - 1];
+const hex = n => "0x" + Number(n).toString(16);
+const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+function colorea(linea) {
+  const re = /(\/\/.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)+'|`[^`]*`)|(\b0x[\da-fA-F_]+\b|\b\d[\d_]*(?:\.\d+)?(?:[eE][-+]?\d+)?\b)|([A-Za-zÀ-ÿ_][\wÀ-ÿ]*)/g;
+  let out = "", ult = 0, m;
+  while ((m = re.exec(linea))) {
+    out += esc(linea.slice(ult, m.index));
+    const t = m[0], c = m[1] ? "com" : m[2] ? "str" : m[3] ? "num" : PALABRAS.has(t) ? "kw" : TIPOS.has(t) ? "ty" : "";
+    out += c ? '<span class="' + c + '">' + esc(t) + "</span>" : esc(t);
+    ult = m.index + t.length;
+  }
+  return out + esc(linea.slice(ult));
+}
+
+// ── los valores, en palabras y en bytes ──
+function texto(v) {
+  if (!v) return "?";
+  switch (v.clase) {
+    case "string": return '"' + (v.texto || "") + '"';
+    case "slice": return v.ptr ? "[" + (v.elementos || []).map(texto).join(" ") + "]" : "nil";
+    case "array": return "[" + (v.elementos || []).map(texto).join(" ") + "]";
+    case "mapa": return v.bytes && /^0+$/.test(v.bytes) ? "nil" : "{" + (v.pares || []).map(p => texto(p.clave) + ": " + texto(p.valor)).join(", ") + "}";
+    case "struct": return "{" + (v.elementos || []).map(c => c.nombre + ": " + texto(c)).join(", ") + "}";
+    case "puntero": return v.ptr ? hex(v.ptr) : "nil";
+    case "interfaz": return v.dentro ? texto(v.dentro) : "nil";
+    case "canal": return !v.ptr ? "nil" : v.cap ? "canal con " + v.len + " de " + v.cap : "canal de mano en mano";
+    case "funcion": return v.valor || "nil";
+    default: return String(v.valor);
+  }
+}
+const bytesHtml = (b, max = 24) => { const p = (b || "").match(/../g) || []; return p.slice(0, max).map(x => "<span>" + x + "</span>").join("") + (p.length > max ? "…" : ""); };
+
+function render({ model, el }) {
+  const C = model.get("config") || {}, archivo = model.get("archivo");
+  if (!archivo) { el.textContent = "Falta la traza: ejecuta herramientas/trazar.py sobre este programa."; return; }
+  el.innerHTML = '<p style="font:500 13px/1.4 sans-serif;color:#6B6B6B;margin:0;padding:12px 0">Cargando el visualizador…</p>';
+  return fetch(new URL("../" + archivo, import.meta.url))
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(t => { el.innerHTML = ""; dibuja(el, C, t); })
+    .catch(() => { el.textContent = "No se ha podido cargar el visualizador (" + archivo + ")."; });
+}
+
+function dibuja(el, C, D) {
+  el.innerHTML = "<style>" + ESTILOS + '</style><div class="tc">' + PLANTILLA + "</div>";
+  const q = s => el.querySelector(s);
+  const lineas = D.codigo.replace(/\n$/, "").split("\n");
+  q(".tc-tit").textContent = C.titulo || "";
+  q(".tc-etq").textContent = C.etiqueta || "";
+  q(".tc-idea").innerHTML = conCodigo(C.idea || "");
+  if (!C.idea) q(".tc-idea").style.display = "none";
+  const notas = C.notas || {};
+  const compila = D.compilacion.ok, pasos = compila ? D.pasos : [], piezas = D.compilacion.piezas;
+  const total = compila ? pasos.length + 1 : piezas.length + 1;
+  const varias = pasos.some(p => p.goroutines.length > 1);
+  const conReloj = compila && (pasos.some(p => p.reloj) || D.fin.reloj);
+  if (!compila) q(".tc-caja-mem").style.display = "none";
+  q(".tc-mem-tit").textContent = varias ? "Las goroutines" : "Memoria · la pila";
+  let k = 0, timer = null;
+  const gDe = (p, id) => p.goroutines.find(g => g.id === id);
+  const segundos = ms => (ms / 1000).toLocaleString("es-ES", { maximumFractionDigits: 3 }) + " s";
+
+  function pintaCodigo(linea, otras) {
+    q(".tc-codigo").innerHTML = lineas.map((l, n) => {
+      const act = n + 1 === linea, error = !compila && piezas.slice(0, k).some(p => p.linea === n + 1);
+      const quien = (otras || []).filter(o => o.linea === n + 1).map(o => '<span class="quien">' + esc(o.texto) + "</span>").join("");
+      let h = '<span class="ln' + (act ? " activa" : error ? " error" : "") + '"><span class="fl">' + (act ? "▶" : error ? "!" : "") + '</span><span class="no">' + (n + 1) + "</span><span>" +
+        (colorea(l.replace(/\t/g, "    ")) || " ") + "</span>" + quien + "</span>";
+      if (!compila) piezas.slice(0, k).forEach((p, i) => {
+        if (p.linea !== n + 1) return;
+        const antes = l.slice(0, p.col - 1).replace(/\t/g, "    ").length;
+        h += '<span class="ln marca pral' + (i === k - 1 ? " ahora" : "") + '"><span class="fl"></span><span class="no"></span><span>' + " ".repeat(antes) + '^ <span class="etq">' + esc(p.mensaje) + "</span></span></span>";
+      });
+      return h;
+    }).join("");
+  }
+
+  function pintaTerminal(hasta, fin) {
+    let h = '<span class="prompt">$ </span>' + esc(D.compilacion.orden) + "\n";
+    if (!compila) { q(".tc-term").innerHTML = h + D.compilacion.mensajes.split("\n").map(m => /^\.?\/?programa\.go:/.test(m) ? '<span class="err">' + esc(m) + "</span>" : esc(m)).join("\n") + '<span class="fin">(no se ha creado el programa)</span>'; return; }
+    let escrito = "";
+    for (let i = 0; i < hasta; i++) {
+      const e = pasos[i].escribe || "";
+      escrito += e;
+      h += i === hasta - 1 && e && !fin ? '<span class="nuevo">' + esc(e) + "</span>" : esc(e);
+    }
+    if (fin) {
+      const resto = D.ejecucion.salida.slice(escrito.length);
+      h += D.fin.motivo === "acaba" && !D.fin.codigo ? esc(resto) : '<span class="err">' + esc(resto) + "</span>";
+      if (!D.ejecucion.salida.endsWith("\n")) h += "\n";
+      h += '<span class="fin">' + (D.fin.motivo === "acaba" ? "(el programa termina con el código " + D.fin.codigo + ")" : "(el programa se ha parado)") + "</span>";
+    }
+    q(".tc-term").innerHTML = h;
+  }
+
+  // ── la memoria: cada goroutine con su pila ──
+  const varHtml = (v, ant) => {
+    const t = texto(v), cambia = ant === undefined ? "" : ant === null ? " nueva" : texto(ant) !== t ? " cambia" : "";
+    const ls = ["slice", "array", "struct"].includes(v.clase) && (v.elementos || []).length ? '<div class="tc-elems">' + v.elementos.map((e, i) =>
+      '<div class="tc-el"><span class="ix">' + esc(e.nombre || "[" + i + "]") + '</span><span class="vl">' + esc(texto(e)) + '</span><span class="dir">' + hex(e.dir) + "</span></div>").join("") + "</div>" : "";
+    return '<div class="tc-var' + cambia + '"><div class="l1"><span class="nm">' + esc(v.nombre) + '</span><span class="ty">' + esc(v.tipo) + '</span><span class="vl">' + esc(t) + "</span></div>" +
+      '<div class="l2"><span>' + hex(v.dir) + '</span><span class="bytes">' + bytesHtml(v.bytes) + "</span></div>" + ls + "</div>";
+  };
+  function pilaHtml(g, ant) {
+    return g.pila.map((m, i) => {
+      const a = ant && ant.pila[ant.pila.length - (g.pila.length - i)], mismo = a && a.funcion === m.funcion;
+      return '<div class="tc-marco' + (i ? " viejo" : "") + '"><div class="tc-marco-cab"><span>' + esc(m.funcion) + "</span><span>línea " + m.linea + "</span></div>" +
+        (m.variables.length ? m.variables.map(v => varHtml(v, k === 0 ? undefined : mismo ? a.variables.find(x => x.nombre === v.nombre && x.linea === v.linea) || null : null)).join("") : '<div class="tc-var"><span class="tc-vacio">sin variables</span></div>') + "</div>";
+    }).join("");
+  }
+  function pintaMemoria(paso, ant, atasco) {
+    if (!varias) { q(".tc-mem").innerHTML = pilaHtml(paso.goroutines[0], ant && ant.goroutines[0]); return; }
+    q(".tc-mem").innerHTML = '<div class="tc-gs">' + paso.goroutines.map(g => {
+      const est = atasco ? "atascada" : g.estado === "marcha" ? "en marcha" : g.estado === "lista" ? "lista, a la espera de turno" : ESTADOS[g.espera] || "espera";
+      return '<div class="tc-g ' + (atasco ? "mal" : g.estado) + '"><div class="tc-g-cab"><span>' + esc(g.nombre) + "</span><span>" + est + '</span></div><div class="tc-g-den">' +
+        (g.pila.length ? pilaHtml(g, ant && gDe(ant, g.id)) : '<span class="tc-vacio">todavía no ha empezado</span>') + "</div></div>";
+    }).join("") + "</div>";
+  }
+
+  // ── la narración: qué ha cambiado desde el paso anterior ──
+  const enseña = s => cod(s.replace(/\n$/, "").replace(/\n/g, " ↵ "));
+  function narra() {
+    if (notas[k] !== undefined) return conCodigo(notas[k]);
+    if (!compila) {
+      if (k === 0) return "El compilador lee el programa entero antes de ejecutar nada.";
+      const p = piezas[k - 1], propia = (C.traduce || {})[p.mensaje], par = TRADUCE.find(([re]) => re.test(p.mensaje));
+      const t = propia || (par ? p.mensaje.replace(par[0], par[1]) : "");
+      return "En la línea " + p.linea + ": " + (t ? conCodigo(t) : cod(p.mensaje)) + "." + (k === piezas.length ? " <b>No hay programa</b>: no se ha ejecutado ni una línea." : "");
+    }
+    const paso = pasos[k];
+    if (k === 0) return "Go ha traducido el programa, sin una queja. Ahora lo pone en marcha: empieza por " + cod("main") + ", y va a ejecutar la línea " + paso.linea + ".";
+    const ant = pasos[k - 1], x = [];
+    const quien = gDe(ant, ant.g), nombre = cod(quien.nombre), ahora = paso ? gDe(paso, ant.g) : null;
+    const suj = varias ? nombre + " " : "";
+    const escribe = paso ? paso.escribe : D.fin.escribe;
+    if (escribe && (!D.fin.motivo || paso || D.fin.motivo === "acaba")) x.push(varias ? nombre + " escribe " + enseña(escribe) + "." : "El programa escribe " + enseña(escribe) + ".");
+    if (!paso) {
+      if (D.fin.motivo === "panico") x.push("En la línea " + ant.linea + " el programa entra en <b>pánico</b> y se para.");
+      else if (D.fin.motivo === "atasco") x.push("<b>Atasco.</b> " + (varias ? "Todas las goroutines esperan" : cod("main") + " espera en la línea " + ant.linea) + ", y ya no queda nadie en marcha que pueda desbloquear nada. Go se da cuenta y para el programa.");
+      else {
+        const quedan = ant.goroutines.filter(g => g.id !== 1 && g.id !== ant.g);
+        x.push(quedan.length && ant.g === 1 ? cod("main") + " acaba, y con ella el programa entero. " + lista(quedan.map(g => cod(g.nombre))) + (quedan.length > 1 ? " se quedan" : " se queda") + " a medias." : "Se acaba " + cod("main") + ", y con ella el programa.");
+      }
+      return x.join(" ");
+    }
+    // una entrega por un canal: alguien que esperaba recibir deja de esperar
+    const sueltan = ant.goroutines.filter(g => g.estado === "espera" && g.espera === "recibir" && gDe(paso, g.id) && gDe(paso, g.id).estado !== "espera");
+    const env = lineas[ant.linea - 1].match(/^\s*[\w.]+\s*<-\s*(.+?)\s*$/), cierra = lineas[ant.linea - 1].match(/^\s*close\((.+)\)/);
+    if (env && sueltan.length) {
+      const v = quien.pila[0] && quien.pila[0].variables.find(v => v.nombre === env[1]);
+      x.push(nombre + " entrega " + cod(v ? texto(v) : env[1]) + " por el canal, y " + lista(sueltan.map(g => cod(g.nombre))) + " ya puede seguir.");
+    } else if (cierra) x.push(suj + (varias ? "cierra" : "Se cierra") + " el canal " + cod(cierra[1]) + (sueltan.length ? ", y " + lista(sueltan.map(g => cod(g.nombre))) + " deja de esperar" : "") + ".");
+    if (ahora && ahora.pila.length) {
+      const pa = quien.pila, pn = ahora.pila;
+      if (pn.length > pa.length) x.push((varias ? nombre + " llama" : "Se llama") + " a " + cod(pn[0].funcion) + (pn[0].variables.filter(v => v.argumento).length ? " con " + lista(pn[0].variables.filter(v => v.argumento).map(v => cod(v.nombre + " = " + texto(v)))) : "") + ".");
+      else if (pn.length < pa.length) x.push(cod(pa[0].funcion) + " ha acabado: se sigue en " + cod(pn[0].funcion) + ".");
+      const a = pa[pa.length - pn.length], b = pn[0];
+      if (a && a.funcion === b.funcion && pn.length <= pa.length) {
+        const nuevas = b.variables.filter(v => !a.variables.some(u => u.nombre === v.nombre && u.linea === v.linea));
+        const otras = b.variables.filter(v => { const u = a.variables.find(u => u.nombre === v.nombre && u.linea === v.linea); return u && texto(u) !== texto(v); });
+        if (nuevas.length) x.push((nuevas.length > 1 ? "Aparecen " : "Aparece ") + lista(nuevas.map(v => v.clase === "canal" ? cod(v.nombre) + ", " + (v.cap ? "un canal con " + v.cap + (v.cap > 1 ? " huecos" : " hueco") : "un canal de mano en mano") : cod(v.nombre + " = " + texto(v)))) + (varias ? " en " + nombre : "") + ".");
+        otras.forEach(v => x.push(cod(v.nombre) + " pasa a valer " + cod(texto(v)) + (varias ? " en " + nombre : "") + "."));
+      }
+    }
+    const nacen = paso.goroutines.filter(g => !gDe(ant, g.id)), mueren = ant.goroutines.filter(g => !gDe(paso, g.id));
+    nacen.forEach(g => x.push(nombre + " pone en marcha otra goroutine, " + cod(g.nombre) + ", y no la espera."));
+    const salto = paso.reloj > (ant.reloj || 0) ? "Nadie tiene nada que hacer hasta que el reloj llega a " + segundos(paso.reloj) + "." : "";
+    if (salto && paso.g === ant.g) x.push(salto);
+    mueren.forEach(g => x.push(cod(g.nombre) + " ha acabado."));
+    if (paso.g !== ant.g) {
+      const e = ahora && ahora.estado === "espera" ? ahora.espera : "";
+      if (e === "duerme") x.push(nombre + " se echa a dormir.");
+      else if (e) x.push(conCodigo("`" + quien.nombre + "` se queda esperando " + (POR_QUE[e] || "") + "."));
+      if (salto) x.push(salto);
+      x.push("Le toca a " + cod(gDe(paso, paso.g).nombre) + ".");
+    }
+    if (!x.length) x.push((varias ? cod(gDe(paso, paso.g).nombre) + " va" : "Va") + " a ejecutar la línea " + paso.linea + ".");
+    return x.join(" ");
+  }
+
+  function pinta() {
+    const fin = compila && k === pasos.length, paso = compila ? pasos[Math.min(k, pasos.length - 1)] : null;
+    const atasco = fin && D.fin.motivo === "atasco";
+    if (compila) {
+      const otras = !varias || (fin && !atasco) ? [] : paso.goroutines.filter(g => (atasco || g.id !== paso.g) && g.pila.length).map(g => ({ linea: g.pila[0].linea, texto: g.nombre + (g.estado === "espera" || atasco ? " espera" : "") }));
+      pintaCodigo(fin && !(D.fin.motivo === "panico") ? 0 : paso.linea, otras);
+      if (fin && D.fin.motivo === "acaba") q(".tc-mem").innerHTML = '<span class="tc-vacio">El programa ha terminado: ya no queda nada.</span>';
+      else pintaMemoria(paso, k ? pasos[Math.min(k, pasos.length) - 1] : null, atasco);
+      q(".tc-reloj").textContent = conReloj ? "reloj: " + segundos((fin ? D.fin.reloj : paso.reloj) || 0) : "";
+      q(".tc-donde").textContent = fin ? "" : (varias ? gDe(paso, paso.g).nombre + " · " : "") + "línea " + paso.linea;
+      pintaTerminal(Math.min(k + 1, pasos.length), fin);
+    } else {
+      pintaCodigo(0);
+      q(".tc-donde").textContent = k ? "línea " + piezas[k - 1].linea : "";
+      pintaTerminal();
+    }
+    const n = q(".tc-narr");
+    n.innerHTML = narra();
+    n.classList.toggle("error", (!compila && k > 0) || (fin && D.fin.motivo !== "acaba"));
+    q(".atras").disabled = k === 0;
+    q(".paso").disabled = k === total - 1;
+    q(".tc-cuenta").textContent = "paso " + (k + 1) + " de " + total;
+  }
+  const para = () => { clearInterval(timer); timer = null; q(".repro").textContent = "Reproducir"; };
+  const ve = n => { k = Math.max(0, Math.min(total - 1, n)); pinta(); };
+  q(".atras").onclick = () => { para(); ve(k - 1); };
+  q(".paso").onclick = () => { para(); ve(k + 1); };
+  q(".reini").onclick = () => { para(); ve(0); };
+  q(".repro").onclick = () => {
+    if (timer) return para();
+    if (k === total - 1) k = 0;
+    q(".repro").textContent = "Pausa";
+    timer = setInterval(() => { if (k >= total - 1) return para(); ve(k + 1); }, 1600);
+    pinta();
+  };
+  pinta();
+}
+export default { render };

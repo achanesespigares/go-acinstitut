@@ -1,0 +1,6 @@
+$ go run programa.go
+# command-line-arguments
+./programa.go:6:1: syntax error: unexpected semicolon or newline before {
+(código 1)
+$ gofmt -w programa.go
+programa.go:6:1: unexpected semicolon or newline before {

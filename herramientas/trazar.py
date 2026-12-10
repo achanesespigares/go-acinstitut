@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""trazar.py · compila cada programa del libro con Go y lo traza con Delve, paso a paso.
+
+Para cada programas/NN-nombre-k.go:
+  1. lo copia a una carpeta fija (RUTA) y lo pone en marcha como lo harías tú: go run programa.go,
+     en una pseudoterminal. Si no compila, guarda lo que dice el compilador (tal cual y en piezas:
+     línea, columna y mensaje) y la traza se queda ahí.
+  2. lo compila otra vez para Delve y lo traza con herramientas/rastro (un programa en Go).
+
+Para que la traza salga siempre igual, esta segunda compilación cambia cuatro cosas, y ninguna toca
+el programa: el reloj es simulado, como en el Go Playground (-tags=faketime); el montón empieza
+siempre en la misma dirección; el azar de Go tiene siempre la misma semilla; y hay un solo
+procesador, sin el vigilante que reparte el tiempo (sysmon).
+
+Uso:  python3 herramientas/trazar.py [programas/NOMBRE.go ...]
+"""
+import functools
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
+RUTA = pathlib.Path("/tmp/mirar-y-ver-go")
+TALLER = pathlib.Path("/tmp/mirar-y-ver-go-taller")     # lo que hace falta para trazar
+VERSION = "1.27.5"
+ORDEN = ["go", "run", "programa.go"]
+
+
+@functools.cache
+def goroot():
+    """La carpeta de Go 1.27.5. Se pueden cambiar archivos suyos al compilar (-overlay), salvo si está
+    en la caché de módulos: en ese caso se hace una copia."""
+    env = dict(os.environ, GOTOOLCHAIN="go" + VERSION)
+    r = pathlib.Path(subprocess.run(["go", "env", "GOROOT"], capture_output=True, text=True, env=env, check=True).stdout.strip())
+    if "pkg/mod" in str(r):
+        copia = TALLER / "goroot"
+        if not (copia / "VERSION").exists():
+            shutil.copytree(r, copia, dirs_exist_ok=True)
+            for p in [copia, *copia.rglob("*")]:
+                p.chmod(p.stat().st_mode | 0o200)
+            for p in [*(copia / "bin").iterdir(), *(copia / "pkg" / "tool").rglob("*")]:
+                p.chmod(p.stat().st_mode | 0o111)
+        r = copia
+    if f"go{VERSION}" not in (r / "VERSION").read_text().split():
+        sys.exit(f"Hace falta Go {VERSION}, y en {r} hay otro")
+    return r
+
+
+@functools.cache
+def entorno():
+    e = {"PATH": f"{goroot()}/bin:" + os.environ["PATH"], "HOME": os.environ.get("HOME", "/root"), "GOROOT": str(goroot()),
+         "GOTOOLCHAIN": "local", "LC_ALL": "C", "TERM": "dumb"}
+    return dict(e, **{k: os.environ[k] for k in ("GOPROXY", "HTTPS_PROXY", "SSL_CERT_FILE", "GOPATH", "GOCACHE") if k in os.environ})
+
+
+@functools.cache
+def rastro():
+    """Prepara el rastreador y los dos archivos cambiados de Go."""
+    TALLER.mkdir(exist_ok=True)
+    subprocess.run(["go", "build", "-o", str(TALLER / "rastro"), "."], cwd=RAIZ / "herramientas" / "rastro", env=entorno(), check=True)
+    cambios = {}
+    for nombre, antes, despues in (
+            ("rand.go", "\tglobalRand.state.Init(*seed)\n", "\tfor i := range seed {\n\t\tseed[i] = byte(i + 1)\n\t}\n\tglobalRand.state.Init(*seed)\n"),
+            ("proc.go", 'const haveSysmon = GOARCH != "wasm"\n', "const haveSysmon = false\n")):
+        original = goroot() / "src" / "runtime" / nombre
+        texto = original.read_text(encoding="utf-8")
+        if texto.count(antes) != 1:
+            sys.exit(f"runtime/{nombre} ya no es como se esperaba")
+        (TALLER / nombre).write_text(texto.replace(antes, despues), encoding="utf-8")
+        cambios[str(original)] = str(TALLER / nombre)
+    (TALLER / "cambios.json").write_text(json.dumps({"Replace": cambios}), encoding="utf-8")
+    return TALLER / "rastro"
+
+
+def prepara(fuente):
+    if RUTA.exists():
+        shutil.rmtree(RUTA)
+    RUTA.mkdir(parents=True)
+    shutil.copy(fuente, RUTA / "programa.go")
+
+
+def en_terminal(orden, entrada=None):
+    """(lo que sale por la terminal, el código con el que acaba)"""
+    import pty
+    maestro, esclavo = pty.openpty()
+    with open(entrada or os.devnull, "rb") as e:
+        p = subprocess.Popen(orden, cwd=RUTA, stdin=e, stdout=esclavo, stderr=esclavo, env=entorno())
+    os.close(esclavo)
+    trozos = []
+    while True:
+        try:
+            b = os.read(maestro, 4096)
+        except OSError:
+            break
+        if not b:
+            break
+        trozos.append(b)
+    os.close(maestro)
+    rc = p.wait(timeout=60)
+    return b"".join(trozos).decode("utf-8", "replace").replace("\r\n", "\n"), rc
+
+
+def limpia(t):
+    """Los rastros de un pánico llevan direcciones que cambian: «main.f(0xc000012345)» y «+0x1d»."""
+    return re.sub(r"0xc[0-9a-f]{9}\b", "0xc…", t)
+
+
+def ejecuta(fuente, entrada=None):
+    """Lo mismo que harías tú: go run programa.go."""
+    prepara(fuente)
+    salida, rc = en_terminal(ORDEN, entrada)
+    if salida.startswith("# command-line-arguments\n") or re.match(r"programa\.go:\d+:\d+: ", salida):
+        piezas = [{"linea": int(m[1]), "col": int(m[2]), "mensaje": m[3]} for m in re.finditer(r"^(?:\./)?programa\.go:(\d+):(\d+): (.*)$", salida, re.M)]
+        return {"compilacion": {"orden": " ".join(ORDEN), "mensajes": salida, "piezas": piezas, "ok": False}}
+    return {"compilacion": {"orden": " ".join(ORDEN), "mensajes": "", "piezas": [], "ok": True},
+            "ejecucion": {"salida": limpia(salida), "codigo_salida": rc}}
+
+
+def traza(ruta):
+    ruta = pathlib.Path(ruta)
+    entrada = ruta.with_suffix(".entrada")
+    entrada = entrada if entrada.exists() else None
+    t = {"codigo": ruta.read_text(encoding="utf-8"), **ejecuta(ruta, entrada)}
+    ok = t["compilacion"]["ok"]
+    if ok:
+        programa = rastro()
+        r = subprocess.run(["go", "build", "-overlay", str(TALLER / "cambios.json"), "-gcflags=all=-N -l", "-tags=faketime", "-o", "programa-delve", "programa.go"],
+                           cwd=RUTA, env=dict(entorno(), GOEXPERIMENT="norandomizedheapbase64"), capture_output=True, text=True)
+        if r.returncode:
+            sys.exit(f"{ruta.name}: no compila para Delve\n{r.stderr}")
+        r = subprocess.run([programa, RUTA / "programa-delve", RUTA / "programa.go", RUTA / "salida.txt", RUTA / "traza.json"],
+                           cwd=RUTA, capture_output=True, text=True, timeout=300)
+        if r.returncode:
+            sys.exit(f"{ruta.name}: no se ha podido trazar\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")
+        dentro = json.loads((RUTA / "traza.json").read_text(encoding="utf-8"))
+        t.update(dentro)
+        escrito = "".join(p.get("escribe", "") for p in t["pasos"]) + t["fin"].get("escribe", "")
+        fuera = t["ejecucion"]["salida"]
+        # si el programa se rompe, detrás de lo que escribe van los mensajes de Go
+        if not t["cortado"] and not (fuera == escrito if t["fin"]["motivo"] == "acaba" and not t["fin"]["codigo"] else fuera.startswith(escrito.split("panic:")[0].split("fatal error:")[0])):
+            sys.exit(f"{ruta.name}: dentro de Delve hace otra cosa:\n{escrito!r}\n{fuera!r}")
+    destino = RAIZ / "datos" / "trazas" / (ruta.stem + ".json")
+    destino.write_text(json.dumps(t, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    print("Traza:", ruta.stem, f"({len(t['pasos'])} pasos)" if ok else "(no compila)")
+    return t
+
+
+if __name__ == "__main__":
+    for r in sys.argv[1:] or sorted(str(p) for p in (RAIZ / "programas").glob("*.go")):
+        traza(r)

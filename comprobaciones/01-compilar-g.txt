@@ -1,0 +1,30 @@
+$ go run programa.go
+Hola, mundo
+(código 0)
+$ go build programa.go
+$ ./programa
+Hola, mundo
+$ ls -l programa | awk '{printf "%.1f MB\n", $5 / 1e6}'
+2.3 MB
+$ ldd programa
+	not a dynamic executable
+$ GOOS=windows go build programa.go && ls programa.exe
+programa.exe
+$ GOOS=darwin GOARCH=arm64 go build -o para-mac programa.go && ls para-mac
+para-mac
+$ go tool dist list | wc -l
+47
+$ go list -deps programa.go | wc -l
+60
+$ go tool nm programa | grep -c ' T main\.'
+1
+$ go tool nm programa | grep -ci ' t runtime\.'
+1299
+$ go mod init hola && cat go.mod && go run .
+module hola
+
+go 1.27.5
+Hola, mundo
+go: creating new go.mod: module hola
+go: to add module requirements and sums:
+	go mod tidy

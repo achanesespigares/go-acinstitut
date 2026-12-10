@@ -1,0 +1,4 @@
+$ go run programa.go
+# command-line-arguments
+./programa.go:6:6: undefined: fmt.println (but have Println)
+(código 1)

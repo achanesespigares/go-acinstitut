@@ -1,0 +1,6 @@
+$ go run programa.go
+Hola, soy
+Tony
+Hola, soy
+Tony
+(código 0)

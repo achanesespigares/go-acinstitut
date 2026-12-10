@@ -1,0 +1,3 @@
+$ go run programa.go
+HolaAdiós⏎
+(código 0)

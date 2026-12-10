@@ -1,0 +1,1 @@
+{"codigo":"package main\n\nimport (\n\t\"fmt\"\n\t\"os\"\n)\n\nfunc main() {\n\tfmt.Println(\"Hola, mundo\")\n}\n","compilacion":{"orden":"go run programa.go","mensajes":"# command-line-arguments\n./programa.go:5:2: \"os\" imported and not used\n","piezas":[{"linea":5,"col":2,"mensaje":"\"os\" imported and not used"}],"ok":false}}
