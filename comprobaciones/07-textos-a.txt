@@ -1,0 +1,15 @@
+$ go run programa.go
+8 6 195 2 1 4
+10 11
+JAMÓN
+true
+pbca
+10
+ón jam� [106 97 109 195]
+1000
+true [a b c] 3
+0 strconv.Atoi: parsing "tres": invalid syntax
+1 [240 159 141 164] [195 179]
+ó 243 true
+500500
+(código 0)

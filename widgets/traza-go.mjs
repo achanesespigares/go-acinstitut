@@ -65,6 +65,14 @@ pre.tc-term .lee{ color:#F2D38A; }
 .tc-ven .cel.fuera{ border:1.5px dashed var(--filete); color:var(--banda); font-weight:400; background:transparent; }
 .tc-ven .cel.cambia{ background:var(--sisuave); color:var(--si); }
 .tc-ven .cel i{ display:block; font:400 10px/1.2 var(--mono); color:var(--banda); font-style:normal; margin-top:2px; }
+.tc-tira{ display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+.tc-tira .le{ border:2px solid var(--acento); border-radius:3px; background:#fff; text-align:center; }
+.tc-tira .le.mal{ border-style:dashed; }
+.tc-tira .le b{ display:block; font:700 15px/1.2 var(--mono); padding:3px 4px 1px; }
+.tc-tira .le .by{ display:flex; border-top:1px solid var(--fila); }
+.tc-tira .le .by span{ flex:1; min-width:26px; padding:1px 3px; font:400 11px/1.25 var(--mono); color:var(--banda); }
+.tc-tira .le .by span + span{ border-left:1px solid var(--fila); }
+.tc-tira .le .by i{ display:block; font-style:normal; font-size:9.5px; }
 .tc-ven .pie{ font:400 11.5px/1.5 var(--mono); color:var(--banda); margin-top:3px; }
 .tc-el.cambia .vl{ color:var(--si); }
 .tc-var.cambia{ background:var(--sisuave); }
@@ -159,6 +167,10 @@ function texto(v) {
     case "interfaz": return v.dentro ? texto(v.dentro) : "nil";
     case "canal": return !v.ptr ? "nil" : v.cap ? "canal con " + v.len + " de " + v.cap : "canal de mano en mano";
     case "funcion": return v.valor || "nil";
+    case "entero": {   // una runa (int32) se enseña también como letra
+      const n = Number(v.valor);
+      return v.tipo === "int32" && n >= 32 && n < 0x110000 && !(n >= 0xd800 && n < 0xe000) && n !== 127 ? v.valor + " '" + String.fromCodePoint(n) + "'" : String(v.valor);
+    }
     default: return String(v.valor);
   }
 }
@@ -231,18 +243,31 @@ function dibuja(el, C, D) {
   const ventana = (v, ant, comparte) => '<div class="tc-ven"><div class="fila">' + v.debajo.map((x, i) =>
       '<span class="cel' + (i >= v.len ? " fuera" : "") + (ant && ant.debajo && ant.ptr === v.ptr && ant.debajo[i] !== x && i < v.len ? " cambia" : "") + '">' + esc(i < v.len ? x : "·") + "<i>" + i + "</i></span>").join("") + "</div>" +
     '<div class="pie">len ' + v.len + " · cap " + v.cap + " · array de debajo en " + hex(v.ptr) + (comparte ? "<br>" + comparte : "") + "</div></div>";
-  const TAM = { "[]int": 8, "[]int64": 8, "[]uint64": 8, "[]int32": 4, "[]rune": 4, "[]uint32": 4, "[]int16": 2, "[]uint16": 2, "[]int8": 1, "[]uint8": 1, "[]byte": 1 };
+  // un texto: sus bytes, agrupados en las letras de UTF-8 (1 byte si es menor que 128; si no, 2, 3 o 4)
+  const tira = (v, comparte) => {
+    const b = v.debajo.map(Number), g = [];
+    for (let i = 0; i < b.length;) {
+      const n = b[i] < 0x80 ? 1 : b[i] >= 0xf0 ? 4 : b[i] >= 0xe0 ? 3 : b[i] >= 0xc0 ? 2 : 1, t = b.slice(i, i + n);
+      let c = "?";
+      try { c = new TextDecoder("utf-8", { fatal: true }).decode(new Uint8Array(t)); } catch (e) { c = "�"; }
+      g.push({ i, t, c: c === " " ? "␣" : c, mal: c === "�" || t.length < n }); i += n;
+    }
+    return '<div class="tc-tira">' + g.map(x => '<span class="le' + (x.mal ? " mal" : "") + '"><b>' + esc(x.c) + '</b><span class="by">' +
+      x.t.map((y, j) => "<span>" + y.toString(16).padStart(2, "0") + "<i>" + (x.i + j) + "</i></span>").join("") + "</span></span>").join("") + "</div>" +
+      '<div class="tc-ven"><div class="pie">' + b.length + (b.length === 1 ? " byte" : " bytes") + " · " + g.length + (g.length === 1 ? " letra" : " letras") + " · en " + hex(v.ptr) + (comparte ? "<br>" + comparte : "") + "</div></div>";
+  };
+  const TAM = { "string": 1, "[]int": 8, "[]int64": 8, "[]uint64": 8, "[]int32": 4, "[]rune": 4, "[]uint32": 4, "[]int16": 2, "[]uint16": 2, "[]int8": 1, "[]uint8": 1, "[]byte": 1 };
   function comparten(vs, fuera) {   // qué slices miran el array de otro slice (de este marco o de los de debajo), y desde dónde
     const o = {};
     vs.forEach((v, j) => { if (!v.debajo) return; const t = TAM[v.tipo];
-      const mira = (u, antes) => u !== v && u.debajo && TAM[u.tipo] === t && u.ptr <= v.ptr && v.ptr < u.ptr + u.cap * t && (u.ptr < v.ptr || antes);
+      const mira = (u, antes) => u !== v && u.debajo && TAM[u.tipo] === t && u.ptr <= v.ptr && v.ptr < u.ptr + (u.cap || u.len) * t && (u.ptr < v.ptr || antes);
       const u = vs.find((u, h) => mira(u, h < j)), w = !u && fuera.find(f => mira(f.v, true)), x = u || (w && w.v);
-      if (x) o[j] = "el mismo array que " + x.nombre + (w ? " de " + w.fn : "") + (v.ptr > x.ptr ? ", desde su posición " + (v.ptr - x.ptr) / t : ""); });
+      if (x) o[j] = (v.clase === "string" ? "los mismos bytes que " : "el mismo array que ") + x.nombre + (w ? " de " + w.fn : "") + (v.ptr > x.ptr ? (v.clase === "string" ? ", desde su byte " : ", desde su posición ") + (v.ptr - x.ptr) / t : ""); });
     return o;
   }
   const varHtml = (v, ant, tapada, comparte) => {
     const t = texto(v), cambia = ant === undefined ? "" : ant === null ? " nueva" : texto(ant) !== t ? " cambia" : "";
-    const ls = v.debajo ? ventana(v, ant, comparte) : ["slice", "array", "struct"].includes(v.clase) && (v.elementos || []).length ? '<div class="tc-elems">' + v.elementos.map((e, i) =>
+    const ls = v.debajo && v.clase === "string" ? tira(v, comparte) : v.debajo ? ventana(v, ant, comparte) : ["slice", "array", "struct"].includes(v.clase) && (v.elementos || []).length ? '<div class="tc-elems">' + v.elementos.map((e, i) =>
       '<div class="tc-el"><span class="ix">' + esc(e.nombre || "[" + i + "]") + '</span><span class="vl">' + esc(texto(e)) + '</span><span class="dir">' + hex(e.dir) + "</span></div>").join("") + "</div>" : "";
     return '<div class="tc-var' + cambia + '"><div class="l1"><span class="nm">' + esc(v.nombre) + '</span><span class="ty">' + esc(v.tipo) + '</span><span class="vl">' + esc(t) + "</span>" + (tapada ? '<span class="nota">tapada</span>' : "") + "</div>" +
       '<div class="l2"><span>' + hex(v.dir) + '</span><span class="bytes">' + bytesHtml(v.bytes) + "</span></div>" + ls + "</div>";
@@ -350,6 +375,7 @@ function dibuja(el, C, D) {
           const u = a.variables.find(u => u.nombre === v.nombre && u.linea === v.linea), aqui = enLinea(v);
           const cam = u && (v.clase === "array" || (v.clase === "slice" && u.ptr === v.ptr && u.len === v.len)) && (v.elementos || []).map((e, i) => [i, e]).filter(([i, e]) => u.elementos && u.elementos[i] && texto(u.elementos[i]) !== texto(e));
           if (aqui && cam && cam.length && cam.length <= 3) return x.push(lista(cam.map(([i]) => cod(v.nombre + "[" + i + "]"))) + (cam.length > 1 ? " pasan" : " pasa") + " a valer " + lista(cam.map(([, e]) => cod(texto(e)))) + (varias ? " en " + nombre : "") + ".");
+          if (v.clase === "string" && aqui && u && u.ptr !== v.ptr && /\+/.test(lineas[ant.linea - 1])) return x.push("Un texto no se puede cambiar: " + cod("+") + " hace uno nuevo, de " + v.len + " bytes, en otro sitio, y " + cod(v.nombre) + " pasa a mirar ahí: " + cod(texto(v)) + ".");
           if (v.clase === "slice" && !aqui) return x.push("Y también cambia " + cod(v.nombre) + ", porque mira el mismo array: ahora es " + cod(texto(v)) + ".");
           if (v.clase === "slice" && v.ptr && v.len > u.len && /\bappend\(/.test(lineas[ant.linea - 1])) {
             if (!u.ptr) return x.push(cod("append") + " ve que " + cod(v.nombre) + " no tiene array, y reserva uno para " + v.cap + ": " + cod(v.nombre) + " pasa a valer " + cod(texto(v)) + ".");

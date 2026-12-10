@@ -203,6 +203,14 @@ func (r *rastreador) variable(v api.Variable, hondo int) Variable {
 	case k == reflect.String:
 		t := v.Value
 		o.Clase, o.Texto, o.Len, o.Ptr = "string", &t, &n, uint64(v.Base)
+		// sus bytes, uno a uno: así se ve que la ó son dos
+		if n > 0 && n <= 64 && v.Base != 0 {
+			if b, _, err := r.cl.ExamineMemory(uint64(v.Base), int(n)); err == nil {
+				for _, x := range b {
+					o.Debajo = append(o.Debajo, strconv.Itoa(int(x)))
+				}
+			}
+		}
 	case k == reflect.Slice:
 		o.Clase, o.Len, o.Cap, o.Ptr, o.Elementos = "slice", &n, &c, uint64(v.Base), hijos()
 		o.Debajo = r.debajo(o.Tipo, o.Ptr, c)
