@@ -79,6 +79,8 @@ pre.tc-term .lee{ color:#F2D38A; }
 .tc-mapa > span.v{ font-weight:700; }
 .tc-mapa > span.cab{ border-top:0; background:var(--fondo); font:600 10px/1.6 var(--titulo); letter-spacing:.06em; text-transform:uppercase; color:var(--banda); }
 .tc-mapa > span.nueva{ background:var(--sisuave); color:var(--si); }
+.tc-flecha{ margin-top:5px; font:400 13px/1.4 var(--mono); color:var(--oscuro); }
+.tc-flecha b{ color:var(--acento); }
 .tc-ven .pie{ font:400 11.5px/1.5 var(--mono); color:var(--banda); margin-top:3px; }
 .tc-el.cambia .vl{ color:var(--si); }
 .tc-var.cambia{ background:var(--sisuave); }
@@ -173,6 +175,7 @@ function texto(v) {
     case "interfaz": return v.dentro ? texto(v.dentro) : "nil";
     case "canal": return !v.ptr ? "nil" : v.cap ? "canal con " + v.len + " de " + v.cap : "canal de mano en mano";
     case "funcion": return v.valor || "nil";
+    case "puntero-a": return v.valor;
     case "entero": {   // una runa (int32) se enseña también como letra
       const n = Number(v.valor);
       return v.tipo === "int32" && n >= 32 && n < 0x110000 && !(n >= 0xd800 && n < 0xe000) && n !== 127 ? v.valor + " '" + String.fromCodePoint(n) + "'" : String(v.valor);
@@ -281,22 +284,32 @@ function dibuja(el, C, D) {
       if (x) o[j] = (v.clase === "string" ? "los mismos bytes que " : "el mismo array que ") + x.nombre + (w ? " de " + w.fn : "") + (v.ptr > x.ptr ? (v.clase === "string" ? ", desde su byte " : ", desde su posición ") + (v.ptr - x.ptr) / t : ""); });
     return o;
   }
-  const varHtml = (v, ant, tapada, comparte) => {
+  // dónde está cada variable del programa, para decir a quién apunta un puntero
+  let DIRS = new Map();
+  const dirsDe = paso => { const m = new Map(); paso.goroutines.forEach(g => g.pila.forEach(f => f.variables.forEach(v => {
+    if (v.dir && !m.has(v.dir)) m.set(v.dir, { nombre: v.nombre, funcion: f.funcion, v });
+    if ((v.clase === "slice" || v.clase === "array") && v.elementos) v.elementos.forEach((e, i) => { if (e.dir && !m.has(e.dir)) m.set(e.dir, { nombre: v.nombre + "[" + i + "]", funcion: f.funcion, v: e }); });
+  }))); return m; };
+  const aQuien = (ptr, aqui) => { const d = DIRS.get(ptr); return d ? cod(d.nombre) + (d.funcion !== aqui ? " de " + cod(d.funcion) : "") : ""; };
+  const flecha = (v, aqui) => !v.ptr ? '<div class="tc-flecha">nil: no apunta a nada</div>' :
+    '<div class="tc-flecha">→ ' + (DIRS.get(v.ptr) ? "apunta a " + aQuien(v.ptr, aqui).replace(/<code>(.*?)<\/code>/g, "<b>$1</b>") : "apunta a un " + esc(v.tipo.replace(/^\*/, "")) + " sin nombre" + (v.dentro ? ", que vale <b>" + esc(texto(v.dentro)) + "</b>" : "")) + "</div>";
+  const varHtml = (v, ant, tapada, comparte, aqui) => {
     const t = texto(v), cambia = ant === undefined ? "" : ant === null ? " nueva" : texto(ant) !== t ? " cambia" : "";
-    const ls = v.clase === "mapa" ? tabla(v, ant) : v.debajo && v.clase === "string" ? tira(v, comparte) : v.debajo ? ventana(v, ant, comparte) : ["slice", "array", "struct"].includes(v.clase) && (v.elementos || []).length ? '<div class="tc-elems">' + v.elementos.map((e, i) =>
+    const ls = v.clase === "puntero" ? flecha(v, aqui) : v.clase === "mapa" ? tabla(v, ant) : v.debajo && v.clase === "string" ? tira(v, comparte) : v.debajo ? ventana(v, ant, comparte) : ["slice", "array", "struct"].includes(v.clase) && (v.elementos || []).length ? '<div class="tc-elems">' + v.elementos.map((e, i) =>
       '<div class="tc-el"><span class="ix">' + esc(e.nombre || "[" + i + "]") + '</span><span class="vl">' + esc(texto(e)) + '</span><span class="dir">' + hex(e.dir) + "</span></div>").join("") + "</div>" : "";
-    return '<div class="tc-var' + cambia + '"><div class="l1"><span class="nm">' + esc(v.nombre) + '</span><span class="ty">' + esc(v.tipo) + '</span><span class="vl">' + esc(t) + "</span>" + (tapada ? '<span class="nota">tapada</span>' : "") + "</div>" +
+    return '<div class="tc-var' + cambia + '"><div class="l1"><span class="nm">' + esc(v.nombre) + '</span><span class="ty">' + esc(v.tipo) + '</span><span class="vl">' + esc(t) + "</span>" + (tapada ? '<span class="nota">tapada</span>' : "") + (v.escapa ? '<span class="nota">en el montón</span>' : "") + "</div>" +
       '<div class="l2"><span>' + hex(v.dir) + '</span><span class="bytes">' + bytesHtml(v.bytes) + "</span></div>" + ls + "</div>";
   };
   function pilaHtml(g, ant) {
     return g.pila.map((m, i) => {
       const a = ant && ant.pila[ant.pila.length - (g.pila.length - i)], mismo = a && a.funcion === m.funcion;
       return '<div class="tc-marco' + (i ? " viejo" : "") + '"><div class="tc-marco-cab"><span>' + esc(m.funcion) + "</span><span>línea " + m.linea + "</span></div>" +
-        (m.variables.length ? (cmp => m.variables.map((v, j) => varHtml(v, k === 0 ? undefined : mismo ? a.variables.find(x => x.nombre === v.nombre && x.linea === v.linea) || null : null, m.variables.some((u, h) => h > j && u.nombre === v.nombre), cmp[j])).join(""))(comparten(m.variables, g.pila.slice(i + 1).flatMap(f => f.variables.map(v => ({ v, fn: f.funcion }))))) : '<div class="tc-var"><span class="tc-vacio">sin variables</span></div>') +
+        (m.variables.length ? (cmp => m.variables.map((v, j) => varHtml(v, k === 0 ? undefined : mismo ? a.variables.find(x => x.nombre === v.nombre && x.linea === v.linea) || null : null, m.variables.some((u, h) => h > j && u.nombre === v.nombre), cmp[j], m.funcion)).join(""))(comparten(m.variables, g.pila.slice(i + 1).flatMap(f => f.variables.map(v => ({ v, fn: f.funcion }))))) : '<div class="tc-var"><span class="tc-vacio">sin variables</span></div>') +
         (m.pendiente ? '<div class="tc-pend"><b>Pendiente, para cuando acabe</b>' + m.pendiente.map(l => esc(pendiente(l))).join("<br>") + "</div>" : "") + "</div>";
     }).join("");
   }
   function pintaMemoria(paso, ant, atasco) {
+    DIRS = dirsDe(paso);
     if (!varias) { q(".tc-mem").innerHTML = pilaHtml(paso.goroutines[0], ant && ant.goroutines[0]); return; }
     q(".tc-mem").innerHTML = '<div class="tc-gs">' + paso.goroutines.map(g => {
       const est = atasco ? "atascada" : g.estado === "marcha" ? "en marcha" : g.estado === "lista" ? "lista, a la espera de turno" : ESTADOS[g.espera] || "espera";
@@ -337,6 +350,7 @@ function dibuja(el, C, D) {
       return "En la línea " + p.linea + ": " + (t ? conCodigo(t) : cod(p.mensaje)) + "." + (k === piezas.length ? " <b>No hay programa</b>: no se ha ejecutado ni una línea." : "");
     }
     const paso = pasos[k];
+    if (paso) DIRS = dirsDe(paso);
     if (k === 0) return "Go ha traducido el programa, sin una queja. Ahora lo pone en marcha: empieza por " + cod("main") + ", y va a ejecutar la línea " + paso.linea + ".";
     const ant = pasos[k - 1], x = [];
     const quien = gDe(ant, ant.g), nombre = cod(quien.nombre), ahora = paso ? gDe(paso, ant.g) : null;
@@ -366,13 +380,13 @@ function dibuja(el, C, D) {
     } else if (cierra) x.push(suj + (varias ? "cierra" : "Se cierra") + " el canal " + cod(cierra[1]) + (sueltan.length ? ", y " + lista(sueltan.map(g => cod(g.nombre))) + " deja de esperar" : "") + ".");
     if (ahora && ahora.pila.length) {
       const pa = quien.pila, pn = ahora.pila;
-      const args = pn[0].variables.filter(v => v.argumento), con = args.length ? " con " + lista(args.map(v => cod(v.nombre + " = " + texto(v)))) : "";
+      const args = pn[0].variables.filter(v => v.argumento), con = args.length ? " con " + lista(args.map(v => v.clase === "puntero" && DIRS.get(v.ptr) ? cod(v.nombre) + ", la dirección de " + aQuien(v.ptr) : cod(v.nombre + " = " + texto(v)))) : "";
       if (pn.length > pa.length) {
         const mismas = pn.filter(m => m.funcion === pn[0].funcion).length;
         if (!varias && mismas > 1) x.push(cod(pa[0].funcion) + " se llama a sí misma" + con + ". Ya hay " + mismas + " marcos de " + cod(pn[0].funcion) + ", uno encima de otro, cada uno con sus variables.");
         else x.push((varias ? nombre + " llama" : "Se llama") + " a " + cod(pn[0].funcion) + con + ".");
       } else if (pn.length < pa.length) {
-        const d = ant.devuelve, otra = pn[0].funcion === pa[0].funcion;
+        const da = dirsDe(ant), d = ant.devuelve && ant.devuelve.map(v => v.clase === "puntero" && da.get(v.ptr) ? Object.assign({}, v, { clase: "puntero-a", valor: "la dirección de " + da.get(v.ptr).nombre }) : v), otra = pn[0].funcion === pa[0].funcion;
         x.push((d && d.length ? cod(pa[0].funcion) + " devuelve " + devuelto(d) + ", y se borra" : acaba ? "Se borra" : cod(pa[0].funcion) + " ha acabado: se borra") + " su marco, con sus variables." +
           (otra ? " Se sigue en la llamada anterior a " + cod(pn[0].funcion) + (paso.devuelve && /^\s*return\b/.test(lineas[paso.linea - 1]) ? ", que devuelve eso mismo." : ".") :
             " Se sigue en " + cod(pn[0].funcion) + (paso.vuelve ? ", en la línea " + paso.linea + ", justo donde se llamó." : ".")));
@@ -390,14 +404,27 @@ function dibuja(el, C, D) {
             "La clave " + cod(busca[4]) + " no está en " + cod(busca[3]) + ". " + cod(busca[1]) + " se queda con el valor cero, " + cod(texto(val)) + ", y " + cod(busca[2] + " = false") + " lo avisa.");
           nuevas.length = 0;
         }
-        if (nuevas.length) x.push((nuevas.length > 1 ? "Aparecen " : "Aparece ") + lista(nuevas.map(v => v.clase === "canal" ? cod(v.nombre) + ", " + (v.cap ? "un canal con " + v.cap + (v.cap > 1 ? " huecos" : " hueco") : "un canal de mano en mano") : cod(v.nombre + " = " + texto(v)))) + (varias ? " en " + nombre : "") + ".");
+        if (nuevas.length) x.push((nuevas.length > 1 ? "Aparecen " : "Aparece ") + lista(nuevas.map(v => v.clase === "puntero" ? cod(v.nombre) + (!v.ptr ? " = nil, que no apunta a nada" : DIRS.get(v.ptr) ? ", que apunta a " + aQuien(v.ptr, b.funcion) : ", que apunta a un " + cod(v.tipo.replace(/^\*/, "")) + " sin nombre" + (v.dentro ? " que vale " + cod(texto(v.dentro)) : "")) : v.clase === "canal" ? cod(v.nombre) + ", " + (v.cap ? "un canal con " + v.cap + (v.cap > 1 ? " huecos" : " hueco") : "un canal de mano en mano") : cod(v.nombre + " = " + texto(v)))) + (varias ? " en " + nombre : "") + ".");
         const tapa = nuevas.filter(v => b.variables.some(u => u !== v && u.nombre === v.nombre && u.linea < v.linea));
         if (tapa.length) x.push("Se llama como otra que ya había, y la tapa.");
+        const da = dirsDe(ant), despues = [];
+        b.variables.filter(v => v.clase === "puntero" && v.ptr).forEach(v => { const u = a.variables.find(u => u.nombre === v.nombre && u.linea === v.linea);
+          if (!u || u.ptr !== v.ptr) return;
+          if (da.get(v.ptr) && !DIRS.get(v.ptr)) despues.push(cod(v.nombre) + " sigue apuntando al mismo sitio, pero ahí ya no está " + cod(da.get(v.ptr).nombre) + ": es una casilla que se ha quedado atrás.");
+          else if (!DIRS.get(v.ptr) && u.dentro && v.dentro && texto(u.dentro) !== texto(v.dentro)) despues.push("Cambia el " + cod(v.tipo.replace(/^\*/, "")) + " sin nombre al que apunta " + cod(v.nombre) + ": ahora vale " + cod(texto(v.dentro)) + ".");
+        });
         const enLinea = v => new RegExp("\\b" + v.nombre + "\\b").test(lineas[ant.linea - 1]);
         otras.sort((p, q) => enLinea(q) - enLinea(p)).forEach(v => {
           const u = a.variables.find(u => u.nombre === v.nombre && u.linea === v.linea), aqui = enLinea(v);
           const cam = u && (v.clase === "array" || (v.clase === "slice" && u.ptr === v.ptr && u.len === v.len)) && (v.elementos || []).map((e, i) => [i, e]).filter(([i, e]) => u.elementos && u.elementos[i] && texto(u.elementos[i]) !== texto(e));
           if (aqui && cam && cam.length && cam.length <= 3) return x.push(lista(cam.map(([i]) => cod(v.nombre + "[" + i + "]"))) + (cam.length > 1 ? " pasan" : " pasa") + " a valer " + lista(cam.map(([, e]) => cod(texto(e)))) + (varias ? " en " + nombre : "") + ".");
+          if (v.clase === "puntero" && u && u.ptr !== v.ptr) return x.push(cod(v.nombre) + (v.ptr ? " pasa a apuntar a " + (aQuien(v.ptr, b.funcion) || "otro sitio") : " pasa a valer nil") + ".");
+          if (v.clase === "puntero") {
+            if (u && u.dentro && v.dentro && texto(u.dentro) !== texto(v.dentro) && !DIRS.get(v.ptr)) x.push("Cambia el " + cod(v.tipo.replace(/^\*/, "")) + " sin nombre al que apunta " + cod(v.nombre) + ": ahora vale " + cod(texto(v.dentro)) + ".");
+            return;
+          }
+          const via = !aqui && !["slice", "mapa"].includes(v.clase) && b.variables.find(w => w.clase === "puntero" && w.ptr === v.dir);
+          if (via) return x.push(cod(v.nombre) + " pasa a valer " + cod(texto(v)) + ": la cambia " + cod("*" + via.nombre) + ", porque " + cod(via.nombre) + " apunta a ella.");
           if (v.clase === "mapa" && u) {
             const antes = Object.fromEntries((u.pares || []).map(p => [texto(p.clave), texto(p.valor)])), ahora = Object.fromEntries((v.pares || []).map(p => [texto(p.clave), texto(p.valor)]));
             const dice = [];
@@ -415,6 +442,7 @@ function dibuja(el, C, D) {
           }
           x.push(cod(v.nombre) + " pasa a valer " + cod(texto(v)) + (varias ? " en " + nombre : "") + ".");
         });
+        despues.forEach(t => x.push(t));
         const idas = a.variables.filter(v => !b.variables.some(u => u.nombre === v.nombre && u.linea === v.linea));
         const deBucle = idas.length && idas.every(v => /^\s*for\b/.test(lineas[v.linea - 1]));
         if (deBucle) { if (!varias && paso.linea !== idas[0].linea) x.push("Con el bucle, " + (idas.length > 1 ? "desaparecen " : "desaparece ") + lista(idas.map(v => cod(v.nombre))) + "."); }
@@ -425,8 +453,10 @@ function dibuja(el, C, D) {
       for (let i = 1; i < ahora.pila.length; i++) {
         const m = ahora.pila[i], viejo = quien.pila[i];
         if (!viejo || viejo.funcion !== m.funcion) continue;
-        m.variables.filter(v => v.clase === "slice" || v.clase === "mapa").forEach(v => { const u = viejo.variables.find(u => u.nombre === v.nombre && u.linea === v.linea);
-          if (u && texto(u) !== texto(v)) x.push("Y en " + cod(m.funcion) + " también cambia " + cod(v.nombre) + ", que ahora es " + cod(texto(v)) + ": la copia que recibió " + cod(ahora.pila[0].funcion) + (v.clase === "mapa" ? " apunta a la misma tabla." : " mira el mismo array.")); });
+        m.variables.forEach(v => { const u = viejo.variables.find(u => u.nombre === v.nombre && u.linea === v.linea);
+          const via = ahora.pila[0].variables.find(w => w.clase === "puntero" && w.ptr === v.dir);
+          if (u && texto(u) !== texto(v) && via) return x.push("Y en " + cod(m.funcion) + " cambia " + cod(v.nombre) + ", que ahora vale " + cod(texto(v)) + ": " + cod(via.nombre) + " apunta a ella.");
+          if (u && texto(u) !== texto(v) && (v.clase === "slice" || v.clase === "mapa")) x.push("Y en " + cod(m.funcion) + " también cambia " + cod(v.nombre) + ", que ahora es " + cod(texto(v)) + ": la copia que recibió " + cod(ahora.pila[0].funcion) + (v.clase === "mapa" ? " apunta a la misma tabla." : " mira el mismo array.")); });
       }
     if (paso.g === ant.g && ahora && ahora.pila.length === quien.pila.length) { const d = decide(ant.linea, paso.linea); if (d) x.push(d); }
     if (/^\s*defer\b/.test(lineas[ant.linea - 1]) && ahora && ahora.pila.length === quien.pila.length) x.push("No lo hace todavía: lo deja apuntado, para cuando acabe " + cod(ahora.pila[0].funcion) + ".");

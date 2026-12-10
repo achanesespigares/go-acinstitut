@@ -456,6 +456,30 @@ func (r *rastreador) devuelve(g int64, linea int) []Variable {
 	return out
 }
 
+// enSuSitio avanza instrucción a instrucción, sin salir de la línea, hasta que los argumentos de la
+// función estén guardados en su marco. Al entrar, todavía están en registros del procesador, y Delve
+// les da una dirección inventada (0xbeef…).
+func (r *rastreador) enSuSitio(st *api.DebuggerState) *api.DebuggerState {
+	cfg := api.LoadConfig{}
+	for i := 0; i < 40 && st.SelectedGoroutine != nil; i++ {
+		as, err := r.cl.ListFunctionArgs(api.EvalScope{GoroutineID: st.SelectedGoroutine.ID}, cfg)
+		falso := false
+		for _, a := range as {
+			falso = falso || a.Addr>>48 == 0xbeef
+		}
+		if err != nil || !falso {
+			return st
+		}
+		linea := st.SelectedGoroutine.UserCurrentLoc.Line
+		n, err := r.cl.StepInstruction(false)
+		if err != nil || n.Exited || n.SelectedGoroutine == nil || n.SelectedGoroutine.UserCurrentLoc.Line != linea {
+			return n
+		}
+		st = n
+	}
+	return st
+}
+
 func main() {
 	if len(os.Args) != 5 {
 		falla(fmt.Errorf("uso: rastro EJECUTABLE FUENTE.go SALIDA TRAZA.json"))
@@ -536,6 +560,16 @@ func main() {
 				}
 				fin.Reloj = r.reloj()
 				break
+			}
+		}
+		if g := st.SelectedGoroutine; g != nil && g.UserCurrentLoc.File == fuente {
+			pc := st.CurrentThread
+			if n := r.enSuSitio(st); n != st {
+				if n.Exited {
+					fin.Codigo = n.ExitStatus
+					break
+				}
+				st, st.CurrentThread = n, pc
 			}
 		}
 		g := st.SelectedGoroutine

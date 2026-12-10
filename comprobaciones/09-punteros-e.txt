@@ -1,0 +1,9 @@
+$ go run programa.go
+12 3
+(código 0)
+$ go build -gcflags=-m programa.go 2>&1 | grep -v inlin
+# command-line-arguments
+./programa.go:6:2: moved to heap: mesas
+./programa.go:18:13: ... argument does not escape
+./programa.go:18:14: *q escapes to heap
+./programa.go:18:22: ~r0 escapes to heap
