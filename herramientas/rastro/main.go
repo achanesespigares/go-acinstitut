@@ -101,6 +101,9 @@ type rastreador struct {
 	lineas  []string
 	salida  string
 	leido   int
+	bucles  map[int]bool // las cabeceras de los for que hacen algo entre vuelta y vuelta
+	cuentan map[int]bool // las cabeceras de los for con tres partes: for i := 0; i < 3; i++
+	ultimo  []Goroutine
 	saltar  map[int]bool // las líneas «func f(…) {»: ahí los argumentos aún no están en su sitio
 	nombres map[int64]string
 	veces   map[string]int
@@ -258,6 +261,28 @@ var (
 
 func corto(f string) string { return paquete.ReplaceAllString(f, "") }
 
+// contador lee la variable de un for de tres partes cuando el programa está en su cabecera, entre
+// vuelta y vuelta. Delve no la enseña ahí, porque se declara en esa misma línea, pero sigue viva y
+// en el mismo sitio de la memoria que en la vuelta anterior.
+func (r *rastreador) contador(id int64, m Marco) []Variable {
+	out := []Variable{}
+	for _, g := range r.ultimo {
+		if g.ID != id || len(g.Pila) == 0 || g.Pila[0].Funcion != m.Funcion {
+			continue
+		}
+		for _, v := range g.Pila[0].Variables {
+			if v.Linea != int64(m.Linea) {
+				continue
+			}
+			x, err := r.cl.EvalVariable(api.EvalScope{GoroutineID: -1}, fmt.Sprintf("*(*%s)(%#x)", v.Tipo, v.Dir), api.LoadConfig{MaxStringLen: 128})
+			falla(err)
+			x.Name, x.DeclLine, x.Addr = v.Nombre, v.Linea, v.Dir
+			out = append(out, r.variable(*x, 0))
+		}
+	}
+	return out
+}
+
 func (r *rastreador) goroutines(activa int64) []Goroutine {
 	gs, _, _, _, err := r.cl.ListGoroutinesWithFilter(0, 400, []api.ListGoroutinesFilter{{Kind: api.GoroutineUser}}, nil, nil)
 	falla(err)
@@ -297,6 +322,9 @@ func (r *rastreador) goroutines(activa int64) []Goroutine {
 				}
 				m.Variables = append(m.Variables, r.variable(v, 0))
 			}
+			if len(o.Pila) == 0 && g.ID == activa && r.cuentan[f.Line] {
+				m.Variables = append(m.Variables, r.contador(g.ID, m)...)
+			}
 			o.Pila = append(o.Pila, m)
 			visto = true
 		}
@@ -326,6 +354,23 @@ func (r *rastreador) goroutines(activa int64) []Goroutine {
 	return out
 }
 
+// entreVueltas para también en la cabecera de un for al acabar cada vuelta. La cabecera está partida
+// en dos en el código máquina: lo que se hace una vez, al llegar, y lo que se hace entre vuelta y
+// vuelta (mesa++). Delve solo para en la primera parte; aquí se busca la segunda.
+func (r *rastreador) entreVueltas(dir uint64, linea int) {
+	ins, err := r.cl.DisassemblePC(api.EvalScope{GoroutineID: -1}, dir, api.IntelFlavour)
+	falla(err)
+	antes, visto := 0, false
+	for _, x := range ins {
+		if x.Loc.PC == dir {
+			visto = true
+		} else if visto && x.Loc.Line == linea && antes != linea {
+			r.cl.CreateBreakpoint(&api.Breakpoint{Addr: x.Loc.PC})
+		}
+		antes = x.Loc.Line
+	}
+}
+
 func main() {
 	if len(os.Args) != 5 {
 		falla(fmt.Errorf("uso: rastro EJECUTABLE FUENTE.go SALIDA TRAZA.json"))
@@ -334,7 +379,7 @@ func main() {
 	texto, err := os.ReadFile(fuente)
 	falla(err)
 	r := &rastreador{fuente: fuente, salida: os.Args[3], lineas: strings.Split(string(texto), "\n"),
-		saltar: map[int]bool{}, nombres: map[int64]string{}, veces: map[string]int{}}
+		bucles: map[int]bool{}, cuentan: map[int]bool{}, saltar: map[int]bool{}, nombres: map[int64]string{}, veces: map[string]int{}}
 	fs := token.NewFileSet()
 	arbol, err := parser.ParseFile(fs, fuente, texto, 0)
 	falla(err)
@@ -343,6 +388,14 @@ func main() {
 		case *ast.FuncDecl:
 			if f.Body != nil && fs.Position(f.Body.Lbrace).Line != fs.Position(f.Body.Rbrace).Line {
 				r.saltar[fs.Position(f.Pos()).Line] = true
+			}
+		case *ast.ForStmt:
+			if l := fs.Position(f.Pos()).Line; f.Post != nil && fs.Position(f.Body.Rbrace).Line > l {
+				r.bucles[l], r.cuentan[l] = true, true
+			}
+		case *ast.RangeStmt:
+			if l := fs.Position(f.Pos()).Line; fs.Position(f.Body.Rbrace).Line > l {
+				r.bucles[l] = true
 			}
 		}
 		return true
@@ -360,7 +413,10 @@ func main() {
 	r.cl = rpc2.NewClientFromConn(c)
 	for i := range r.lineas {
 		if !r.saltar[i+1] {
-			r.cl.CreateBreakpoint(&api.Breakpoint{File: fuente, Line: i + 1})
+			bp, err := r.cl.CreateBreakpoint(&api.Breakpoint{File: fuente, Line: i + 1})
+			if err == nil && r.bucles[i+1] {
+				r.entreVueltas(bp.Addr, i+1)
+			}
 		}
 	}
 	pasos, fin, cortado := []Paso{}, Fin{Motivo: "acaba"}, false
@@ -387,11 +443,16 @@ func main() {
 		if g == nil || g.UserCurrentLoc.File != fuente {
 			continue
 		}
+		// la cabecera de un for puede tener varios trozos seguidos (sumar uno, preguntar): es un solo paso
+		if n := len(pasos); n > 0 && r.bucles[g.UserCurrentLoc.Line] && pasos[n-1].G == g.ID && pasos[n-1].Linea == g.UserCurrentLoc.Line {
+			continue
+		}
 		if len(pasos) == maxPasos {
 			cortado = true
 			break
 		}
 		pasos = append(pasos, Paso{G: g.ID, Linea: g.UserCurrentLoc.Line, Reloj: r.reloj(), Goroutines: r.goroutines(g.ID), Escribe: r.escrito()})
+		r.ultimo = pasos[len(pasos)-1].Goroutines
 	}
 	if fin.Motivo == "acaba" && len(pasos) > 0 {
 		fin.Reloj = pasos[len(pasos)-1].Reloj

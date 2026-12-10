@@ -1,0 +1,4 @@
+$ go run programa.go
+# command-line-arguments
+./programa.go:7:5: non-boolean condition in if statement
+(código 1)

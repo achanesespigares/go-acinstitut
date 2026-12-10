@@ -1,0 +1,4 @@
+$ go run programa.go
+# command-line-arguments
+./programa.go:9:14: undefined: mesa
+(código 1)

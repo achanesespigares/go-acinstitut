@@ -1,0 +1,9 @@
+$ go run programa.go
+Sobran 2
+fuera con 1 2
+sigue el bucle 0
+sigue el bucle 1
+sigue el bucle 2
+1000
+A una mesa
+(código 0)

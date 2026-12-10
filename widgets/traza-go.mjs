@@ -119,6 +119,8 @@ const TRADUCE = [
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const conCodigo = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
 const cod = s => "<code>" + esc(s) + "</code>";
+// los valores de un case («2, 3, 4») dichos en voz alta: «2, 3 o 4»
+const valores = s => s.includes('"') || s.includes("(") ? cod(s) : s.split(/,\s*/).map(cod).join(", ").replace(/, (?=[^,]*$)/, " o ");
 const lista = xs => xs.length <= 1 ? xs.join("") : xs.slice(0, -1).join(", ") + " y " + xs[xs.length - 1];
 const hex = n => "0x" + Number(n).toString(16);
 const mayus = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -239,6 +241,24 @@ function dibuja(el, C, D) {
     }).join("") + "</div>";
   }
 
+  // ── lo que ha decidido una línea con if, for, switch… ──
+  const sangra = l => l.match(/^\s*/)[0].length;
+  function fin(n) {   // la línea en la que se cierra el bloque que abre la línea n
+    for (let j = n; j < lineas.length; j++) if (lineas[j].trim() && sangra(lineas[j]) <= sangra(lineas[n - 1])) return j + 1;
+    return lineas.length;
+  }
+  function decide(de, a) {
+    const l = lineas[de - 1], dentro = a > de && a < fin(de);
+    let m;
+    if ((m = l.match(/^\s*(?:\} else )?if (?:.+; )?(.+) \{\s*$/))) return dentro ? "Se cumple " + cod(m[1]) + ": entra." : "No se cumple " + cod(m[1]) + ": se lo salta.";
+    if (/^\s*for .*\brange\b.*\{\s*$/.test(l)) return dentro ? "Da una vuelta." : "No quedan más vueltas.";
+    if ((m = l.match(/^\s*for (?:[^;{]*; ?([^;]+);[^;]*|([^;]+)) \{\s*$/))) { const t = cod((m[1] || m[2]).trim()); return dentro ? "Se cumple " + t + ": da una vuelta." : "Ya no se cumple " + t + ": se acaba el bucle."; }
+    if ((m = l.match(/^\s*case (.+):\s*$/))) return a > de && a < fin(de) && !/^\s*(case|default)\b/.test(lineas[a - 1]) ? "Es " + valores(m[1]) + ": entra." : "No es " + valores(m[1]).replace(" o ", " ni ") + ".";
+    if (/^\s*continue\s*$/.test(l)) return "Deja esta vuelta y pasa a la siguiente.";
+    if (/^\s*break\s*$/.test(l)) return "Sale del bucle.";
+    return "";
+  }
+
   // ── la narración: qué ha cambiado desde el paso anterior ──
   const enseña = s => cod(s.replace(/\n$/, "").replace(/\n/g, " ↵ "));
   function narra() {
@@ -285,9 +305,12 @@ function dibuja(el, C, D) {
         if (tapa.length) x.push("Se llama como otra que ya había, y la tapa.");
         otras.forEach(v => x.push(cod(v.nombre) + " pasa a valer " + cod(texto(v)) + (varias ? " en " + nombre : "") + "."));
         const idas = a.variables.filter(v => !b.variables.some(u => u.nombre === v.nombre && u.linea === v.linea));
-        if (idas.length && !nuevas.length && !varias) x.push("Se cierra su bloque, y " + (idas.length > 1 ? "desaparecen " : "desaparece ") + lista(idas.map(v => cod(v.nombre + " = " + texto(v))))+ ".");
+        const deBucle = idas.length && idas.every(v => /^\s*for\b/.test(lineas[v.linea - 1]));
+        if (deBucle) { if (!varias && paso.linea !== idas[0].linea) x.push("Con el bucle, " + (idas.length > 1 ? "desaparecen " : "desaparece ") + lista(idas.map(v => cod(v.nombre))) + "."); }
+        else if (idas.length && !nuevas.length && !varias) x.push("Se cierra su bloque, y " + (idas.length > 1 ? "desaparecen " : "desaparece ") + lista(idas.map(v => cod(v.nombre + " = " + texto(v))))+ ".");
       }
     }
+    if (paso.g === ant.g && ahora && ahora.pila.length === quien.pila.length) { const d = decide(ant.linea, paso.linea); if (d) x.push(d); }
     const nacen = paso.goroutines.filter(g => !gDe(ant, g.id)), mueren = ant.goroutines.filter(g => !gDe(paso, g.id));
     nacen.forEach(g => x.push(nombre + " pone en marcha otra goroutine, " + cod(g.nombre) + ", y no la espera."));
     const salto = paso.reloj > (ant.reloj || 0) ? "Nadie tiene nada que hacer hasta que el reloj llega a " + segundos(paso.reloj) + "." : "";

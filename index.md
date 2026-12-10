@@ -26,11 +26,11 @@ Elige aquí tu ruta. La elección se recuerda en todo el libro, y puedes cambiar
 
 ## Lo que hay ahora
 
-El libro acaba de empezar. Puedes leer [Cómo leer este libro](capitulos/00-como-leer.md) y los tres primeros capítulos: [Compilar y ejecutar](capitulos/01-compilar.md), [Variables y tipos](capitulos/02-variables.md) y [Números y conversiones](capitulos/03-numeros.md). El plan completo (en negrita, lo que ya está escrito):
+El libro acaba de empezar. Puedes leer [Cómo leer este libro](capitulos/00-como-leer.md) y los cuatro primeros capítulos: [Compilar y ejecutar](capitulos/01-compilar.md), [Variables y tipos](capitulos/02-variables.md), [Números y conversiones](capitulos/03-numeros.md) y [Decidir y repetir](capitulos/04-decidir.md). El plan completo (en negrita, lo que ya está escrito):
 
 | Parte | Capítulos |
 |---|---|
-| I · Primeros pasos | **Compilar y ejecutar: `go run` y `go build`** · **Variables y tipos: `:=` y el valor cero** · **Números y conversiones: cuando no caben** · Decidir y repetir: un solo `for` · Funciones: varios resultados y `defer` |
+| I · Primeros pasos | **Compilar y ejecutar: `go run` y `go build`** · **Variables y tipos: `:=` y el valor cero** · **Números y conversiones: cuando no caben** · **Decidir y repetir: un solo `for`** · Funciones: varios resultados y `defer` |
 | II · Los datos en la memoria | Slices: una ventana a un array · Textos: `string`, bytes y `rune` · Mapas · Punteros y adónde va cada dato · `struct` y métodos |
 | III · Dar forma al programa | Interfaces: lo que sabe hacer · Errores: `if err != nil` · Closures e iteradores · Genéricos |
 | IV · Varias cosas a la vez | Goroutines: lanzar y esperar · Canales: entregar en mano · `select`: esperar a varios · Compartir sin chocar: carreras y `Mutex` · Cuando se atasca: bloqueos y `context` · Patrones: repartir el trabajo |

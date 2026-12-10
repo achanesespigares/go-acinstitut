@@ -1,0 +1,4 @@
+$ go run programa.go
+# command-line-arguments
+./programa.go:10:2: syntax error: unexpected keyword else, expected }
+(código 1)

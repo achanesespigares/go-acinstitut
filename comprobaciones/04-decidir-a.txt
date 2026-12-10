@@ -1,0 +1,5 @@
+$ go run programa.go
+impar
+5 6 5 4 0
+0 1 2 3 4 
+(código 0)

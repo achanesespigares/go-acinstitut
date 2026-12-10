@@ -1,0 +1,4 @@
+$ go run programa.go
+# command-line-arguments
+./programa.go:7:22: invalid operation: 1 < a < 10 (mismatched types untyped bool and untyped int)
+(código 1)
