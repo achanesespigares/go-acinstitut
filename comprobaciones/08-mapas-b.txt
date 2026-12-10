@@ -1,0 +1,4 @@
+$ go run programa.go
+# command-line-arguments
+./programa.go:6:17: invalid map key type []string
+(código 1)

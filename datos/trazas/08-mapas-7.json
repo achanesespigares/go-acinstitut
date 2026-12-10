@@ -1,0 +1,1 @@
+{"codigo":"package main\n\nimport \"fmt\"\n\nfunc main() {\n\tprecios := map[[]string]int{}\n\tfmt.Println(precios)\n}\n","compilacion":{"orden":"go run programa.go","mensajes":"# command-line-arguments\n./programa.go:6:17: invalid map key type []string\n","piezas":[{"linea":6,"col":17,"mensaje":"invalid map key type []string"}],"ok":false}}

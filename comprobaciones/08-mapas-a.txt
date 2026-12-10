@@ -1,0 +1,11 @@
+$ go run programa.go
+3 2 4
+map[pan:2 vino:-1] 2
+map[5:sopa 6:bravas]
+bravas 3
+map[bravas:1 croquetas:1 de:2 una:2 y:1]
+bravas 6
+sopa 5
+2 true false
+3
+(código 0)
