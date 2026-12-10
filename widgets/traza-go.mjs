@@ -216,18 +216,18 @@ function dibuja(el, C, D) {
   }
 
   // ── la memoria: cada goroutine con su pila ──
-  const varHtml = (v, ant) => {
+  const varHtml = (v, ant, tapada) => {
     const t = texto(v), cambia = ant === undefined ? "" : ant === null ? " nueva" : texto(ant) !== t ? " cambia" : "";
     const ls = ["slice", "array", "struct"].includes(v.clase) && (v.elementos || []).length ? '<div class="tc-elems">' + v.elementos.map((e, i) =>
       '<div class="tc-el"><span class="ix">' + esc(e.nombre || "[" + i + "]") + '</span><span class="vl">' + esc(texto(e)) + '</span><span class="dir">' + hex(e.dir) + "</span></div>").join("") + "</div>" : "";
-    return '<div class="tc-var' + cambia + '"><div class="l1"><span class="nm">' + esc(v.nombre) + '</span><span class="ty">' + esc(v.tipo) + '</span><span class="vl">' + esc(t) + "</span></div>" +
+    return '<div class="tc-var' + cambia + '"><div class="l1"><span class="nm">' + esc(v.nombre) + '</span><span class="ty">' + esc(v.tipo) + '</span><span class="vl">' + esc(t) + "</span>" + (tapada ? '<span class="nota">tapada</span>' : "") + "</div>" +
       '<div class="l2"><span>' + hex(v.dir) + '</span><span class="bytes">' + bytesHtml(v.bytes) + "</span></div>" + ls + "</div>";
   };
   function pilaHtml(g, ant) {
     return g.pila.map((m, i) => {
       const a = ant && ant.pila[ant.pila.length - (g.pila.length - i)], mismo = a && a.funcion === m.funcion;
       return '<div class="tc-marco' + (i ? " viejo" : "") + '"><div class="tc-marco-cab"><span>' + esc(m.funcion) + "</span><span>línea " + m.linea + "</span></div>" +
-        (m.variables.length ? m.variables.map(v => varHtml(v, k === 0 ? undefined : mismo ? a.variables.find(x => x.nombre === v.nombre && x.linea === v.linea) || null : null)).join("") : '<div class="tc-var"><span class="tc-vacio">sin variables</span></div>') + "</div>";
+        (m.variables.length ? m.variables.map((v, j) => varHtml(v, k === 0 ? undefined : mismo ? a.variables.find(x => x.nombre === v.nombre && x.linea === v.linea) || null : null, m.variables.some((u, h) => h > j && u.nombre === v.nombre))).join("") : '<div class="tc-var"><span class="tc-vacio">sin variables</span></div>') + "</div>";
     }).join("");
   }
   function pintaMemoria(paso, ant, atasco) {
@@ -281,7 +281,11 @@ function dibuja(el, C, D) {
         const nuevas = b.variables.filter(v => !a.variables.some(u => u.nombre === v.nombre && u.linea === v.linea));
         const otras = b.variables.filter(v => { const u = a.variables.find(u => u.nombre === v.nombre && u.linea === v.linea); return u && texto(u) !== texto(v); });
         if (nuevas.length) x.push((nuevas.length > 1 ? "Aparecen " : "Aparece ") + lista(nuevas.map(v => v.clase === "canal" ? cod(v.nombre) + ", " + (v.cap ? "un canal con " + v.cap + (v.cap > 1 ? " huecos" : " hueco") : "un canal de mano en mano") : cod(v.nombre + " = " + texto(v)))) + (varias ? " en " + nombre : "") + ".");
+        const tapa = nuevas.filter(v => b.variables.some(u => u !== v && u.nombre === v.nombre && u.linea < v.linea));
+        if (tapa.length) x.push("Se llama como otra que ya había, y la tapa.");
         otras.forEach(v => x.push(cod(v.nombre) + " pasa a valer " + cod(texto(v)) + (varias ? " en " + nombre : "") + "."));
+        const idas = a.variables.filter(v => !b.variables.some(u => u.nombre === v.nombre && u.linea === v.linea));
+        if (idas.length && !nuevas.length && !varias) x.push("Se cierra su bloque, y " + (idas.length > 1 ? "desaparecen " : "desaparece ") + lista(idas.map(v => cod(v.nombre + " = " + texto(v))))+ ".");
       }
     }
     const nacen = paso.goroutines.filter(g => !gDe(ant, g.id)), mueren = ant.goroutines.filter(g => !gDe(paso, g.id));

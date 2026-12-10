@@ -1,0 +1,5 @@
+$ go run programa.go
+# command-line-arguments
+./programa.go:8:2: declared and not used: propina
+./programa.go:9:11: invalid operation: mesas * precio (mismatched types int and float64)
+(código 1)

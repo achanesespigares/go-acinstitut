@@ -26,11 +26,11 @@ Elige aquí tu ruta. La elección se recuerda en todo el libro, y puedes cambiar
 
 ## Lo que hay ahora
 
-El libro acaba de empezar. Puedes leer [Cómo leer este libro](capitulos/00-como-leer.md) y el primer capítulo, [Compilar y ejecutar](capitulos/01-compilar.md). El plan completo (en negrita, lo que ya está escrito):
+El libro acaba de empezar. Puedes leer [Cómo leer este libro](capitulos/00-como-leer.md) y los dos primeros capítulos: [Compilar y ejecutar](capitulos/01-compilar.md) y [Variables y tipos](capitulos/02-variables.md). El plan completo (en negrita, lo que ya está escrito):
 
 | Parte | Capítulos |
 |---|---|
-| I · Primeros pasos | **Compilar y ejecutar: `go run` y `go build`** · Variables y tipos: `:=` y el valor cero · Números y conversiones: cuando no caben · Decidir y repetir: un solo `for` · Funciones: varios resultados y `defer` |
+| I · Primeros pasos | **Compilar y ejecutar: `go run` y `go build`** · **Variables y tipos: `:=` y el valor cero** · Números y conversiones: cuando no caben · Decidir y repetir: un solo `for` · Funciones: varios resultados y `defer` |
 | II · Los datos en la memoria | Slices: una ventana a un array · Textos: `string`, bytes y `rune` · Mapas · Punteros y adónde va cada dato · `struct` y métodos |
 | III · Dar forma al programa | Interfaces: lo que sabe hacer · Errores: `if err != nil` · Closures e iteradores · Genéricos |
 | IV · Varias cosas a la vez | Goroutines: lanzar y esperar · Canales: entregar en mano · `select`: esperar a varios · Compartir sin chocar: carreras y `Mutex` · Cuando se atasca: bloqueos y `context` · Patrones: repartir el trabajo |

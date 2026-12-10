@@ -1,0 +1,5 @@
+$ go run programa.go
+12 sopa
+2 3 1
+Total: 50
+(código 0)

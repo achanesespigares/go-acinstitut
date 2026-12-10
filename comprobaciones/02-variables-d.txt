@@ -1,0 +1,4 @@
+$ go run programa.go
+# command-line-arguments
+./programa.go:7:15: cannot use "cuatro" (untyped string constant) as int value in assignment
+(código 1)

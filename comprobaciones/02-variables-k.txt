@@ -1,0 +1,4 @@
+$ go run programa.go
+# command-line-arguments
+./programa.go:6:2: declared and not used: mesa
+(código 1)

@@ -1,0 +1,4 @@
+$ go run programa.go
+50
+50
+(código 0)

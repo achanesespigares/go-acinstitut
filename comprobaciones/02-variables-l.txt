@@ -1,0 +1,4 @@
+$ go run programa.go
+# command-line-arguments
+./programa.go:7:14: cannot use enorme (untyped int constant 1267650600228229401496703205376) as int value in argument to fmt.Println (overflows)
+(código 1)

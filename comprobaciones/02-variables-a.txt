@@ -1,0 +1,4 @@
+$ go run programa.go
+0  false
+int float64 string bool
+(código 0)
