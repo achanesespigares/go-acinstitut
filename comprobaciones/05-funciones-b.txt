@@ -1,0 +1,6 @@
+$ go run programa.go
+runtime: goroutine stack exceeds 1000000000-byte limit
+fatal error: stack overflow
+[…el rastro de la pila, recortado…]
+exit status 2
+(código 1)

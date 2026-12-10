@@ -69,6 +69,7 @@ type Marco struct {
 	Funcion   string     `json:"funcion"`
 	Linea     int        `json:"linea"`
 	Variables []Variable `json:"variables"`
+	Pendiente []int      `json:"pendiente,omitempty"` // las líneas de los defer que aún no se han hecho, del último al primero
 }
 
 type Goroutine struct {
@@ -85,6 +86,8 @@ type Paso struct {
 	Reloj      int64       `json:"reloj,omitempty"` // milésimas de segundo
 	Goroutines []Goroutine `json:"goroutines"`
 	Escribe    string      `json:"escribe,omitempty"`
+	Vuelve     bool        `json:"vuelve,omitempty"`   // acaba de volver de una función del programa, a media línea
+	Devuelve   []Variable  `json:"devuelve,omitempty"` // lo que devuelve el return de esta línea, si se sabe
 }
 
 type Fin struct {
@@ -107,6 +110,10 @@ type rastreador struct {
 	saltar  map[int]bool // las líneas «func f(…) {»: ahí los argumentos aún no están en su sitio
 	nombres map[int64]string
 	veces   map[string]int
+	// las líneas con return: lo que devuelven, y si es una sola llamada (return f(x))
+	retornos   map[int][]string
+	unaLlamada map[int]bool
+	vueltas    map[uint64]bool // justo después de llamar a una función del programa
 }
 
 func falla(err error) {
@@ -305,7 +312,7 @@ func (r *rastreador) goroutines(activa int64) []Goroutine {
 		default:
 			o.Estado = "lista"
 		}
-		marcos, err := r.cl.Stacktrace(g.ID, 40, 0, 0, nil)
+		marcos, err := r.cl.Stacktrace(g.ID, 40, 0, api.StacktraceReadDefers, nil)
 		falla(err)
 		visto := false
 		for i, f := range marcos {
@@ -321,6 +328,11 @@ func (r *rastreador) goroutines(activa int64) []Goroutine {
 					continue
 				}
 				m.Variables = append(m.Variables, r.variable(v, 0))
+			}
+			for _, d := range f.Defers {
+				if d.DeferLoc.File == r.fuente {
+					m.Pendiente = append(m.Pendiente, d.DeferLoc.Line)
+				}
 			}
 			if len(o.Pila) == 0 && g.ID == activa && r.cuentan[f.Line] {
 				m.Variables = append(m.Variables, r.contador(g.ID, m)...)
@@ -371,6 +383,41 @@ func (r *rastreador) entreVueltas(dir uint64, linea int) {
 	}
 }
 
+// alVolver pone un punto de parada justo después de cada llamada a una función del programa: así se ve
+// la vuelta, con lo que devuelve, antes de que se guarde en una variable o se use.
+func (r *rastreador) alVolver(funcion string) {
+	locs, _, err := r.cl.FindLocation(api.EvalScope{GoroutineID: -1}, funcion, false, nil)
+	if err != nil || len(locs) == 0 {
+		return
+	}
+	ins, err := r.cl.DisassemblePC(api.EvalScope{GoroutineID: -1}, locs[0].PC, api.IntelFlavour)
+	falla(err)
+	for i, x := range ins {
+		if d := x.DestLoc; d != nil && d.Function != nil && strings.HasPrefix(x.Text, "call ") && strings.HasPrefix(d.Function.Name(), "main.") && d.File == r.fuente && i+1 < len(ins) {
+			if _, err := r.cl.CreateBreakpoint(&api.Breakpoint{Addr: ins[i+1].Loc.PC}); err == nil {
+				r.vueltas[ins[i+1].Loc.PC] = true
+			}
+		}
+	}
+}
+
+// devuelve lee lo que va a devolver el return de la línea en la que está la goroutine, si se puede
+// leer sin ejecutar nada (return a, return a / b; no return f(a)).
+func (r *rastreador) devuelve(g int64, linea int) []Variable {
+	cfg := api.LoadConfig{FollowPointers: true, MaxVariableRecurse: 3, MaxStringLen: 128, MaxArrayValues: 64, MaxStructFields: -1}
+	out := []Variable{}
+	for _, e := range r.retornos[linea] {
+		v, err := r.cl.EvalVariable(api.EvalScope{GoroutineID: g}, e, cfg)
+		if err != nil || v.Unreadable != "" {
+			return nil
+		}
+		x := r.variable(*v, 0)
+		x.Nombre, x.Dir, x.Bytes = e, 0, ""
+		out = append(out, x)
+	}
+	return out
+}
+
 func main() {
 	if len(os.Args) != 5 {
 		falla(fmt.Errorf("uso: rastro EJECUTABLE FUENTE.go SALIDA TRAZA.json"))
@@ -379,7 +426,8 @@ func main() {
 	texto, err := os.ReadFile(fuente)
 	falla(err)
 	r := &rastreador{fuente: fuente, salida: os.Args[3], lineas: strings.Split(string(texto), "\n"),
-		bucles: map[int]bool{}, cuentan: map[int]bool{}, saltar: map[int]bool{}, nombres: map[int64]string{}, veces: map[string]int{}}
+		bucles: map[int]bool{}, cuentan: map[int]bool{}, saltar: map[int]bool{}, nombres: map[int64]string{}, veces: map[string]int{},
+		retornos: map[int][]string{}, unaLlamada: map[int]bool{}, vueltas: map[uint64]bool{}}
 	fs := token.NewFileSet()
 	arbol, err := parser.ParseFile(fs, fuente, texto, 0)
 	falla(err)
@@ -392,6 +440,14 @@ func main() {
 		case *ast.ForStmt:
 			if l := fs.Position(f.Pos()).Line; f.Post != nil && fs.Position(f.Body.Rbrace).Line > l {
 				r.bucles[l], r.cuentan[l] = true, true
+			}
+		case *ast.ReturnStmt:
+			l := fs.Position(f.Pos()).Line
+			for _, e := range f.Results {
+				r.retornos[l] = append(r.retornos[l], string(texto[fs.Position(e.Pos()).Offset:fs.Position(e.End()).Offset]))
+			}
+			if len(f.Results) == 1 {
+				_, r.unaLlamada[l] = f.Results[0].(*ast.CallExpr)
 			}
 		case *ast.RangeStmt:
 			if l := fs.Position(f.Pos()).Line; fs.Position(f.Body.Rbrace).Line > l {
@@ -417,6 +473,11 @@ func main() {
 			if err == nil && r.bucles[i+1] {
 				r.entreVueltas(bp.Addr, i+1)
 			}
+		}
+	}
+	for _, d := range arbol.Decls {
+		if f, ok := d.(*ast.FuncDecl); ok && f.Recv == nil {
+			r.alVolver("main." + f.Name.Name)
 		}
 	}
 	pasos, fin, cortado := []Paso{}, Fin{Motivo: "acaba"}, false
@@ -451,7 +512,17 @@ func main() {
 			cortado = true
 			break
 		}
-		pasos = append(pasos, Paso{G: g.ID, Linea: g.UserCurrentLoc.Line, Reloj: r.reloj(), Goroutines: r.goroutines(g.ID), Escribe: r.escrito()})
+		p := Paso{G: g.ID, Linea: g.UserCurrentLoc.Line, Reloj: r.reloj(), Goroutines: r.goroutines(g.ID), Escribe: r.escrito()}
+		if t := st.CurrentThread; t != nil && r.vueltas[t.PC] {
+			p.Vuelve = true
+			// return f(x): devuelve lo mismo que acaba de devolver f
+			if n := len(pasos); r.unaLlamada[p.Linea] && n > 0 {
+				p.Devuelve = pasos[n-1].Devuelve
+			}
+		} else if len(r.retornos[p.Linea]) > 0 {
+			p.Devuelve = r.devuelve(g.ID, p.Linea)
+		}
+		pasos = append(pasos, p)
 		r.ultimo = pasos[len(pasos)-1].Goroutines
 	}
 	if fin.Motivo == "acaba" && len(pasos) > 0 {

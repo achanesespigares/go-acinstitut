@@ -14,6 +14,7 @@ Después, herramientas/coincide.py compara los .txt con los guardados en el repo
 Uso:  python3 herramientas/comprobar.py [comprobaciones/*.go]
 """
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -21,12 +22,22 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from trazar import RAIZ, RUTA, ORDEN, entorno, en_terminal, limpia, prepara   # noqa: E402
 
 
+def recorta(t):
+    """Un «fatal error» (como el de una pila desbordada) va seguido de un rastro de miles de líneas, con
+    direcciones que cambian cada vez: se guarda solo hasta el mensaje."""
+    m = re.search(r"^fatal error: .*\n", t, re.M)
+    if not m:
+        return t
+    cola = "exit status 2\n" if t.rstrip().endswith("exit status 2") else ""
+    return re.sub(r"^runtime: sp=.*\n", "", t[:m.end()], flags=re.M) + "[…el rastro de la pila, recortado…]\n" + cola
+
+
 def comprueba(ruta):
     ruta = pathlib.Path(ruta)
     entrada = ruta.with_suffix(".entrada")
     prepara(ruta)
     salida, rc = en_terminal(ORDEN, entrada if entrada.exists() else None)
-    texto = "$ " + " ".join(ORDEN) + "\n" + limpia(salida)
+    texto = "$ " + " ".join(ORDEN) + "\n" + recorta(limpia(salida))
     if not texto.endswith("\n"):
         texto += "⏎\n"   # el programa no termina su última línea
     texto += f"(código {rc})\n"

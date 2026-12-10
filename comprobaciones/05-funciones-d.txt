@@ -1,0 +1,7 @@
+$ go run programa.go
+0 0
+3 1
+0 0
+salón
+10
+(código 0)

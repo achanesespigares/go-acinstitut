@@ -1,0 +1,16 @@
+$ go run programa.go
+false true
+4
+5
+60
+3 20
+Cerrando
+3
+2
+1
+120
+Fuera del bucle
+2
+1
+0
+(código 0)

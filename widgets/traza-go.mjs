@@ -69,6 +69,8 @@ pre.tc-term .lee{ color:#F2D38A; }
 .tc .ptr{ color:var(--acento); font-weight:700; }
 .tc .ptr.mon{ color:var(--monton); }
 .tc .ptr.mal{ color:#8A5A00; }
+.tc-pend{ border-top:1px dashed var(--filete); padding:6px 10px; font:400 12.5px/1.45 var(--mono); color:var(--banda); }
+.tc-pend b{ display:block; font:600 10px/1.4 var(--titulo); letter-spacing:.06em; text-transform:uppercase; }
 .tc-vacio{ font-size:14px; color:var(--banda); font-style:italic; }
 .tc-narr{ min-height:4.4em; padding:10px 12px; background:var(--suave); border-left:4px solid var(--acento); }
 .tc-narr code{ font:500 13px/1 var(--mono); background:#fff; padding:2px 5px; border-radius:4px; }
@@ -229,7 +231,8 @@ function dibuja(el, C, D) {
     return g.pila.map((m, i) => {
       const a = ant && ant.pila[ant.pila.length - (g.pila.length - i)], mismo = a && a.funcion === m.funcion;
       return '<div class="tc-marco' + (i ? " viejo" : "") + '"><div class="tc-marco-cab"><span>' + esc(m.funcion) + "</span><span>línea " + m.linea + "</span></div>" +
-        (m.variables.length ? m.variables.map((v, j) => varHtml(v, k === 0 ? undefined : mismo ? a.variables.find(x => x.nombre === v.nombre && x.linea === v.linea) || null : null, m.variables.some((u, h) => h > j && u.nombre === v.nombre))).join("") : '<div class="tc-var"><span class="tc-vacio">sin variables</span></div>') + "</div>";
+        (m.variables.length ? m.variables.map((v, j) => varHtml(v, k === 0 ? undefined : mismo ? a.variables.find(x => x.nombre === v.nombre && x.linea === v.linea) || null : null, m.variables.some((u, h) => h > j && u.nombre === v.nombre))).join("") : '<div class="tc-var"><span class="tc-vacio">sin variables</span></div>') +
+        (m.pendiente ? '<div class="tc-pend"><b>Pendiente, para cuando acabe</b>' + m.pendiente.map(l => esc(pendiente(l))).join("<br>") + "</div>" : "") + "</div>";
     }).join("");
   }
   function pintaMemoria(paso, ant, atasco) {
@@ -240,6 +243,9 @@ function dibuja(el, C, D) {
         (g.pila.length ? pilaHtml(g, ant && gDe(ant, g.id)) : '<span class="tc-vacio">todavía no ha empezado</span>') + "</div></div>";
     }).join("") + "</div>";
   }
+
+  const pendiente = l => lineas[l - 1].trim().replace(/^defer\s+/, "");
+  const devuelto = vs => lista(vs.map(v => cod(texto(v))));
 
   // ── lo que ha decidido una línea con if, for, switch… ──
   const sangra = l => l.match(/^\s*/)[0].length;
@@ -275,7 +281,12 @@ function dibuja(el, C, D) {
     const quien = gDe(ant, ant.g), nombre = cod(quien.nombre), ahora = paso ? gDe(paso, ant.g) : null;
     const suj = varias ? nombre + " " : "";
     const escribe = paso ? paso.escribe : D.fin.escribe;
-    if (escribe && (!D.fin.motivo || paso || D.fin.motivo === "acaba")) x.push(varias ? nombre + " escribe " + enseña(escribe) + "." : "El programa escribe " + enseña(escribe) + ".");
+    const quedaban = quien.pila.length && quien.pila[0].pendiente, acaba = quedaban && (!paso || (gDe(paso, ant.g) || { pila: [] }).pila.length < quien.pila.length);
+    if (acaba) {
+      if (!paso && D.fin.motivo === "panico") x.push("En la línea " + ant.linea + " el programa entra en <b>pánico</b>. Antes de pararse, " + cod(quien.pila[0].funcion) + " hace lo que tenía pendiente" + (escribe ? ": el programa escribe " + enseña(escribe) : "") + ". Y entonces se para.");
+      else x.push(cod(quien.pila[0].funcion) + " ha llegado al final. Antes de irse, hace lo que tenía pendiente, del último al primero" + (escribe ? ": el programa escribe " + enseña(escribe) : "") + ".");
+      if (!paso) { if (D.fin.motivo === "acaba") x.push("Y con " + cod("main") + " se acaba el programa."); return x.join(" "); }
+    } else if (escribe && (!D.fin.motivo || paso || D.fin.motivo === "acaba")) x.push(varias ? nombre + " escribe " + enseña(escribe) + "." : "El programa escribe " + enseña(escribe) + ".");
     if (!paso) {
       if (D.fin.motivo === "panico") x.push("En la línea " + ant.linea + " el programa entra en <b>pánico</b> y se para.");
       else if (D.fin.motivo === "atasco") x.push("<b>Atasco.</b> " + (varias ? "Todas las goroutines esperan" : cod("main") + " espera en la línea " + ant.linea) + ", y ya no queda nadie en marcha que pueda desbloquear nada. Go se da cuenta y para el programa.");
@@ -294,8 +305,17 @@ function dibuja(el, C, D) {
     } else if (cierra) x.push(suj + (varias ? "cierra" : "Se cierra") + " el canal " + cod(cierra[1]) + (sueltan.length ? ", y " + lista(sueltan.map(g => cod(g.nombre))) + " deja de esperar" : "") + ".");
     if (ahora && ahora.pila.length) {
       const pa = quien.pila, pn = ahora.pila;
-      if (pn.length > pa.length) x.push((varias ? nombre + " llama" : "Se llama") + " a " + cod(pn[0].funcion) + (pn[0].variables.filter(v => v.argumento).length ? " con " + lista(pn[0].variables.filter(v => v.argumento).map(v => cod(v.nombre + " = " + texto(v)))) : "") + ".");
-      else if (pn.length < pa.length) x.push(cod(pa[0].funcion) + " ha acabado: se sigue en " + cod(pn[0].funcion) + ".");
+      const args = pn[0].variables.filter(v => v.argumento), con = args.length ? " con " + lista(args.map(v => cod(v.nombre + " = " + texto(v)))) : "";
+      if (pn.length > pa.length) {
+        const mismas = pn.filter(m => m.funcion === pn[0].funcion).length;
+        if (!varias && mismas > 1) x.push(cod(pa[0].funcion) + " se llama a sí misma" + con + ". Ya hay " + mismas + " marcos de " + cod(pn[0].funcion) + ", uno encima de otro, cada uno con sus variables.");
+        else x.push((varias ? nombre + " llama" : "Se llama") + " a " + cod(pn[0].funcion) + con + ".");
+      } else if (pn.length < pa.length) {
+        const d = ant.devuelve, otra = pn[0].funcion === pa[0].funcion;
+        x.push((d && d.length ? cod(pa[0].funcion) + " devuelve " + devuelto(d) + ", y se borra" : acaba ? "Se borra" : cod(pa[0].funcion) + " ha acabado: se borra") + " su marco, con sus variables." +
+          (otra ? " Se sigue en la llamada anterior a " + cod(pn[0].funcion) + (paso.devuelve && /^\s*return\b/.test(lineas[paso.linea - 1]) ? ", que devuelve eso mismo." : ".") :
+            " Se sigue en " + cod(pn[0].funcion) + (paso.vuelve ? ", en la línea " + paso.linea + ", justo donde se llamó." : ".")));
+      }
       const a = pa[pa.length - pn.length], b = pn[0];
       if (a && a.funcion === b.funcion && pn.length <= pa.length) {
         const nuevas = b.variables.filter(v => !a.variables.some(u => u.nombre === v.nombre && u.linea === v.linea));
@@ -311,6 +331,7 @@ function dibuja(el, C, D) {
       }
     }
     if (paso.g === ant.g && ahora && ahora.pila.length === quien.pila.length) { const d = decide(ant.linea, paso.linea); if (d) x.push(d); }
+    if (/^\s*defer\b/.test(lineas[ant.linea - 1]) && ahora && ahora.pila.length === quien.pila.length) x.push("No lo hace todavía: lo deja apuntado, para cuando acabe " + cod(ahora.pila[0].funcion) + ".");
     const nacen = paso.goroutines.filter(g => !gDe(ant, g.id)), mueren = ant.goroutines.filter(g => !gDe(paso, g.id));
     nacen.forEach(g => x.push(nombre + " pone en marcha otra goroutine, " + cod(g.nombre) + ", y no la espera."));
     const salto = paso.reloj > (ant.reloj || 0) ? "Nadie tiene nada que hacer hasta que el reloj llega a " + segundos(paso.reloj) + "." : "";
