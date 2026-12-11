@@ -1,0 +1,10 @@
+$ go run programa.go
+de la cocina fría: ensalada
+de la cocina caliente: caldo
+de postres: flan
+sale caldo
+dejo caldo
+la repisa está llena: pan espera
+3
+true
+(código 0)

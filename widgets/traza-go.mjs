@@ -423,8 +423,24 @@ function dibuja(el, C, D) {
     for (let j = n; j < lineas.length; j++) if (lineas[j].trim() && sangra(lineas[j]) <= sangra(lineas[n - 1])) return j + 1;
     return lineas.length;
   }
+  // los select del programa: su línea, sus casos (línea, texto) y dónde acaba cada uno
+  const SELECTS = (() => { const out = [];
+    lineas.forEach((l, i) => { if (!/^\s*select\s*\{\s*$/.test(l)) return; const n = i + 1, s = sangra(l), casos = [];
+      let f = lineas.length; for (let j = n; j < lineas.length; j++) if (lineas[j].trim() && sangra(lineas[j]) <= s && !/^\s*(case\b|default\s*:)/.test(lineas[j])) { f = j + 1; break; }
+      for (let j = n + 1; j < f; j++) if (sangra(lineas[j - 1]) === s && /^\s*(case\b|default\s*:)/.test(lineas[j - 1])) casos.push({ linea: j, texto: lineas[j - 1].trim().replace(/^case\s+/, "").replace(/:\s*$/, "") });
+      casos.forEach((c, k) => { c.hasta = k + 1 < casos.length ? casos[k + 1].linea : f; c.def = /^default\b/.test(c.texto); });
+      out.push({ linea: n, fin: f, casos }); });
+    return out; })();
+  const selDe = n => SELECTS.find(s => s.linea === n || s.casos.some(c => c.linea === n));
+  const casoCon = n => { for (const s of SELECTS) for (const c of s.casos) if (n > c.linea && n < c.hasta) return { s, c }; return null; };
+  const canalDe = c => { const m = c.texto.match(/<-\s*([\w.]+(?:\([^)]*\))?)/), e = c.texto.match(/^([\w.]+)\s*<-/); return e ? { envia: true, ch: e[1] } : m ? { ch: m[1] } : null; };
+  const describe = c => { if (c.def) return cod("default") + ", por si no hay nada listo"; const k = canalDe(c); if (!k) return cod(c.texto);
+    if (/^time\.After\(/.test(k.ch)) return "el reloj, " + cod(k.ch) + ", que da la señal cuando pasa ese tiempo";
+    return k.envia ? "entregar por " + cod(k.ch) : "recoger de " + cod(k.ch); };
+  const nombreCaso = c => c.def ? cod("default") : (k => k && /^time\.After\(/.test(k.ch) ? "el del reloj" : k ? cod((k.envia ? k.ch + " <-" : "<-" + k.ch)) : cod(c.texto))(canalDe(c));
   function decide(de, a, vars) {
     const l = lineas[de - 1], dentro = a > de && a < fin(de);
+    if (selDe(de)) return "";
     let m;
     if ((m = l.match(/^\s*switch (?:(\w+) := )?(.+)\.\(type\) \{\s*$/))) {
       const x = (vars || []).find(v => v.nombre === m[2]) || (DIRS && [...DIRS.values()].flat().find(d => d.nombre === m[2]) || {}).v, t = x && x.dentro ? x.dentro.tipo : "nil", c = lineas[a - 1].match(/^\s*case (.+):\s*$/);
@@ -433,6 +449,7 @@ function dibuja(el, C, D) {
     const sw = (n => { const s = sangra(lineas[n - 1]); for (let j = n - 2; j >= 0; j--) { if (sangra(lineas[j]) < s) return null; if (sangra(lineas[j]) === s && /^\s*switch\b/.test(lineas[j])) return lineas[j].match(/^\s*switch (?:(\w+) := )?(.+)\.\(type\) \{\s*$/); } return null; })(de);
     if (sw && (m = l.match(/^\s*case (.+):\s*$/)) && dentro) return "Es de tipo " + cod(m[1]) + ": entra" + (sw[1] ? ", y aquí dentro " + cod(sw[1]) + " es ese " + cod(m[1]) + ", ya fuera de la interfaz." : ".");
     if ((m = l.match(/^\s*(?:\} else )?if (?:.+; )?(.+) \{\s*$/))) return dentro ? "Se cumple " + cod(m[1]) + ": entra." : "No se cumple " + cod(m[1]) + ": se lo salta.";
+    if (/^\s*for\s*\{\s*$/.test(l)) return dentro ? "Este " + cod("for") + " no tiene condición: da una vuelta, sin preguntar nada." : "Sale del bucle.";
     if (/^\s*for .*\brange\b.*\{\s*$/.test(l)) return dentro ? "Da una vuelta." : "No quedan más vueltas.";
     if ((m = l.match(/^\s*for (?:[^;{]*; ?([^;]+);[^;]*|([^;]+)) \{\s*$/))) { if (!(m[1] || m[2]).trim()) return dentro ? "Este " + cod("for") + " no tiene condición: da otra vuelta, sin preguntar nada." : "Sale del bucle."; const t = cod((m[1] || m[2]).trim()); return dentro ? "Se cumple " + t + ": da una vuelta." : "Ya no se cumple " + t + ": se acaba el bucle."; }
     if ((m = l.match(/^\s*case (.+):\s*$/))) return a > de && a < fin(de) && !/^\s*(case|default)\b/.test(lineas[a - 1]) ? "Es " + valores(m[1]) + ": entra." : "No es " + valores(m[1]).replace(" o ", " ni ") + ".";
@@ -474,6 +491,7 @@ function dibuja(el, C, D) {
     } else if (escribe && (!D.fin.motivo || paso || D.fin.motivo === "acaba")) x.push(varias ? nombre + " escribe " + enseña(escribe) + "." : "El programa escribe " + enseña(escribe) + ".");
     if (!paso) {
       if (D.fin.motivo === "panico") { x.push("En la línea " + ant.linea + " el programa entra en <b>pánico</b> y se para."); if (D.fin.motivo === "panico" && varias && quien.nombre !== "main" && ant.goroutines.some(g => g.nombre === "main" && g.pila.some(f => f.pendiente && f.pendiente.length))) x.push("El " + cod("defer") + " de " + cod("main") + ", con su " + cod("recover") + ", no llega a hacerse: el pánico es de " + nombre + ", no de " + cod("main") + ", y un " + cod("recover") + " solo para los pánicos de su propia goroutine."); }
+      else if (D.fin.motivo === "atasco" && /^\s*select\s*\{\s*\}\s*$/.test(lineas[ant.linea - 1]) && !varias) x.push("<b>Atasco.</b> Un " + cod("select") + " sin casos no tiene nada que esperar: " + cod("main") + " se queda esperando para siempre, y ya no queda nadie en marcha. Go se da cuenta y para el programa.");
       else if (D.fin.motivo === "atasco") x.push("<b>Atasco.</b> " + (varias ? "Todas las goroutines esperan" : cod("main") + " espera en la línea " + ant.linea) + ", y ya no queda nadie en marcha que pueda desbloquear nada. Go se da cuenta y para el programa.");
       else {
         const quedan = ant.goroutines.filter(g => g.id !== 1 && g.id !== ant.g);
@@ -482,7 +500,7 @@ function dibuja(el, C, D) {
       return x.join(" ");
     }
     // una entrega por un canal: alguien que esperaba recibir deja de esperar
-    const sueltan = ant.goroutines.filter(g => g.estado === "espera" && g.espera === "recibir" && gDe(paso, g.id) && gDe(paso, g.id).estado !== "espera");
+    const sueltan = ant.goroutines.filter(g => g.estado === "espera" && (g.espera === "recibir" || g.espera === "select") && gDe(paso, g.id) && gDe(paso, g.id).estado !== "espera");
     const env = lineas[ant.linea - 1].match(/^\s*[\w.]+\s*<-\s*(.+?)\s*$/), cierra = lineas[ant.linea - 1].match(/^\s*close\((.+)\)/);
     if (env && sueltan.length) {
       const v = quien.pila[0] && quien.pila[0].variables.find(v => v.nombre === env[1]);
@@ -498,7 +516,30 @@ function dibuja(el, C, D) {
     let sinDecide = false;
     if (envC && !sueltan.length) { const c = varEn(quien, envC[1]), a = c && CA.get(c.ptr), b = c && CP.get(c.ptr);
       if (a && b && b.cap && b.len > a.len) x.push(suj + (varias ? "deja " : "Deja ") + cod(texto(b.elementos[b.elementos.length - 1])) + " en el canal " + cod(envC[1]) + ", sin esperar a nadie: " + (b.len === b.cap ? "ya está lleno, " + b.len + " de " + b.cap : "hay " + b.len + " de " + b.cap) + "."); }
-    const recM = !envC && paso && gDe(paso, ant.g) && (linCan.match(/^\s*for\s+(?:(\w+)\s*:?=\s*)?range\s+([\w.]+)\s*\{\s*$/) || linCan.match(/^\s*(?:(\w+)(?:\s*,\s*(\w+))?\s*:?=\s*)?.*?<-\s*([\w.]+)/));
+    // ── select: mira sus casos y entra en el que esté listo ──
+    const SL = selDe(ant.linea), mismoMarco = paso && paso.g === ant.g && gDe(paso, ant.g) && gDe(paso, ant.g).pila.length === quien.pila.length;
+    const evalSel = SL && mismoMarco && ant.linea !== SL.linea && (paso.linea === SL.linea || SL.casos.some(c => c.linea === paso.linea));
+    const ORD = ["primero", "segundo", "tercero", "cuarto", "quinto", "sexto"];
+    const listo = (g, c) => { if (c.def) return false; const k = canalDe(c); if (!k || /^time\./.test(k.ch)) return false; const v = varEn(g, k.ch); if (!v) return false; if (!v.ptr) return false; const a = CA.get(v.ptr); if (!a) return false;
+      if (k.envia) return (a.cap && a.len < a.cap) || ant.goroutines.some(h => h.estado === "espera" && (h.espera === "recibir" || h.espera === "select") && h.pila[0] && lineas[h.pila[0].linea - 1].includes("<-") && h.pila[0].variables.some(w => w.ptr === v.ptr));
+      return a.len > 0 || a.cerrado || ant.goroutines.some(h => h.estado === "espera" && h.espera === "entregar" && h.pila[0] && (m => m && (varEn(h, m[1]) || {}).ptr === v.ptr)(lineas[h.pila[0].linea - 1].match(/^\s*([\w.]+)\s*<-/))); };
+    const sacaDe = c => { const k = canalDe(c), v = k && !k.envia && varEn(quien, k.ch), a = v && CA.get(v.ptr), b = v && CP.get(v.ptr); return a && b && a.len > b.len ? " Saca " + cod(texto(a.elementos[0])) + " de " + cod(k.ch) + "." : ""; };
+    if (evalSel) { const i = SL.casos.findIndex(c => c.linea === ant.linea);
+      x.push(i === 0 ? "Llega a un " + cod("select") + " con " + SL.casos.length + " casos, y los prepara uno a uno. El primero: " + describe(SL.casos[0]) + "." : "El " + ORD[i] + ": " + describe(SL.casos[i]) + "."); }
+    else if (SL && mismoMarco && ((casoCon(paso.linea) && casoCon(paso.linea).s === SL) || (ant.linea === SL.linea && paso.linea >= SL.fin))) {
+      const baja = c => { const k = canalDe(c), v = k && !k.envia && varEn(quien, k.ch), a = v && CA.get(v.ptr), b = v && CP.get(v.ptr); return a && b && a.len > b.len; };
+      const X = casoCon(paso.linea) && casoCon(paso.linea).s === SL ? casoCon(paso.linea).c : SL.casos.find(baja) || SL.casos[0];
+      const cerrado = (k => { const v = k && !k.envia && varEn(quien, k.ch), a = v && CA.get(v.ptr); return a && a.cerrado && !a.len; })(canalDe(X));
+      const yCerrado = cerrado ? " El canal " + cod(canalDe(X).ch) + " está cerrado y vacío: recoger no espera, y da el valor cero." : "";
+      if (ant.linea === SL.linea) { const ls = SL.casos.filter(c => listo(quien, c));
+        x.push(X.def ? "No hay nada listo. Como el " + cod("select") + " tiene " + cod("default") + ", no espera: va ahí." :
+          ls.length > 1 ? "Están listos " + lista(ls.map(nombreCaso)) + ": el " + cod("select") + " elige uno al azar, y le toca a " + nombreCaso(X) + "." + sacaDe(X) :
+          "Ya está listo " + nombreCaso(X) + ": entra en ese caso." + sacaDe(X) + yCerrado); }
+      else { const C = SL.casos.find(c => c.linea === ant.linea);
+        if (X.def) x.push("Mira " + nombreCaso(C) + ": no hay nada listo. Como el " + cod("select") + " tiene " + cod("default") + ", no espera: va ahí.");
+        else x.push("Mira " + nombreCaso(X) + ": ya está listo, y entra en ese caso."); }
+    }
+    const recM = !evalSel && !envC && paso && gDe(paso, ant.g) && (linCan.match(/^\s*for\s+(?:(\w+)\s*:?=\s*)?range\s+([\w.]+)\s*\{\s*$/) || linCan.match(/^\s*(?:(\w+)(?:\s*,\s*(\w+))?\s*:?=\s*)?.*?<-\s*([\w.]+)/));
     if (recM) {
       const esRange = /^\s*for\b/.test(linCan), cn = esRange ? recM[2] : recM[3], p = recM[1], ok = esRange ? null : recM[2];
       const c = varEn(quien, cn), a = c && CA.get(c.ptr), b = c && CP.get(c.ptr), aqui = gDe(paso, ant.g), nueva = n => n && varEn(aqui, n);
@@ -643,6 +684,7 @@ function dibuja(el, C, D) {
         const enLinea = v => new RegExp("\\b" + v.nombre + "\\b").test(lineas[ant.linea - 1]);
         otras.sort((p, q) => enLinea(q) - enLinea(p)).forEach(v => {
           const u = a.variables.find(u => igual(u, v)), aqui = enLinea(v);
+          if (v.clase === "canal" && u && u.ptr && !v.ptr) return x.push(cod(v.nombre) + " pasa a valer nil: ya no es ningún canal." + (SELECTS.some(s => s.casos.some(c => (canalDe(c) || {}).ch === v.nombre)) ? " En un " + cod("select") + ", su caso no estará nunca listo: queda apagado." : ""));
           if (callados.has(v.nombre) || v.clase === "canal") return;
           if (esWG(v) && u) { wgDichos.add(v.dir); const a = wgEstado(u).faltan, c = wgEstado(v).faltan;
             if (c !== a) x.push(c > a ? "En " + cod(v.nombre) + " ahora " + (c === 1 ? "falta 1" : "faltan " + c) + "." : cod("wg.Done()") + " resta uno en " + cod(v.nombre) + ": " + (c === 1 ? "falta 1." : "faltan " + c + ".")); return; }
@@ -717,7 +759,12 @@ function dibuja(el, C, D) {
       if (salto) x.push(salto);
       x.push("Le toca a " + cod(gDe(paso, paso.g).nombre) + ".");
       const G = gDe(paso, paso.g), Ga = gDe(ant, paso.g), fa = Ga && Ga.pila[0], fg = G && G.pila[0];
-      if (Ga && fa && fg && fa.funcion === fg.funcion && G.pila.length === Ga.pila.length && fg.linea !== fa.linea && !/^\s*[\w.]+\s*<-/.test(lineas[fa.linea - 1])) {
+      const enSel = Ga && fa && fg && SELECTS.some(s => s.linea === fa.linea) && casoCon(fg.linea);
+      if (enSel) { const c = enSel.c, k = canalDe(c), v = k && varEn(G, k.ch), b = v && CP.get(v.ptr);
+        const nv = fg.variables.filter(w => new RegExp("\\b" + w.nombre + "\\b").test(c.texto) && w.clase !== "canal" && !(fa.variables || []).some(u => igual(u, w) && texto(u) === texto(w)) && w.clase === "string" || (w.clase !== "bool" && w.clase !== "canal" && new RegExp("\\b" + w.nombre + "\\b").test(c.texto) && !(fa.variables || []).some(u => igual(u, w))));
+        const motivo = !k ? "" : /^time\./.test(k.ch) ? "ha sonado el reloj de " + cod("time.After") : b && b.cerrado && !b.len && !(nv[0] && texto(nv[0]) !== '""') ? "el canal " + cod(k.ch) + " se ha cerrado" : nv.length ? "le ha llegado " + cod(texto(nv[0])) + " por " + cod(k.ch) : "le ha llegado algo por " + cod(k.ch);
+        if (motivo) x[x.length - 1] = x[x.length - 1].replace(/\.$/, ": " + motivo + ", y entra en ese caso del " + cod("select") + "."); }
+      else if (Ga && fa && fg && fa.funcion === fg.funcion && G.pila.length === Ga.pila.length && fg.linea !== fa.linea && !/^\s*[\w.]+\s*<-/.test(lineas[fa.linea - 1])) {
         const l = lineas[fa.linea - 1], r = l.match(/^\s*for\s+(?:(\w+)\s*:?=\s*)?range\s+([\w.]+)\s*\{\s*$/);
         const c = r && varEn(Ga, r[2]), b = c && CP.get(c.ptr);
         if (r && b && b.cerrado && !b.len && !(fg.linea > fa.linea && fg.linea < fin(fa.linea))) x.push("El canal " + cod(r[2]) + " está cerrado y vacío: se acaba su " + cod("for") + ".");

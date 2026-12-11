@@ -1,0 +1,4 @@
+$ go run programa.go
+A: 700ms
+B: 200ms
+(código 0)
