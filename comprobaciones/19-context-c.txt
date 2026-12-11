@@ -1,0 +1,3 @@
+$ go run programa.go
+avisadas: 1000
+(código 0)

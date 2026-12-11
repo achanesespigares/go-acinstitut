@@ -185,9 +185,12 @@ const wgEstado = v => { const st = (v.elementos || []).find(e => e.nombre === "s
 // DK: de quién es cada candado cerrado en el paso que se enseña (dirección → goroutine); SIN_CANDADO lo calla
 let DK = new Map(), SIN_CANDADO = false;
 const esCandado = v => !!v && v.clase === "candado";
+let CTXN = new Map();
+const textoCtx = v => v.fondo ? "de fondo: nunca se anula" : (v.anulado ? "anulado: " + v.motivo + (v.propio ? ", con su motivo" : "") : "vivo") + (v.plazo ? " · con plazo" : "") + (v.padre && CTXN.get(v.padre) ? " · hijo de " + CTXN.get(v.padre) : "");
 // ── los valores, en palabras y en bytes ──
 function texto(v) {
   if (!v) return "?";
+  if (v.clase === "contexto") return textoCtx(v);
   if (esCandado(v)) return SIN_CANDADO ? "…" : (v.cerrado ? "cerrado" + (DK.get(v.dir) ? " · lo tiene " + DK.get(v.dir) : "") : "abierto") + (v.esperan ? " · " + v.esperan + " esperando" : "");
   if (esWG(v)) { const e = wgEstado(v); return (e.faltan === 1 ? "falta 1" : "faltan " + e.faltan) + (e.esperan ? " · " + e.esperan + " esperando" : ""); }
   switch (v.clase) {
@@ -239,13 +242,29 @@ function dibuja(el, C, D) {
   if (C.nombres && D.pasos) D.pasos.forEach(p => p.goroutines.forEach(g => { if (C.nombres[g.nombre]) g.nombre = C.nombres[g.nombre]; }));
   // un atomic.Int64 (y sus hermanos) se enseña como el número que guarda; un sync.Mutex, como candado.
   // El estado de un Mutex: el bit 0, cerrado; a partir del bit 3, cuántas goroutines esperan
+  // un context.Context (cancelCtx, timerCtx o el de fondo) pasa a ser un «contexto»: vivo o anulado, y por qué;
+  // ctxid es la dirección del contexto (dos variables con el mismo ctxid son el mismo), y padre, la de su padre
+  const dataDe = x => x && (x.clase === "interfaz" ? x.dentro : (x.elementos || []).find(e => e.nombre === "data"));
+  const contexto = v => { const d = dataDe(v), c = d && d.clase === "puntero" ? d.dentro : d;
+    if (!c || !/^context\.(cancelCtx|timerCtx|backgroundCtx|todoCtx)$/.test(c.tipo)) return false;
+    const cc = c.tipo === "context.timerCtx" ? (c.elementos || []).find(e => e.nombre === "cancelCtx") : c, campo = n => cc && (cc.elementos || []).find(e => e.nombre === n);
+    const cause = dataDe(campo("cause")), ev = campo("err"), errd = ev && dataDe((ev.elementos || []).find(e => e.nombre === "v")), pa = dataDe(campo("Context"));
+    Object.assign(v, { clase: "contexto", fondo: !/cancelCtx|timerCtx/.test(c.tipo), plazo: c.tipo === "context.timerCtx", anulado: !!cause,
+      motivo: cause ? (/deadlineExceeded/.test((errd || cause).tipo) ? "context deadline exceeded" : "context canceled") : "",
+      propio: !!(cause && errd && cause.ptr !== errd.ptr), ctxid: d.clase === "puntero" ? d.ptr : 0, padre: pa && pa.clase === "puntero" ? pa.ptr : 0 });
+    delete v.elementos; delete v.dentro; return true; };
   const convierte = v => { if (!v || typeof v !== "object") return;
+    if (v.tipo === "context.Context" && contexto(v)) return;
+    // la función que anula un contexto: lo que se lleva por dentro no le dice nada al lector
+    if (v.clase === "funcion" && /^context\.With\w+\.func\d+$/.test(v.valor || "")) { delete v.elementos; return; }
     const x = /^sync\/atomic\.(Int|Uint)(32|64)$/.test(v.tipo || "") && (v.elementos || []).find(e => e.nombre === "v");
     if (x) { v.tipo = v.tipo.replace("sync/atomic.", "atomic."); v.clase = x.clase; v.valor = x.valor; v.bytes = x.bytes; v.atomico = true; delete v.elementos; }
     else if (v.tipo === "sync.Mutex") { const m = (v.elementos || []).find(e => e.nombre === "mu"), st = m && (m.elementos || []).find(e => e.nombre === "state"), s = st ? Number(st.valor) : 0;
       v.clase = "candado"; v.cerrado = !!(s & 1); v.esperan = s >> 3; delete v.elementos; }
     (v.elementos || []).forEach(convierte); convierte(v.dentro); (v.pares || []).forEach(q => { convierte(q.clave); convierte(q.valor); }); };
   if (D.pasos) D.pasos.forEach(p => p.goroutines.forEach(g => g.pila.forEach(f => f.variables.forEach(convierte))));
+  // el nombre de cada contexto: el de la primera variable que lo guarda
+  const ctxn = CTXN = new Map(); if (D.pasos) D.pasos.forEach(p => p.goroutines.forEach(g => g.pila.forEach(f => f.variables.forEach(v => { if (v.clase === "contexto" && v.ctxid && !CTXN.has(v.ctxid)) CTXN.set(v.ctxid, v.nombre); }))));
   const compila = D.compilacion.ok, pasos = compila ? D.pasos : [], piezas = D.compilacion.piezas;
   const total = compila ? pasos.length + 1 : piezas.length + 1;
   const varias = pasos.some(p => p.goroutines.length > 1);
@@ -472,6 +491,8 @@ function dibuja(el, C, D) {
   const canalDe = c => { const m = c.texto.match(/<-\s*([\w.]+(?:\([^)]*\))?)/), e = c.texto.match(/^([\w.]+)\s*<-/); return e ? { envia: true, ch: e[1] } : m ? { ch: m[1] } : null; };
   const describe = c => { if (c.def) return cod("default") + ", por si no hay nada listo"; const k = canalDe(c); if (!k) return cod(c.texto);
     if (/^time\.After\(/.test(k.ch)) return "el reloj, " + cod(k.ch) + ", que da la señal cuando pasa ese tiempo";
+    const cx = k.ch.match(/^(\w+)\.Done\(\)$/);
+    if (cx && !k.envia) return cod(k.ch) + ", el canal que se cierra cuando se anula " + cod(cx[1]);
     return k.envia ? "entregar por " + cod(k.ch) : "recoger de " + cod(k.ch); };
   const nombreCaso = c => c.def ? cod("default") : (k => k && /^time\.After\(/.test(k.ch) ? "el del reloj" : k ? cod((k.envia ? k.ch + " <-" : "<-" + k.ch)) : cod(c.texto))(canalDe(c));
   function decide(de, a, vars) {
@@ -519,7 +540,7 @@ function dibuja(el, C, D) {
     const abreAl = () => { const u = (quedaban || []).map(L => lineas[L - 1].match(UNLOCK)).find(Boolean), c = u && candadoDe(quien, u[1]); return c ? nomCandado(u[1], c.dir) : ""; };
     // quién esperaba un candado en ant y ya no espera en paso: le toca a él
     const despiertaDe = dir => paso && ant.goroutines.find(X => { const Y = gDe(paso, X.id), w = esperaCandado(X) && lineas[X.pila[0].linea - 1].match(LOCK), c = w && candadoDe(X, w[1]); return c && c.dir === dir && Y && !esperaCandado(Y); });
-    let candadoDicho = false;
+    let candadoDicho = false; const ctxDichos = new Set();
     if (paso) { const l = lineas[ant.linea - 1], lk = l.match(LOCK), ul = !/^\s*defer\b/.test(l) && l.match(UNLOCK);
       const c = lk ? candadoDe(quien, lk[1]) : ul ? candadoDe(quien, ul[1]) : null;
       if (c && lk) { const n = nomCandado(lk[1], c.dir);
@@ -725,6 +746,14 @@ function dibuja(el, C, D) {
         for (const v of [...nuevas]) if (callados.has(v.nombre)) nuevas.splice(nuevas.indexOf(v), 1);
         const lin = lineas[ant.linea - 1], pos = v => { const m = lin.match(new RegExp("\\b" + v.nombre + "\\b")); return m ? m.index : 1e9; };
         nuevas.sort((p, q) => pos(p) - pos(q));
+        nuevas.filter(v => v.clase === "funcion" && /^context\.With\w+\.func\d+$/.test(v.valor || "")).forEach(v => { const c = nuevas.find(w => w.clase === "contexto" && w.linea === v.linea);
+          nuevas.splice(nuevas.indexOf(v), 1); v.anula = c ? c.nombre : "el contexto"; });
+        nuevas.filter(v => v.clase === "contexto").forEach(v => { const l = lineas[(v.linea || ant.linea) - 1] || "", w = l.match(/context\.(With\w+)\(/), pl = l.match(/WithTimeout\([^,]+,\s*(.+)\)\s*$/);
+          if (!w) return; nuevas.splice(nuevas.indexOf(v), 1);
+          x.push("Aparece " + cod(v.nombre) + (varias ? " en " + nombre : "") + ", un " + cod("context.Context") + " hecho con " + cod("context." + w[1]) + ": un aviso que se puede pasar a otras goroutines para decirles que lo dejen. Está vivo." +
+            (v.padre && CTXN.get(v.padre) && CTXN.get(v.padre) !== v.nombre ? " Es hijo de " + cod(CTXN.get(v.padre)) + ": si se anula " + cod(CTXN.get(v.padre)) + ", se anula también." : "") +
+            (pl ? " Tiene plazo: se anulará solo cuando pasen " + cod(pl[1].trim()) + "." : "")); });
+        b.variables.filter(v => v.anula && !a.variables.some(u => igual(u, v))).forEach(v => x.push("Y " + cod(v.nombre) + " es la función que lo anula: cuando se llame, " + cod(v.anula) + " se anulará."));
         const cds = nuevas.filter(esCandado);
         if (cds.length) { x.push((cds.length > 1 ? "Aparecen " + lista(cds.map(v => cod(v.nombre))) + ", dos candados" : "Aparece " + cod(cds[0].nombre) + ", un candado") + " (" + cod("sync.Mutex") + ")" + (varias ? " en " + nombre : "") + ". " + (cds.length > 1 ? "Empiezan abiertos." : "Empieza abierto.")); cds.forEach(v => nuevas.splice(nuevas.indexOf(v), 1)); }
         nuevas.filter(v => v.atomico).forEach(v => { x.push("Aparece " + cod(v.nombre) + (varias ? " en " + nombre : "") + ", un " + cod(v.tipo) + ": un número que se lee y se cambia de un solo golpe. Empieza en " + v.valor + "."); nuevas.splice(nuevas.indexOf(v), 1); });
@@ -746,6 +775,12 @@ function dibuja(el, C, D) {
         otras.sort((p, q) => enLinea(q) - enLinea(p)).forEach(v => {
           const u = a.variables.find(u => igual(u, v)), aqui = enLinea(v);
           if (v.clase === "canal" && u && u.ptr && !v.ptr) return x.push(cod(v.nombre) + " pasa a valer nil: ya no es ningún canal." + (SELECTS.some(s => s.casos.some(c => (canalDe(c) || {}).ch === v.nombre)) ? " En un " + cod("select") + ", su caso no estará nunca listo: queda apagado." : ""));
+          if (v.clase === "contexto") { if (u && u.clase === "contexto" && !u.anulado && v.anulado && !ctxDichos.has(v.ctxid)) { ctxDichos.add(v.ctxid);
+              const n = CTXN.get(v.ctxid) || v.nombre, pa = v.padre && CTXN.get(v.padre), l = lineas[ant.linea - 1].trim();
+              const porque = v.motivo === "context deadline exceeded" ? ": se ha acabado su plazo" : pa && ctxDichos.has(v.padre) ? ", porque se ha anulado su padre, " + cod(pa) : /^\w+\(.*\)$/.test(l) ? ": lo anula " + cod(l) : "";
+              if (/padre/.test(porque)) x.push(cod(n) + " se anula también" + porque + ".");
+              else x.push(cod(n) + " se anula" + porque + " (" + cod(v.motivo) + ")" + (v.propio ? ", con un motivo propio, que da " + cod("context.Cause(" + n + ")") : "") + ". Su canal " + cod(n + ".Done()") + " se cierra: todas las goroutines que lo miran se enteran a la vez."); }
+            return; }
           if (callados.has(v.nombre) || v.clase === "canal" || esCandado(v)) return;
           if (esWG(v) && u) { wgDichos.add(v.dir); const a = wgEstado(u).faltan, c = wgEstado(v).faltan;
             if (c !== a) x.push(c > a ? "En " + cod(v.nombre) + " ahora " + (c === 1 ? "falta 1" : "faltan " + c) + "." : cod("wg.Done()") + " resta uno en " + cod(v.nombre) + ": " + (c === 1 ? "falta 1." : "faltan " + c + ".")); return; }
@@ -826,7 +861,7 @@ function dibuja(el, C, D) {
       if (cA) x[x.length - 1] = x[x.length - 1].replace(/\.$/, ", que ya tiene " + nomCandado(lkA[1], cA.dir) + ": lo ha cerrado al quedar libre.");
       else if (enSel) { const c = enSel.c, k = canalDe(c), v = k && varEn(G, k.ch), b = v && CP.get(v.ptr);
         const nv = fg.variables.filter(w => new RegExp("\\b" + w.nombre + "\\b").test(c.texto) && w.clase !== "canal" && !(fa.variables || []).some(u => igual(u, w) && texto(u) === texto(w)) && w.clase === "string" || (w.clase !== "bool" && w.clase !== "canal" && new RegExp("\\b" + w.nombre + "\\b").test(c.texto) && !(fa.variables || []).some(u => igual(u, w))));
-        const motivo = !k ? "" : /^time\./.test(k.ch) ? "ha sonado el reloj de " + cod("time.After") : b && b.cerrado && !b.len && !(nv[0] && texto(nv[0]) !== '""') ? "el canal " + cod(k.ch) + " se ha cerrado" : nv.length ? "le ha llegado " + cod(texto(nv[0])) + " por " + cod(k.ch) : "le ha llegado algo por " + cod(k.ch);
+        const motivo = !k ? "" : /^time\./.test(k.ch) ? "ha sonado el reloj de " + cod("time.After") : /^\w+\.Done\(\)$/.test(k.ch) ? cod(k.ch.replace(/\.Done\(\)$/, "")) + " se ha anulado" : b && b.cerrado && !b.len && !(nv[0] && texto(nv[0]) !== '""') ? "el canal " + cod(k.ch) + " se ha cerrado" : nv.length ? "le ha llegado " + cod(texto(nv[0])) + " por " + cod(k.ch) : "le ha llegado algo por " + cod(k.ch);
         if (motivo) x[x.length - 1] = x[x.length - 1].replace(/\.$/, ": " + motivo + ", y entra en ese caso del " + cod("select") + "."); }
       else if (Ga && fa && fg && fa.funcion === fg.funcion && G.pila.length === Ga.pila.length && fg.linea !== fa.linea && !/^\s*[\w.]+\s*<-/.test(lineas[fa.linea - 1])) {
         const l = lineas[fa.linea - 1], r = l.match(/^\s*for\s+(?:(\w+)\s*:?=\s*)?range\s+([\w.]+)\s*\{\s*$/);
@@ -842,7 +877,7 @@ function dibuja(el, C, D) {
 
   function pinta() {
     const fin = compila && k === pasos.length, paso = compila ? pasos[Math.min(k, pasos.length - 1)] : null;
-    DK = compila ? DUENOS[Math.min(k, pasos.length - 1)] || new Map() : new Map();
+    DK = compila ? DUENOS[Math.min(k, pasos.length - 1)] || new Map() : new Map(); CTXN = ctxn;
     const atasco = fin && D.fin.motivo === "atasco";
     if (compila) {
       const otras = !varias || (fin && !atasco) ? [] : paso.goroutines.filter(g => (atasco || g.id !== paso.g) && g.pila.length).map(g => ({ linea: g.pila[0].linea, texto: g.nombre + (g.estado === "espera" || atasco ? " espera" : "") }));

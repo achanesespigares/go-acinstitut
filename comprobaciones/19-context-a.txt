@@ -1,0 +1,14 @@
+$ go run programa.go
+listo: caldo
+listo: pan
+listo: guiso
+el caldo tarda demasiado: sirvo pan
+goroutines vivas: 1
+<nil>
+context canceled
+3
+<nil> context deadline exceeded
+2s context deadline exceeded
+la mesa 4 pide la cuenta
+recoger la mesa 4
+(código 0)
