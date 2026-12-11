@@ -121,6 +121,10 @@ pre.tc-term .lee{ color:#F2D38A; }
 .tc .ln.marca .etq{ font-style:italic; } .tc .ln.marca.ahora{ background:#F9EEF0; }
 .tc-gs{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:12px; align-items:start; }
 .tc-g{ border:2px solid var(--fila); border-radius:8px; overflow:hidden; }
+.tc-fogon{ display:flex; flex-direction:column; gap:4px; margin-bottom:12px; padding:8px 10px; border:2px dashed var(--fila); border-radius:8px; font:13px/1.4 var(--texto, inherit); }
+.tc-fogon b{ font-family:var(--titulo); }
+.tc-turno{ display:inline-block; padding:1px 7px; margin:1px 0; border-radius:10px; background:var(--fondo); border:1px solid var(--fila); font-weight:600; }
+.tc-turno.colado{ border-color:var(--si); color:var(--si); }
 .tc-g.marcha{ border-color:var(--si); } .tc-g.espera{ border-color:#C9982F; } .tc-g.mal{ border-color:#A3152E; }
 .tc-g-cab{ display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:7px 10px; background:var(--fondo); font:700 14px/1.25 var(--titulo); }
 .tc-g.marcha .tc-g-cab{ background:var(--sisuave); color:var(--si); } .tc-g.espera .tc-g-cab{ background:#FBF0D5; color:#6B4E00; } .tc-g.mal .tc-g-cab{ background:#F9E4E8; color:#A3152E; }
@@ -273,6 +277,11 @@ function dibuja(el, C, D) {
   q(".tc-mem-tit").textContent = varias ? "Las goroutines" : "Memoria · la pila";
   let k = 0, timer = null;
   const gDe = (p, id) => p.goroutines.find(g => g.id === id);
+  // desde el capítulo 21, la traza trae las colas del planificador: la que se cuela (runnext), la cola
+  // del fogón (el único P) y la general, la de toda la cocina
+  const conColas = !!D.colas;
+  const nomG = (p, id, q) => cod(((gDe(p, id) || (q && gDe(q, id))) || {}).nombre || "?");
+  const turnos = p => [...(p.siguiente ? [p.siguiente] : []), ...(p.cola || [])];
   const segundos = ms => (ms / 1000).toLocaleString("es-ES", { maximumFractionDigits: 3 }) + " s";
   // el candado que nombra una expresión (mu, l.mu, primero) en el marco de arriba de una goroutine: { dir, v }
   const candadoDe = (G, expr) => { const f = G && G.pila[0]; if (!f) return null; const ps = expr.split(".");
@@ -456,8 +465,14 @@ function dibuja(el, C, D) {
   function pintaMemoria(paso, ant, atasco) {
     DIRS = dirsDe(paso);
     if (!varias) { q(".tc-mem").innerHTML = pilaHtml(paso.goroutines[0], ant && ant.goroutines[0]); return; }
-    q(".tc-mem").innerHTML = '<div class="tc-gs">' + paso.goroutines.map(g => {
-      const est = atasco ? "atascada" : g.estado === "marcha" ? "en marcha" : g.estado === "lista" ? "lista, a la espera de turno" : ESTADOS[g.espera] || "espera";
+    const T = conColas ? turnos(paso) : [], Gl = conColas ? paso.global || [] : [];
+    const chip = (id, colado) => '<span class="tc-turno' + (colado ? " colado" : "") + '">' + esc((gDe(paso, id) || {}).nombre || "?") + (colado ? " · se ha colado" : "") + "</span>";
+    const fogon = !conColas ? "" : '<div class="tc-fogon"><div><b>En el fogón:</b> ' + (atasco ? "nadie" : esc((gDe(paso, paso.g) || {}).nombre || "")) + "</div>" +
+      "<div><b>Cola del fogón:</b> " + (T.length ? T.map((id, i) => chip(id, i === 0 && paso.siguiente)).join(" → ") : "vacía") + "</div>" +
+      (Gl.length ? "<div><b>Cola general:</b> " + Gl.map(id => chip(id)).join(" → ") + "</div>" : "") + "</div>";
+    q(".tc-mem").innerHTML = fogon + '<div class="tc-gs">' + paso.goroutines.map(g => {
+      const iT = T.indexOf(g.id), iG = Gl.indexOf(g.id);
+      const est = atasco ? "atascada" : g.estado === "marcha" ? "en marcha" : g.estado === "lista" ? (iT >= 0 ? "lista · turno " + (iT + 1) : iG >= 0 ? "lista · en la cola general" : "lista, a la espera de turno") : ESTADOS[g.espera] || "espera";
       return '<div class="tc-g ' + (atasco ? "mal" : g.estado) + '"><div class="tc-g-cab"><span>' + esc(g.nombre) + "</span><span>" + est + '</span></div><div class="tc-g-den">' +
         (g.pila.length ? pilaHtml(g, ant && gDe(ant, g.id)) : '<span class="tc-vacio">todavía no ha empezado</span>') + "</div></div>";
     }).join("") + "</div>";
@@ -844,7 +859,12 @@ function dibuja(el, C, D) {
     if (!sinDecide && paso.g === ant.g && ahora && ahora.pila.length === quien.pila.length) { const d = decide(ant.linea, paso.linea, quien.pila[0] && quien.pila[0].variables); if (d) x.push(d); }
     if (/^\s*defer\b/.test(lineas[ant.linea - 1]) && ahora && ahora.pila.length === quien.pila.length && !(/\.func\d+$/.test(quien.pila[0].funcion) && /\bfunc\(/.test(lineas[ant.linea - 1]))) x.push(varias ? (d => nombre + (/^func\b/.test(d) ? " deja apuntada la función sin nombre" : " deja apuntado " + cod(d)) + " para cuando acabe " + cod(ahora.pila[0].funcion) + ". Todavía no lo hace.")(lineas[ant.linea - 1].trim().replace(/^defer\s+/, "")) : "No lo hace todavía: lo deja apuntado, para cuando acabe " + cod(ahora.pila[0].funcion) + ".");
     const nacen = paso.goroutines.filter(g => !gDe(ant, g.id)), mueren = ant.goroutines.filter(g => !gDe(paso, g.id));
-    nacen.forEach(g => x.push(nombre + " pone en marcha otra goroutine, " + cod(g.nombre) + ", y no la espera."));
+    nacen.forEach(g => { x.push(nombre + " pone en marcha otra goroutine, " + cod(g.nombre) + ", y no la espera.");
+      if (conColas && paso.siguiente === g.id) x.push(ant.siguiente && gDe(paso, ant.siguiente) ? cod(g.nombre) + " se cuela: se pone la primera de la cola del fogón, y " + nomG(paso, ant.siguiente) + ", que iba la primera, pasa al final." : cod(g.nombre) + " se pone la primera de la cola del fogón.");
+      else if (conColas && (paso.cola || []).includes(g.id)) x.push(cod(g.nombre) + " se pone al final de la cola del fogón."); });
+    // una goroutine que despierta (le llega lo que esperaba) se cuela en la cola
+    if (conColas && paso.siguiente && paso.siguiente !== ant.siguiente && !nacen.some(g => g.id === paso.siguiente)) { const a = gDe(ant, paso.siguiente);
+      if (a && a.estado === "espera") x.push("Como acaba de despertar, " + nomG(paso, paso.siguiente) + " se cuela: se pone la primera de la cola del fogón."); }
     const salto = paso.reloj > (ant.reloj || 0) ? "Nadie tiene nada que hacer hasta que el reloj llega a " + segundos(paso.reloj) + "." : "";
     if (salto && paso.g === ant.g) x.push((varias && /\btime\.Sleep\(/.test(lineas[ant.linea - 1]) ? nombre + " se echa a dormir. " : "") + salto);
     mueren.forEach(g => x.push(cod(g.nombre) + " ha acabado."));
@@ -864,8 +884,11 @@ function dibuja(el, C, D) {
       if (e === "duerme") x.push(nombre + " se echa a dormir.");
       else if (e === "entregar" && envC && (c => c && c.cap)(varEn(quien, envC[1]))) x.push(nombre + " quiere dejar " + cod(ofrece(quien) || envC[2]) + " en el canal " + cod(envC[1]) + ", pero está lleno: se queda esperando a que quede un hueco.");
       else if (e && !(e === "candado" && candadoDicho)) x.push(conCodigo("`" + quien.nombre + "` se queda esperando " + (POR_QUE[e] || "") + "."));
+      if (conColas && ahora && ahora.estado === "lista") x.push(/\bruntime\.Gosched\(\)/.test(lineas[ant.linea - 1]) ? nombre + " cede el fogón con " + cod("runtime.Gosched()") + ": se pone a la cola, pero en la general, la de toda la cocina." : nombre + " deja el fogón y se pone al final de la cola.");
       if (salto) x.push(salto);
-      x.push("Le toca a " + cod(gDe(paso, paso.g).nombre) + ".");
+      x.push("Le toca a " + cod(gDe(paso, paso.g).nombre) + (!conColas ? "." : ant.siguiente === paso.g ? ", la que se había colado." : turnos(ant)[0] === paso.g ? ", la primera de la cola del fogón." : (ant.global || []).includes(paso.g) ? ", que estaba en la cola general: la del fogón se ha quedado vacía, y el fogón va a buscar trabajo a la general." : "."));
+      if (conColas && (ant.global || []).includes(paso.g)) { const traidas = (paso.cola || []).filter(id => !turnos(ant).includes(id));
+        if (traidas.length) x.push("De paso, también se trae a su cola a " + lista(traidas.map(id => nomG(paso, id))) + "."); }
       const G = gDe(paso, paso.g), Ga = gDe(ant, paso.g), fa = Ga && Ga.pila[0], fg = G && G.pila[0];
       const enSel = Ga && fa && fg && SELECTS.some(s => s.linea === fa.linea) && casoCon(fg.linea);
       const lkA = Ga && fa && fg && fg.linea !== fa.linea && lineas[fa.linea - 1].match(LOCK), cA = lkA && candadoDe(Ga, lkA[1]);

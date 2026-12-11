@@ -90,6 +90,11 @@ type Paso struct {
 	Escribe    string      `json:"escribe,omitempty"`
 	Vuelve     bool        `json:"vuelve,omitempty"`   // acaba de volver de una función del programa, a media línea
 	Devuelve   []Variable  `json:"devuelve,omitempty"` // lo que devuelve el return de esta línea, si se sabe
+	// desde el capítulo 21: las goroutines listas, en el orden en que van a tener turno. Siguiente es la
+	// de runnext (la que se cuela), Cola la del único P y Global la de toda la cocina (sched.runq)
+	Siguiente int64   `json:"siguiente,omitempty"`
+	Cola      []int64 `json:"cola,omitempty"`
+	Global []int64 `json:"global,omitempty"`
 }
 
 type Fin struct {
@@ -445,6 +450,40 @@ func (r *rastreador) contador(id int64, m Marco) []Variable {
 	return out
 }
 
+// colas lee las colas del planificador: runnext, la cola del P (de runqhead a runqtail) y la global,
+// una lista enlazada por schedlink. Solo cuenta las goroutines del programa (las de gs).
+func (r *rastreador) colas(gs []Goroutine) (siguiente int64, local, global []int64) {
+	sc, cfg := api.EvalScope{GoroutineID: -1}, api.LoadConfig{}
+	num := func(e string) uint64 {
+		v, err := r.cl.EvalVariable(sc, e, cfg)
+		if err != nil {
+			return 0
+		}
+		n, _ := strconv.ParseUint(v.Value, 10, 64)
+		return n
+	}
+	nuestra := map[int64]bool{}
+	for _, g := range gs {
+		nuestra[g.ID] = true
+	}
+	pon := func(l []int64, p uint64) []int64 {
+		if id := int64(num(fmt.Sprintf("(*runtime.g)(%#x).goid", p))); p != 0 && nuestra[id] {
+			l = append(l, id)
+		}
+		return l
+	}
+	if l := pon(nil, num("runtime.allp[0].runnext")); len(l) > 0 {
+		siguiente = l[0]
+	}
+	for i, t := num("runtime.allp[0].runqhead"), num("runtime.allp[0].runqtail"); i < t; i++ {
+		local = pon(local, num(fmt.Sprintf("runtime.allp[0].runq[%d]", i%256)))
+	}
+	for p, n := num("runtime.sched.runq.head"), 0; p != 0 && n < 1000; p, n = num(fmt.Sprintf("(*runtime.g)(%#x).schedlink", p)), n+1 {
+		global = pon(global, p)
+	}
+	return
+}
+
 func (r *rastreador) goroutines(activa int64) []Goroutine {
 	gs, _, _, _, err := r.cl.ListGoroutinesWithFilter(0, 400, []api.ListGoroutinesFilter{{Kind: api.GoroutineUser}}, nil, nil)
 	falla(err)
@@ -596,6 +635,9 @@ func (r *rastreador) enSuSitio(st *api.DebuggerState) *api.DebuggerState {
 	}
 	return st
 }
+
+// desde el capítulo 21 (el planificador), trazar.py pide también las colas: RASTRO_COLAS=1
+var conColas = os.Getenv("RASTRO_COLAS") != ""
 
 func main() {
 	if len(os.Args) != 5 {
@@ -770,6 +812,9 @@ func main() {
 		} else if len(r.retornos[p.Linea]) > 0 {
 			p.Devuelve = r.devuelve(g.ID, p.Linea)
 		}
+		if conColas {
+			p.Siguiente, p.Cola, p.Global = r.colas(p.Goroutines)
+		}
 		pasos = append(pasos, p)
 		r.ultimo = pasos[len(pasos)-1].Goroutines
 	}
@@ -777,7 +822,11 @@ func main() {
 		fin.Reloj = pasos[len(pasos)-1].Reloj
 	}
 	fin.Escribe = r.escrito()
-	b, err := json.Marshal(map[string]any{"pasos": pasos, "fin": fin, "cortado": cortado})
+	todo := map[string]any{"pasos": pasos, "fin": fin, "cortado": cortado}
+	if conColas {
+		todo["colas"] = true
+	}
+	b, err := json.Marshal(todo)
 	falla(err)
 	falla(os.WriteFile(os.Args[4], b, 0o644))
 	r.cl.Detach(true)

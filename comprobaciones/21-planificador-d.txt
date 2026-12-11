@@ -1,0 +1,16 @@
+$ go run programa.go
+-- ejercicio 1: cuatro comandas
+listo: postre
+listo: caldo
+listo: guiso
+listo: pan
+-- ejercicio 2: sin Gosched
+guiso 1
+guiso 2
+caldo 1
+caldo 2
+-- ejercicio 7: el canal con un hueco
+pedido entregado
+barra limpia
+cocino caldo
+(código 0)

@@ -1,0 +1,5 @@
+$ go run programa.go
+tantos fogones como núcleos: true
+(código 0)
+$ GOMAXPROCS=1 go run programa.go
+tantos fogones como núcleos: false

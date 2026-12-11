@@ -1,0 +1,5 @@
+$ go run programa.go
+main sigue
+(código 0)
+$ go build -o giro programa.go && GODEBUG=asyncpreemptoff=1 timeout 5 ./giro; echo "código: $?"
+código: 124

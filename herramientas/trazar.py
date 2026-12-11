@@ -78,7 +78,22 @@ def rastro():
         (TALLER / nombre).write_text(texto.replace(antes, despues), encoding="utf-8")
         cambios[str(original)] = str(TALLER / nombre)
     (TALLER / "cambios.json").write_text(json.dumps({"Replace": cambios}), encoding="utf-8")
+    # Desde el capítulo 21 (el planificador), además, runnext como en un Go de verdad: sin sysmon, Go no
+    # lo usa (para que dos goroutines que se pasan el turno no dejen sin él a las demás), y el orden en
+    # que les toca a las goroutines no sería el de `go run`. Los programas del libro acaban siempre.
+    antes = "\tif !haveSysmon && next {\n"
+    texto = (TALLER / "proc.go").read_text(encoding="utf-8")
+    if texto.count(antes) != 1:
+        sys.exit("runtime/proc.go ya no es como se esperaba (runqput)")
+    (TALLER / "proc-colas.go").write_text(texto.replace(antes, "\tif false && next {\n"), encoding="utf-8")
+    colas = {k: (str(TALLER / "proc-colas.go") if v == str(TALLER / "proc.go") else v) for k, v in cambios.items()}
+    (TALLER / "cambios-colas.json").write_text(json.dumps({"Replace": colas}), encoding="utf-8")
     return TALLER / "rastro"
+
+
+def con_colas(ruta):
+    """Desde el capítulo 21, las trazas llevan las colas del planificador, y runnext."""
+    return ruta.stem[:2].isdigit() and int(ruta.stem[:2]) >= 21
 
 
 def prepara(fuente):
@@ -88,12 +103,12 @@ def prepara(fuente):
     shutil.copy(fuente, RUTA / "programa.go")
 
 
-def en_terminal(orden, entrada=None):
+def en_terminal(orden, entrada=None, extra=None):
     """(lo que sale por la terminal, el código con el que acaba)"""
     import pty
     maestro, esclavo = pty.openpty()
     with open(entrada or os.devnull, "rb") as e:
-        p = subprocess.Popen(orden, cwd=RUTA, stdin=e, stdout=esclavo, stderr=esclavo, env=entorno())
+        p = subprocess.Popen(orden, cwd=RUTA, stdin=e, stdout=esclavo, stderr=esclavo, env=dict(entorno(), **(extra or {})))
     os.close(esclavo)
     trozos = []
     while True:
@@ -121,7 +136,10 @@ def limpia(t):
 def ejecuta(fuente, entrada=None):
     """Lo mismo que harías tú: go run programa.go."""
     prepara(fuente)
-    salida, rc = en_terminal(ORDEN, entrada)
+    # Desde el capítulo 21, los programas piden un solo fogón con runtime.GOMAXPROCS(1). Al pasar de
+    # varios a uno, muy de vez en cuando (3 de cada 1000), main cede el fogón una vez al empezar y el
+    # orden cambia; con un solo fogón desde el principio, como dentro de Delve, no pasa.
+    salida, rc = en_terminal(ORDEN, entrada, {"GOMAXPROCS": "1"} if con_colas(pathlib.Path(fuente)) else None)
     if salida.startswith("# command-line-arguments\n") or re.match(r"programa\.go:\d+:\d+: ", salida):
         piezas = [{"linea": int(m[1]), "col": int(m[2]), "mensaje": m[3]} for m in re.finditer(r"^(?:\./)?programa\.go:(\d+):(\d+): (.*)$", salida, re.M)]
         return {"compilacion": {"orden": " ".join(ORDEN), "mensajes": salida, "piezas": piezas, "ok": False}}
@@ -137,12 +155,13 @@ def traza(ruta):
     ok = t["compilacion"]["ok"]
     if ok:
         programa = rastro()
-        r = subprocess.run(["go", "build", "-overlay", str(TALLER / "cambios.json"), "-gcflags=all=-N -l", "-tags=faketime", "-o", "programa-delve", "programa.go"],
+        r = subprocess.run(["go", "build", "-overlay", str(TALLER / ("cambios-colas.json" if con_colas(ruta) else "cambios.json")), "-gcflags=all=-N -l", "-tags=faketime", "-o", "programa-delve", "programa.go"],
                            cwd=RUTA, env=dict(entorno(), GOEXPERIMENT="norandomizedheapbase64"), capture_output=True, text=True)
         if r.returncode:
             sys.exit(f"{ruta.name}: no compila para Delve\n{r.stderr}")
         r = subprocess.run([programa, RUTA / "programa-delve", RUTA / "programa.go", RUTA / "salida.txt", RUTA / "traza.json"],
-                           cwd=RUTA, capture_output=True, text=True, timeout=300)
+                           cwd=RUTA, capture_output=True, text=True, timeout=300,
+                           env=dict(os.environ, **({"RASTRO_COLAS": "1"} if con_colas(ruta) else {})))
         if r.returncode:
             sys.exit(f"{ruta.name}: no se ha podido trazar\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")
         dentro = json.loads((RUTA / "traza.json").read_text(encoding="utf-8"))

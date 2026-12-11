@@ -1,0 +1,6 @@
+$ go run programa.go
+goroutines vivas: 100001
+pila de cada una, entre 2 y 3 KB: true
+con 1000 a la vez dentro: 1001
+1000 esperas de una unidad duran: 1 unidad
+(código 0)
