@@ -1,0 +1,9 @@
+$ go run programa.go
+2
+9
+3
+[8 € 6 €]
+4 true 0 false
+{tortilla 8}
+14
+(código 0)

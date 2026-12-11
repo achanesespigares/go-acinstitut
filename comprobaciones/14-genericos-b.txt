@@ -1,0 +1,4 @@
+$ go run programa.go
+# command-line-arguments
+./programa.go:19:20: Plato does not satisfy cmp.Ordered (Plato missing in ~int | ~int8 | ~int16 | ~int32 | ~int64 | ~uint | ~uint8 | ~uint16 | ~uint32 | ~uint64 | ~uintptr | ~float32 | ~float64 | ~string)
+(código 1)

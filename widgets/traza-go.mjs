@@ -337,6 +337,9 @@ function dibuja(el, C, D) {
       v.elementos.map(e => fila(e.nombre, texto(e), e.escapa ? "la variable misma, que está en " + hex(e.dir) : "una copia, guardada dentro, en " + hex(e.dir))).join("") + "</div>" +
       '<div class="tc-ven"><div class="pie">8 bytes: dónde está la closure, en ' + hex(v.ptr) + ": la función y lo que se lleva de fuera</div></div>";
   };
+  // una copia de una función genérica: aplicar[go.shape.int] es la de los tipos con la forma de int
+  const generica = f => /\[go\.shape\./.test(f || ""), base = f => f.replace(/\[go\.shape\.[^\]]*\]/g, "");
+  const formas = f => (f.match(/\[(go\.shape\.[^\]]*)\]/) || ["", ""])[1].split(/,\s*/).map(s => s.replace(/^go\.shape\./, "").replace(/_\d+$/, "")).map(s => s === "*uint8" ? "los punteros" : "los tipos con la forma de " + cod(s));
   // una función, dicha con palabras
   const funcion = f => sinNombre(f) ? "la función sin nombre " + cod(f) : cuerpoFor(f) ? "el cuerpo del " + cod("for") + ", " + cod(f) : "la función " + cod(f);
   const conTipo = e => e.clase === "interfaz" ? (e.dentro ? e.dentro.tipo + " " + texto(e.dentro) : "nil") : texto(e);
@@ -468,7 +471,7 @@ function dibuja(el, C, D) {
       const args = pn[0].variables.filter(v => v.argumento), arg = v => v.clase === "funcion" && v.valor ? cod(v.nombre) + ", " + funcion(v.valor) : v.clase === "puntero" && en(DIRS, v) ? cod(v.nombre) + ", la dirección de " + aQuien(v) : v.clase === "interfaz" && v.dentro ? cod(v.nombre) + ", que guarda un valor de tipo " + cod(v.dentro.tipo) : cod(v.nombre + " = " + texto(v));
       const con = args.length ? " con " + (xs => xs.slice(0, -1).some(s => s.includes(",")) ? xs.slice(0, -1).join(", ") + ", y " + xs[xs.length - 1] : lista(xs))(args.map(arg)) : "";
       // un método: (*Plato).Subir recibe la dirección de la ficha; Plato.ParaCeliacos, una copia
-      const met = pn[0].funcion.match(/^(?:\((\*)(\w+)\)|(\w+))\.(\w+)$/), rec = met && args[0] && args[0].tipo === (met[1] ? "*" + met[2] : met[3]) ? args[0] : null;
+      const met = pn[0].funcion.match(/^(?:\((\*)(\w+)(?:\[[^\]]*\])?\)|(\w+)(?:\[[^\]]*\])?)\.(\w+)$/), rec = met && args[0] && args[0].tipo.replace(/\[.*\]$/, "") === (met[1] ? "*" + met[2] : met[3]) ? args[0] : null;
       if (pn.length > pa.length) {
         const mismas = pn.filter(m => m.funcion === pn[0].funcion).length;
         const lit = pn[0].funcion.match(/^(.+)\.func\d+$/);
@@ -500,7 +503,7 @@ function dibuja(el, C, D) {
           else if (cuerpoFor(pn[0].funcion) && fv) { const vs = pn[0].variables.filter(v => !pn.slice(1).some(f => f.variables.some(w => w.dir === v.dir)));
             x.push("El iterador llama a " + cod(fv.nombre + "(" + vs.map(texto).join(", ") + ")") + ": se ejecuta una vuelta del " + cod("for") + (vs.length ? ", con " + lista(vs.map(v => cod(v.nombre + " = " + texto(v)))) : "") + "."); }
           else if (fv) x.push((varias ? nombre + " llama" : "Se llama") + " a " + cod(fv.nombre) + ", que guarda " + funcion(fv.valor) + (con ? "," + con : "") + ".");
-          else x.push((varias ? nombre + " llama" : "Se llama") + " a " + cod(pn[0].funcion) + con + ".");
+          else x.push((varias ? nombre + " llama" : "Se llama") + " a " + cod(base(pn[0].funcion)) + con + ".");
           // dentro de una closure se ven las variables que se lleva de fuera
           if (sinNombre(pn[0].funcion)) {
             const vistas = pn[0].variables.filter(v => !v.argumento).map(v => { const f = pn.slice(1).find(f => f.variables.some(w => w.dir === v.dir && w.nombre === v.nombre)), e = fv && (fv.elementos || []).find(e => e.nombre === v.nombre);
@@ -512,6 +515,15 @@ function dibuja(el, C, D) {
             const ini = (j => { for (; j > 0 && !/\bfunc\(/.test(lineas[j - 1]); j--); return j; })(paso.linea), propias = pn[0].variables.filter(v => !v.argumento && v.linea >= ini && !pn.slice(1).some(f => f.variables.some(w => w.dir === v.dir)) && !(fv && (fv.elementos || []).some(e => e.nombre === v.nombre)));
             if (propias.length) x.push((propias.length > 1 ? "Aparecen " : "Aparece ") + lista(propias.map(v => cod(v.nombre + " = " + texto(v)))) + ".");
           }
+        }
+        // una función genérica: ¿qué copia de las que hizo Go al compilar?
+        if (generica(pn[0].funcion)) {
+          const vista = pasos.slice(0, k).some(p => p.goroutines.some(g => g.pila.some(f => f.funcion === pn[0].funcion)));
+          const antes = vista && pasos.slice(0, k).map(p => p.goroutines.map(g => g.pila.find(f => f.funcion === pn[0].funcion)).find(Boolean)).find(Boolean);
+          const a0 = antes && antes.variables.find(v => v.argumento), b0 = pn[0].variables.find(v => v.argumento && a0 && v.nombre === a0.nombre);
+          const otro = a0 && b0 && a0.tipo !== b0.tipo ? " Aunque ahora " + cod(b0.nombre) + " es un " + cod(b0.tipo) + ", y antes era un " + cod(a0.tipo) + ": para Go tienen la misma forma." : "";
+          x.push(vista ? "Go usa otra vez la misma copia, " + cod(pn[0].funcion) + ", la de " + lista(formas(pn[0].funcion)) + "." + otro :
+            "Va a la copia de " + cod(base(pn[0].funcion).replace(/^\(\*?(\w+)\)\./, "$1.")) + " que Go compiló para " + lista(formas(pn[0].funcion)) + ": " + cod(pn[0].funcion) + ".");
         }
       } else if (pn.length < pa.length) {
         const da = dirsDe(ant), d = ant.devuelve && ant.devuelve.map(v => v.clase === "puntero" && en(da, v) ? Object.assign({}, v, { clase: "puntero-a", valor: "la dirección de " + en(da, v).nombre }) : v), otra = pn[0].funcion === pa[0].funcion;
