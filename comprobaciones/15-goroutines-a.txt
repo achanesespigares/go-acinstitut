@@ -1,8 +1,4 @@
 $ go run programa.go
-listo: verduras
-listo: ensalada
-listo: pan
-listo: caldo
 tarda 3s
 listo: verduras
 listo: pan

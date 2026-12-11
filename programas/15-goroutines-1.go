@@ -1,8 +1,12 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"time"
+)
 
 func cocinar(plato string) {
+	time.Sleep(2 * time.Second)
 	fmt.Println("listo:", plato)
 }
 

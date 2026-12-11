@@ -34,15 +34,19 @@ Una **goroutine** es una función que se pone en marcha y sigue sola, mientras q
 ### 1 · Lanzar y no esperar
 
 :::{tip} Predice
-`main` lanza `cocinar` y escribe. ¿Qué sale en la terminal?
+El caldo tarda 2 segundos. `main` lanza `cocinar` y escribe. ¿Qué sale en la terminal?
 :::
 
 ```go
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"time"
+)
 
 func cocinar(plato string) {
+	time.Sleep(2 * time.Second)
 	fmt.Println("listo:", plato)
 }
 
@@ -58,7 +62,7 @@ func main() {
 
 Solo sale `¡servicio cerrado!`. La línea `go cocinar("caldo")` crea la goroutine y la deja **lista** para empezar, pero `main` no la espera: sigue, escribe y acaba. Y cuando `main` acaba, se acaba el programa entero, con todas sus goroutines, hayan hecho su trabajo o no.
 
-En tu ordenador, con varios procesadores, alguna vez puede que sí salga `listo: caldo`, si a otro procesador le da tiempo de empezarla. Nadie lo promete.
+Aunque el caldo no tardara nada, sería igual: `main` no espera a nadie. Sin el `time.Sleep`, en tu ordenador, con varios procesadores, alguna vez saldría `listo: caldo`, si a otro procesador le diera tiempo de empezarla, y otras veces no. Nadie lo promete.
 
 ### 2 · Esperar a ojo
 

@@ -6,10 +6,10 @@ import (
 	"time"
 )
 
+// Sin escribir: verduras y ensalada acaban a la vez, y su orden no está prometido.
 func cocinar(plato string, segundos int, wg *sync.WaitGroup) {
 	defer wg.Done()
 	time.Sleep(time.Duration(segundos) * time.Second)
-	fmt.Println("listo:", plato)
 }
 
 func cocinar2(plato string, segundos int) {
