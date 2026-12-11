@@ -177,9 +177,14 @@ function colorea(linea) {
   return out + esc(linea.slice(ult));
 }
 
+// un sync.WaitGroup por dentro: state.v lleva arriba lo que falta y abajo cuántas goroutines esperan
+const esWG = v => !!v && v.tipo === "sync.WaitGroup";
+const wgEstado = v => { const st = (v.elementos || []).find(e => e.nombre === "state"), x = st && (st.elementos || []).find(e => e.nombre === "v");
+  if (!x) return { faltan: 0, esperan: 0 }; const n = BigInt(x.valor); return { faltan: Number(n >> 32n), esperan: Number(n & 0xffffffffn) }; };
 // ── los valores, en palabras y en bytes ──
 function texto(v) {
   if (!v) return "?";
+  if (esWG(v)) { const e = wgEstado(v); return (e.faltan === 1 ? "falta 1" : "faltan " + e.faltan) + (e.esperan ? " · " + e.esperan + " esperando" : ""); }
   switch (v.clase) {
     case "string": return '"' + (v.texto || "") + '"';
     case "slice": return v.ptr ? "[" + (v.elementos || []).map(texto).join(" ") + "]" : "nil";
@@ -369,9 +374,9 @@ function dibuja(el, C, D) {
   const apuntaDentro = (w, v) => w.clase === "puntero" && w.ptr && w.ptr >= v.dir && w.ptr < v.dir + Math.max(1, v.clase === "struct" && v.bytes ? v.bytes.length / 2 : 1);
   const dice = cs => lista(cs.map(([n]) => cod(n))) + (cs.length > 1 ? " pasan" : " pasa") + " a valer " + lista(cs.map(([, e]) => cod(texto(e))));
   const varHtml = (v, ant, tapada, comparte, aqui) => {
-    const esFicha = v.clase === "struct" && v.bytes && (v.elementos || []).length;
+    const esFicha = v.clase === "struct" && v.bytes && (v.elementos || []).length && !esWG(v);
     const t = texto(v), cambia = ant === undefined ? "" : ant === null ? " nueva" : texto(ant) !== t && !esFicha ? " cambia" : "";
-    const ls = v.clase === "interfaz" ? caja(v) : v.clase === "funcion" && v.valor && (v.elementos || []).length ? closure(v) : v.clase === "puntero" ? flecha(v, aqui) : v.clase === "mapa" ? tabla(v, ant) : v.debajo && v.clase === "string" ? tira(v, comparte) : v.debajo ? ventana(v, ant, comparte) : esFicha ? ficha(v, ant) : ["slice", "array", "struct"].includes(v.clase) && (v.elementos || []).length ? '<div class="tc-elems">' + v.elementos.map((e, i) =>
+    const ls = v.clase === "interfaz" ? caja(v) : v.clase === "funcion" && v.valor && (v.elementos || []).length ? closure(v) : v.clase === "puntero" ? flecha(v, aqui) : v.clase === "mapa" ? tabla(v, ant) : v.debajo && v.clase === "string" ? tira(v, comparte) : v.debajo ? ventana(v, ant, comparte) : esFicha ? ficha(v, ant) : ["slice", "array", "struct"].includes(v.clase) && (v.elementos || []).length && !esWG(v) ? '<div class="tc-elems">' + v.elementos.map((e, i) =>
       '<div class="tc-el' + (ant && ant.elementos && ant.elementos[i] && texto(ant.elementos[i]) !== texto(e) && (v.clase !== "slice" || ant.ptr === v.ptr) ? " cambia" : "") + '"><span class="ix">' + esc(e.nombre || "[" + i + "]") + '</span><span class="vl">' + esc(conTipo(e)) + '</span><span class="dir">' + hex(e.dir) + "</span></div>").join("") + "</div>" : "";
     return '<div class="tc-var' + cambia + '"><div class="l1"><span class="nm">' + esc(v.nombre) + '</span><span class="ty">' + esc(v.tipo) + "</span>" + (esFicha || v.clase === "interfaz" ? "" : '<span class="vl">' + esc(v.clase === "funcion" ? v.valor || "nil" : t) + "</span>") + (tapada ? '<span class="nota">tapada</span>' : "") + (v.escapa ? '<span class="nota">en el montón</span>' : "") + "</div>" +
       '<div class="l2"><span>' + hex(v.dir) + "</span>" + (esFicha || v.clase === "interfaz" ? "" : '<span class="bytes">' + bytesHtml(v.bytes) + "</span>") + "</div>" + ls + "</div>";
@@ -440,15 +445,23 @@ function dibuja(el, C, D) {
     const paso = pasos[k];
     if (paso) DIRS = dirsDe(paso);
     if (k === 0) return "Go ha traducido el programa, sin una queja. Ahora lo pone en marcha: empieza por " + cod("main") + ", y va a ejecutar la línea " + paso.linea + ".";
-    const ant = pasos[k - 1], x = [];
+    const ant = pasos[k - 1], x = [], wgDichos = new Set();
     const quien = gDe(ant, ant.g), nombre = cod(quien.nombre), ahora = paso ? gDe(paso, ant.g) : null;
     const suj = varias ? nombre + " " : "";
     const escribe = paso ? paso.escribe : D.fin.escribe;
     const quedaban = quien.pila.length && quien.pila[0].pendiente, acaba = quedaban && (!paso || (gDe(paso, ant.g) || { pila: [] }).pila.length < quien.pila.length);
     if (acaba) {
       if (!paso && D.fin.motivo === "panico") x.push("En la línea " + ant.linea + " el programa entra en <b>pánico</b>. Antes de pararse, " + cod(quien.pila[0].funcion) + " hace lo que tenía pendiente" + (escribe ? ": el programa escribe " + enseña(escribe) : "") + ". Y entonces se para.");
+      else if (varias && quedaban.length === 1) x.push((quien.nombre === quien.pila[0].funcion ? nombre + " ha llegado al final" : nombre + " ha llegado al final de " + cod(quien.pila[0].funcion)) + ". Antes de irse, hace lo que tenía pendiente, " + cod(lineas[quedaban[0] - 1].trim().replace(/^defer\s+/, "")) + (escribe ? ", y el programa escribe " + enseña(escribe) : "") + ".");
       else x.push(cod(quien.pila[0].funcion) + " ha llegado al final. Antes de irse, hace lo que tenía pendiente, del último al primero" + (escribe ? ": el programa escribe " + enseña(escribe) : "") + ".");
-      if (!paso) { if (D.fin.motivo === "acaba") x.push("Y con " + cod("main") + " se acaba el programa."); return x.join(" "); }
+      if (!paso) {
+        if (D.fin.motivo === "acaba") x.push("Y con " + cod("main") + " se acaba el programa.");
+        else if (D.fin.motivo === "atasco") { const w = ant.goroutines.flatMap(g => g.pila.map(f => ({ f: f.funcion, v: f.variables.find(v => esWG(v) && wgEstado(v).faltan) })).filter(o => o.v))[0];
+          const resta = w && quedaban && quedaban.some(l => new RegExp("\\b\\w+\\.Done\\(\\)").test(lineas[l - 1])), f = w ? wgEstado(w.v).faltan - (resta ? 1 : 0) : 0;
+          if (resta) x.push("Su " + cod("wg.Done()") + " resta uno en " + cod(w.v.nombre) + " de " + cod(w.f) + ": " + (f === 1 ? "falta 1." : "faltan " + f + "."));
+          x.push("<b>Atasco.</b> " + (varias ? "Todas las goroutines que quedan esperan" : cod("main") + " espera en la línea " + ant.linea) + ", y ya no queda nadie en marcha que pueda desbloquear nada." + (w && f ? " Lo que falta en " + cod(w.v.nombre) + " no lo va a restar nadie." : "") + " Go se da cuenta y para el programa."); }
+        if (D.fin.motivo === "panico" && varias && quien.nombre !== "main" && ant.goroutines.some(g => g.nombre === "main" && g.pila.some(f => f.pendiente && f.pendiente.length))) x.push("El " + cod("defer") + " de " + cod("main") + ", con su " + cod("recover") + ", no llega a hacerse: el pánico es de " + nombre + ", no de " + cod("main") + ", y un " + cod("recover") + " solo para los pánicos de su propia goroutine.");
+        return x.join(" "); }
     } else if (escribe && (!D.fin.motivo || paso || D.fin.motivo === "acaba")) x.push(varias ? nombre + " escribe " + enseña(escribe) + "." : "El programa escribe " + enseña(escribe) + ".");
     if (!paso) {
       if (D.fin.motivo === "panico") x.push("En la línea " + ant.linea + " el programa entra en <b>pánico</b> y se para.");
@@ -555,7 +568,7 @@ function dibuja(el, C, D) {
         // una ficha nueva que es igual que otra que sale en la línea: una copia (como la p de un for … range)
         const copiaDeQuien = v => { if (v.clase !== "struct" && v.clase !== "interfaz") return null; const d = [...DIRS.values()].flat().find(d => d.v !== v && d.v.dir !== v.dir && d.v.tipo === v.tipo && texto(d.v) === texto(v) && new RegExp("\\b" + d.nombre.split(/[.[]/)[0] + "\\b").test(lineas[ant.linea - 1])); return d ? d.nombre : null; };
         const recupera = v => /\brecover\(\)/.test(lineas[ant.linea - 1]) && v.dentro ? cod("recover()") + " para el pánico y devuelve lo que lo causó, un valor de tipo " + cod(v.dentro.tipo) : null;
-        const ceros = nuevas.length === 1 && nuevas[0].clase === "struct" && /^\s*var\s+\w+\s+[\w.]+\s*$/.test(lineas[ant.linea - 1]);
+        const ceros = nuevas.length === 1 && nuevas[0].clase === "struct" && !esWG(nuevas[0]) && /^\s*var\s+\w+\s+[\w.]+\s*$/.test(lineas[ant.linea - 1]);
         const busca = lineas[ant.linea - 1].match(/^\s*(\w+),\s*(\w+)\s*:=\s*(\w+)\[(.+)\]\s*$/), okv = busca && nuevas.find(v => v.nombre === busca[2] && v.clase === "bool");
         if (okv && b.variables.some(u => u.nombre === busca[3] && u.clase === "mapa")) {
           const val = nuevas.find(v => v.nombre === busca[1]);
@@ -572,6 +585,7 @@ function dibuja(el, C, D) {
         }
         const lin = lineas[ant.linea - 1], pos = v => { const m = lin.match(new RegExp("\\b" + v.nombre + "\\b")); return m ? m.index : 1e9; };
         nuevas.sort((p, q) => pos(p) - pos(q));
+        nuevas.filter(esWG).forEach(v => { x.push("Aparece " + cod(v.nombre) + (varias ? " en " + nombre : "") + ", un " + cod("sync.WaitGroup") + ": un contador de lo que falta por acabar. Empieza en 0."); nuevas.splice(nuevas.indexOf(v), 1); });
         for (const v of [...nuevas]) { const f = ahora.pila.slice(1).find(f => f.variables.some(w => w.dir === v.dir && w.nombre === v.nombre));
           if (f) { x.push("Aparece " + cod(v.nombre) + ": es la misma " + cod(v.nombre) + " de " + cod(f.funcion) + ", que la función de dentro ve desde fuera."); nuevas.splice(nuevas.indexOf(v), 1); } }
         if (nuevas.length) x.push((nuevas.length > 1 ? "Aparecen " : "Aparece ") + (xs => xs.slice(0, -1).some(s => s.includes(",")) ? xs.slice(0, -1).join(", ") + ", y " + xs[xs.length - 1] : lista(xs))(nuevas.map(v => v.clase === "puntero" ? cod(v.nombre) + (!v.ptr ? " = nil, que no apunta a nada" : en(DIRS, v) ? ", que apunta a " + aQuien(v, b.funcion) : ", que apunta a un " + cod(v.tipo.replace(/^\*/, "")) + " sin nombre" + (v.dentro ? " que vale " + cod(texto(v.dentro)) : "")) : v.clase === "interfaz" ? cod(v.nombre) + (!v.dentro ? (v.tipo === "error" ? " = nil: no hay ningún error" : ", una interfaz vacía, sin tipo ni valor: vale nil") : recupera(v) ? ": " + recupera(v) : ", que guarda " + (copiaDeQuien(v) ? "lo mismo que " + cod(copiaDeQuien(v)) + ": " : "") + guarda(v)) : v.clase === "funcion" ? funcAparece(v, b.funcion) : v.clase === "canal" ? cod(v.nombre) + ", " + (v.cap ? "un canal con " + v.cap + (v.cap > 1 ? " huecos" : " hueco") : "un canal de mano en mano") : cod(v.nombre + " = " + texto(v)) + (copiaDeQuien(v) ? ", una copia de " + cod(copiaDeQuien(v)) : ""))) + (varias ? " en " + nombre : "") + (ceros ? ": cada campo, con su valor cero." : "."));
@@ -586,6 +600,8 @@ function dibuja(el, C, D) {
         const enLinea = v => new RegExp("\\b" + v.nombre + "\\b").test(lineas[ant.linea - 1]);
         otras.sort((p, q) => enLinea(q) - enLinea(p)).forEach(v => {
           const u = a.variables.find(u => igual(u, v)), aqui = enLinea(v);
+          if (esWG(v) && u) { wgDichos.add(v.dir); const a = wgEstado(u).faltan, c = wgEstado(v).faltan;
+            if (c !== a) x.push(c > a ? "En " + cod(v.nombre) + " ahora " + (c === 1 ? "falta 1" : "faltan " + c) + "." : cod("wg.Done()") + " resta uno en " + cod(v.nombre) + ": " + (c === 1 ? "falta 1." : "faltan " + c + ".")); return; }
           const cs = u && ["struct", "array", "slice"].includes(v.clase) ? cambios(u, v, v.nombre) : [], fino = cs.length && cs.length <= 3 && cs[0][0] !== v.nombre;
           if (aqui && fino) return x.push(dice(cs) + (varias ? " en " + nombre : "") + ".");
           if (v.clase === "funcion" && u && u.valor === v.valor && v.valor) { const cs = (v.elementos || []).filter((e, i) => u.elementos && u.elementos[i] && texto(u.elementos[i]) !== texto(e));
@@ -639,12 +655,16 @@ function dibuja(el, C, D) {
           if (u && texto(u) !== texto(v) && (v.clase === "slice" || v.clase === "mapa")) x.push("Y en " + cod(m.funcion) + " también cambia " + cod(v.nombre) + ", que ahora es " + cod(texto(v)) + ": la copia que recibió " + cod(ahora.pila[0].funcion) + (v.clase === "mapa" ? " apunta a la misma tabla." : " mira el mismo array.")); });
       }
     if (paso.g === ant.g && ahora && ahora.pila.length === quien.pila.length) { const d = decide(ant.linea, paso.linea, quien.pila[0] && quien.pila[0].variables); if (d) x.push(d); }
-    if (/^\s*defer\b/.test(lineas[ant.linea - 1]) && ahora && ahora.pila.length === quien.pila.length && !(/\.func\d+$/.test(quien.pila[0].funcion) && /\bfunc\(/.test(lineas[ant.linea - 1]))) x.push("No lo hace todavía: lo deja apuntado, para cuando acabe " + cod(ahora.pila[0].funcion) + ".");
+    if (/^\s*defer\b/.test(lineas[ant.linea - 1]) && ahora && ahora.pila.length === quien.pila.length && !(/\.func\d+$/.test(quien.pila[0].funcion) && /\bfunc\(/.test(lineas[ant.linea - 1]))) x.push(varias ? (d => nombre + (/^func\b/.test(d) ? " deja apuntada la función sin nombre" : " deja apuntado " + cod(d)) + " para cuando acabe " + cod(ahora.pila[0].funcion) + ". Todavía no lo hace.")(lineas[ant.linea - 1].trim().replace(/^defer\s+/, "")) : "No lo hace todavía: lo deja apuntado, para cuando acabe " + cod(ahora.pila[0].funcion) + ".");
     const nacen = paso.goroutines.filter(g => !gDe(ant, g.id)), mueren = ant.goroutines.filter(g => !gDe(paso, g.id));
     nacen.forEach(g => x.push(nombre + " pone en marcha otra goroutine, " + cod(g.nombre) + ", y no la espera."));
     const salto = paso.reloj > (ant.reloj || 0) ? "Nadie tiene nada que hacer hasta que el reloj llega a " + segundos(paso.reloj) + "." : "";
-    if (salto && paso.g === ant.g) x.push(salto);
+    if (salto && paso.g === ant.g) x.push((varias && /\btime\.Sleep\(/.test(lineas[ant.linea - 1]) ? nombre + " se echa a dormir. " : "") + salto);
     mueren.forEach(g => x.push(cod(g.nombre) + " ha acabado."));
+    (() => { const todos = p => { const m = new Map(); p.goroutines.forEach(g => g.pila.forEach(f => f.variables.forEach(v => { if (esWG(v) && !m.has(v.dir)) m.set(v.dir, { v, f: f.funcion }); }))); return m; };
+      const a = todos(ant), b = todos(paso);
+      b.forEach(({ v, f }, dir) => { const u = a.get(dir); if (!u || wgDichos.has(dir)) return; const c = wgEstado(v).faltan, d = wgEstado(u.v).faltan;
+        if (c < d) x.push("Su " + cod("wg.Done()") + " resta uno en " + cod(v.nombre) + " de " + cod(f) + ": " + (c ? (c === 1 ? "falta 1." : "faltan " + c + ".") : "ya no falta ninguna.")); }); })();
     if (paso.g !== ant.g) {
       const e = ahora && ahora.estado === "espera" ? ahora.espera : "";
       if (e === "duerme") x.push(nombre + " se echa a dormir.");

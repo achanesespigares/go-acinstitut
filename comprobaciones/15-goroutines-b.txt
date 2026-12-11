@@ -1,0 +1,9 @@
+$ go run programa.go
+listo: caldo
+fatal error: all goroutines are asleep - deadlock!
+[…el rastro de la pila, recortado…]
+exit status 2
+(código 1)
+$ go vet programa.go
+programa.go:9:31: cocinar passes lock by value: sync.WaitGroup contains sync.noCopy
+programa.go:17:22: call of cocinar copies lock value: sync.WaitGroup contains sync.noCopy

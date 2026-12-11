@@ -38,6 +38,9 @@ project:
         - file: capitulos/12-errores.md
         - file: capitulos/13-closures.md
         - file: capitulos/14-genericos.md
+    - title: Parte IV · Varias cosas a la vez
+      children:
+        - file: capitulos/15-goroutines.md
 site:
   template: book-theme
   # Vuelta al hub (regla hub ↔ satélites de antonychanes.com), como en los otros libros de la colección.

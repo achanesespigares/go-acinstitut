@@ -1,0 +1,4 @@
+$ go run programa.go
+cocinar recoge: runtime error: index out of range [5] with length 2
+main recoge: <nil>
+(código 0)
