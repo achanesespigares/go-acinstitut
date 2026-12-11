@@ -2,7 +2,7 @@ $ go run programa.go
 panic: sync: negative WaitGroup counter
 
 goroutine 1 [running]:
-sync.(*WaitGroup).Add(0x39514bef6040, 0xffffffffffffffff)
+sync.(*WaitGroup).Add(0x…, 0xffffffffffffffff)
 	/opt/hostedtoolcache/go/1.27.5/x64/src/sync/waitgroup.go:118 +0x23a
 sync.(*WaitGroup).Done(...)
 	/opt/hostedtoolcache/go/1.27.5/x64/src/sync/waitgroup.go:156
