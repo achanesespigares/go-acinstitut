@@ -464,7 +464,7 @@ function dibuja(el, C, D) {
         return x.join(" "); }
     } else if (escribe && (!D.fin.motivo || paso || D.fin.motivo === "acaba")) x.push(varias ? nombre + " escribe " + enseña(escribe) + "." : "El programa escribe " + enseña(escribe) + ".");
     if (!paso) {
-      if (D.fin.motivo === "panico") x.push("En la línea " + ant.linea + " el programa entra en <b>pánico</b> y se para.");
+      if (D.fin.motivo === "panico") { x.push("En la línea " + ant.linea + " el programa entra en <b>pánico</b> y se para."); if (D.fin.motivo === "panico" && varias && quien.nombre !== "main" && ant.goroutines.some(g => g.nombre === "main" && g.pila.some(f => f.pendiente && f.pendiente.length))) x.push("El " + cod("defer") + " de " + cod("main") + ", con su " + cod("recover") + ", no llega a hacerse: el pánico es de " + nombre + ", no de " + cod("main") + ", y un " + cod("recover") + " solo para los pánicos de su propia goroutine."); }
       else if (D.fin.motivo === "atasco") x.push("<b>Atasco.</b> " + (varias ? "Todas las goroutines esperan" : cod("main") + " espera en la línea " + ant.linea) + ", y ya no queda nadie en marcha que pueda desbloquear nada. Go se da cuenta y para el programa.");
       else {
         const quedan = ant.goroutines.filter(g => g.id !== 1 && g.id !== ant.g);
