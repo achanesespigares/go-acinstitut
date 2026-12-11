@@ -1,0 +1,21 @@
+$ go run programa.go
+1
+true
+mesa 5 lista
+(código 0)
+$ go build -gcflags=-m programa.go 2>&1 | grep -v inlin
+# command-line-arguments
+./programa.go:8:2: moved to heap: n
+./programa.go:9:9: func literal escapes to heap
+./programa.go:16:22: func literal does not escape
+./programa.go:17:13: ... argument does not escape
+./programa.go:17:19: ~r0 escapes to heap
+./programa.go:23:13: ... argument does not escape
+./programa.go:23:18: ~r0 escapes to heap
+./programa.go:25:28: []int{...} does not escape
+./programa.go:26:27: func literal escapes to heap
+./programa.go:27:15: ... argument does not escape
+./programa.go:27:16: "mesa" escapes to heap
+./programa.go:27:24: mesa escapes to heap
+./programa.go:27:30: "lista" escapes to heap
+./programa.go:26:18: append does not escape

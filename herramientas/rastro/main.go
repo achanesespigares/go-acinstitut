@@ -109,8 +109,18 @@ type rastreador struct {
 	cuentan map[int]bool // las cabeceras de los for con tres partes: for i := 0; i < 3; i++
 	ultimo  []Goroutine
 	saltar  map[int]bool // las líneas «func f(…) {»: ahí los argumentos aún no están en su sitio
-	nombres map[int64]string
-	veces   map[string]int
+	// donde empiezan una función sin nombre y un for … range: dentro de la función sin nombre (o del
+	// cuerpo del for, que con range sobre una función también es una función), en esa línea aún no
+	// están en su sitio las variables que se lleva de fuera
+	literal, rangos map[int]bool
+	// donde empieza la función sin nombre de un defer: ahí sí se para, como hasta ahora (el capítulo 12
+	// cuenta que se entra en ella)
+	difiere map[int]bool
+	// la llave que cierra un for con range sobre lo que devuelve una llamada: al acabar un iterador,
+	// Go para ahí un momento, en la función de fuera, y no es ningún paso que se vea en el programa
+	cierraRango map[int]bool
+	nombres     map[int64]string
+	veces       map[string]int
 	// las líneas con return: lo que devuelven, y si es una sola llamada (return f(x))
 	retornos   map[int][]string
 	unaLlamada map[int]bool
@@ -224,6 +234,8 @@ func cubre(v api.Variable, base uint64, usado []bool) {
 }
 
 var paquete = regexp.MustCompile(`\bmain\.`)
+var sinNombre = regexp.MustCompile(`\.func\d+$`) // una función sin nombre: main.cobrar.func1
+var cuerpoFor = regexp.MustCompile(`-range\d+$`) // el cuerpo de un for con range sobre una función
 var bits = regexp.MustCompile(`(8|16|32|64)$`)
 
 func (r *rastreador) variable(v api.Variable, hondo int) Variable {
@@ -328,7 +340,16 @@ func (r *rastreador) variable(v api.Variable, hondo int) Variable {
 			o.Dentro = &d
 		}
 	case k == reflect.Func:
-		o.Clase, o.Valor = "funcion", paquete.ReplaceAllString(v.Value, "")
+		o.Clase, o.Valor = "funcion", corto(v.Value)
+		// una closure se lleva variables de fuera: Delve las da como campos de la ficha de la
+		// closure. Una que se lleva por referencia se llama &n, y es un puntero a la variable de
+		// verdad; una que nadie cambia después se lleva copiada, con su nombre
+		if len(v.Children) > 0 {
+			o.Elementos = hijos()
+		}
+		if b, _ := hex.DecodeString(o.Bytes); len(b) == 8 {
+			o.Ptr = binary.LittleEndian.Uint64(b)
+		}
 	default:
 		o.Clase, o.Valor = "otro", v.Value
 	}
@@ -378,7 +399,9 @@ var (
 	lanza   = regexp.MustCompile(`\bgo\s+([\w.]+)\(`)
 )
 
-func corto(f string) string { return paquete.ReplaceAllString(f, "") }
+// corto quita el «main.» del nombre de una función: main.main.func1 es main.func1, y main.cobrar.func1
+// es cobrar.func1
+func corto(f string) string { return strings.TrimPrefix(f, "main.") }
 
 // contador lee la variable de un for de tres partes cuando el programa está en su cabecera, entre
 // vuelta y vuelta. Delve no la enseña ahí, porque se declara en esa misma línea, pero sigue viva y
@@ -563,7 +586,7 @@ func main() {
 	falla(err)
 	r := &rastreador{fuente: fuente, salida: os.Args[3], lineas: strings.Split(string(texto), "\n"),
 		bucles: map[int]bool{}, cuentan: map[int]bool{}, saltar: map[int]bool{}, nombres: map[int64]string{}, veces: map[string]int{},
-		retornos: map[int][]string{}, unaLlamada: map[int]bool{}, vueltas: map[uint64]bool{}}
+		retornos: map[int][]string{}, unaLlamada: map[int]bool{}, vueltas: map[uint64]bool{}, literal: map[int]bool{}, rangos: map[int]bool{}, cierraRango: map[int]bool{}, difiere: map[int]bool{}}
 	fs := token.NewFileSet()
 	arbol, err := parser.ParseFile(fs, fuente, texto, 0)
 	falla(err)
@@ -588,6 +611,16 @@ func main() {
 		case *ast.RangeStmt:
 			if l := fs.Position(f.Pos()).Line; fs.Position(f.Body.Rbrace).Line > l {
 				r.bucles[l] = true
+			}
+			r.rangos[fs.Position(f.Pos()).Line] = true
+			if _, ok := f.X.(*ast.CallExpr); ok {
+				r.cierraRango[fs.Position(f.Body.Rbrace).Line] = true
+			}
+		case *ast.FuncLit:
+			r.literal[fs.Position(f.Pos()).Line] = true
+		case *ast.DeferStmt:
+			if _, ok := f.Call.Fun.(*ast.FuncLit); ok {
+				r.difiere[fs.Position(f.Call.Fun.Pos()).Line] = true
 			}
 		}
 		return true
@@ -678,6 +711,26 @@ func main() {
 		g := st.SelectedGoroutine
 		if g == nil || g.UserCurrentLoc.File != fuente {
 			continue
+		}
+		// al entrar en una función sin nombre, o en el cuerpo de un for con range sobre una función, no se
+		// para en su primera línea: se para en la siguiente, con todo ya en su sitio
+		if fn := g.UserCurrentLoc.Function; fn != nil {
+			l, n := g.UserCurrentLoc.Line, fn.Name()
+			if (r.literal[l] && !r.difiere[l] && sinNombre.MatchString(n)) || (r.rangos[l] && cuerpoFor.MatchString(n)) || (r.cierraRango[l] && !cuerpoFor.MatchString(n)) {
+				continue
+			}
+			// en la primera línea de una función sin nombre, una función que recibe (como el yield de un
+			// iterador) puede no haber llegado aún a su sitio, y saldría como nil: se para en la siguiente
+			if sinNombre.MatchString(n) {
+				as, err := r.cl.ListFunctionArgs(api.EvalScope{GoroutineID: g.ID}, api.LoadConfig{})
+				pendiente := false
+				for _, a := range as {
+					pendiente = pendiente || (a.Kind == reflect.Func && (a.Value == "" || a.Addr>>48 == 0xbeef))
+				}
+				if err == nil && pendiente {
+					continue
+				}
+			}
 		}
 		// la cabecera de un for puede tener varios trozos seguidos (sumar uno, preguntar): es un solo paso
 		if n := len(pasos); n > 0 && r.bucles[g.UserCurrentLoc.Line] && pasos[n-1].G == g.ID && pasos[n-1].Linea == g.UserCurrentLoc.Line {

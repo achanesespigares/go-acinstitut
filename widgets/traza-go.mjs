@@ -190,7 +190,7 @@ function texto(v) {
     case "interfaz": { const m = mensajeDe(v); return m !== null ? '"' + m + '"' : !v.dentro ? "nil" : v.dentro.clase === "puntero" && v.dentro.ptr ? "&" + (v.dentro.dentro ? texto(v.dentro.dentro) : "…") : texto(v.dentro); }
     case "tipado": return v.valor;
     case "canal": return !v.ptr ? "nil" : v.cap ? "canal con " + v.len + " de " + v.cap : "canal de mano en mano";
-    case "funcion": return v.valor || "nil";
+    case "funcion": return !v.valor ? "nil" : v.valor + (v.elementos && v.elementos.length ? " {" + v.elementos.map(e => e.nombre + ": " + texto(e)).join(", ") + "}" : "");
     case "puntero-a": return v.valor;
     case "entero": {   // una runa (int32) se enseña también como letra
       const n = Number(v.valor);
@@ -329,6 +329,16 @@ function dibuja(el, C, D) {
       (msg !== null ? '<div class="cam"><span class="nc">mensaje</span><span class="vc">' + esc('"' + msg + '"') + "</span></div>" : "") + "</div>" +
       '<div class="tc-ven"><div class="pie">' + (vacia ? "nil: ni tipo ni valor" : "16 bytes: el tipo y dónde está el valor") + "</div></div>";
   };
+  // una función guardada en una variable: 8 bytes con la dirección de la closure, y lo que se lleva de fuera
+  const sinNombre = f => /\.func\d+$/.test(f || ""), cuerpoFor = f => /-range\d+$/.test(f || "");
+  const closure = v => {
+    const fila = (n, x, extra) => '<div class="cam"><span class="nc">' + n + '</span><span class="vc">' + esc(x) + "</span>" + (extra ? '<span class="oc">' + extra + "</span>" : "") + "</div>";
+    return '<div class="tc-ficha">' + fila("función", v.valor, sinNombre(v.valor) ? "sin nombre" : cuerpoFor(v.valor) ? "el cuerpo de un for" : "") +
+      v.elementos.map(e => fila(e.nombre, texto(e), e.escapa ? "la variable misma, que está en " + hex(e.dir) : "una copia, guardada dentro, en " + hex(e.dir))).join("") + "</div>" +
+      '<div class="tc-ven"><div class="pie">8 bytes: dónde está la closure, en ' + hex(v.ptr) + ": la función y lo que se lleva de fuera</div></div>";
+  };
+  // una función, dicha con palabras
+  const funcion = f => sinNombre(f) ? "la función sin nombre " + cod(f) : cuerpoFor(f) ? "el cuerpo del " + cod("for") + ", " + cod(f) : "la función " + cod(f);
   const conTipo = e => e.clase === "interfaz" ? (e.dentro ? e.dentro.tipo + " " + texto(e.dentro) : "nil") : texto(e);
   // lo que guarda una interfaz, dicho con palabras
   const guarda = v => !v.dentro ? "nada" : v.tipo === "error" ? "un error de tipo " + cod(v.dentro.tipo) + (mensajeDe(v) !== null ? ", con el mensaje " + cod('"' + mensajeDe(v) + '"') : ": " + cod(texto(v))) : "un valor de tipo " + cod(v.dentro.tipo) + (v.dentro.clase === "puntero" && !v.dentro.ptr ? " que vale nil. Pero la interfaz no es nil: tiene tipo" : ", " + cod(texto(v.dentro)));
@@ -358,9 +368,9 @@ function dibuja(el, C, D) {
   const varHtml = (v, ant, tapada, comparte, aqui) => {
     const esFicha = v.clase === "struct" && v.bytes && (v.elementos || []).length;
     const t = texto(v), cambia = ant === undefined ? "" : ant === null ? " nueva" : texto(ant) !== t && !esFicha ? " cambia" : "";
-    const ls = v.clase === "interfaz" ? caja(v) : v.clase === "puntero" ? flecha(v, aqui) : v.clase === "mapa" ? tabla(v, ant) : v.debajo && v.clase === "string" ? tira(v, comparte) : v.debajo ? ventana(v, ant, comparte) : esFicha ? ficha(v, ant) : ["slice", "array", "struct"].includes(v.clase) && (v.elementos || []).length ? '<div class="tc-elems">' + v.elementos.map((e, i) =>
+    const ls = v.clase === "interfaz" ? caja(v) : v.clase === "funcion" && v.valor && (v.elementos || []).length ? closure(v) : v.clase === "puntero" ? flecha(v, aqui) : v.clase === "mapa" ? tabla(v, ant) : v.debajo && v.clase === "string" ? tira(v, comparte) : v.debajo ? ventana(v, ant, comparte) : esFicha ? ficha(v, ant) : ["slice", "array", "struct"].includes(v.clase) && (v.elementos || []).length ? '<div class="tc-elems">' + v.elementos.map((e, i) =>
       '<div class="tc-el' + (ant && ant.elementos && ant.elementos[i] && texto(ant.elementos[i]) !== texto(e) && (v.clase !== "slice" || ant.ptr === v.ptr) ? " cambia" : "") + '"><span class="ix">' + esc(e.nombre || "[" + i + "]") + '</span><span class="vl">' + esc(conTipo(e)) + '</span><span class="dir">' + hex(e.dir) + "</span></div>").join("") + "</div>" : "";
-    return '<div class="tc-var' + cambia + '"><div class="l1"><span class="nm">' + esc(v.nombre) + '</span><span class="ty">' + esc(v.tipo) + "</span>" + (esFicha || v.clase === "interfaz" ? "" : '<span class="vl">' + esc(t) + "</span>") + (tapada ? '<span class="nota">tapada</span>' : "") + (v.escapa ? '<span class="nota">en el montón</span>' : "") + "</div>" +
+    return '<div class="tc-var' + cambia + '"><div class="l1"><span class="nm">' + esc(v.nombre) + '</span><span class="ty">' + esc(v.tipo) + "</span>" + (esFicha || v.clase === "interfaz" ? "" : '<span class="vl">' + esc(v.clase === "funcion" ? v.valor || "nil" : t) + "</span>") + (tapada ? '<span class="nota">tapada</span>' : "") + (v.escapa ? '<span class="nota">en el montón</span>' : "") + "</div>" +
       '<div class="l2"><span>' + hex(v.dir) + "</span>" + (esFicha || v.clase === "interfaz" ? "" : '<span class="bytes">' + bytesHtml(v.bytes) + "</span>") + "</div>" + ls + "</div>";
   };
   function pilaHtml(g, ant) {
@@ -382,7 +392,13 @@ function dibuja(el, C, D) {
   }
 
   const pendiente = l => lineas[l - 1].trim().replace(/^defer\s+/, "");
-  const devuelto = vs => lista(vs.map(v => cod(texto(v))));
+  const devuelto = vs => lista(vs.map(v => v.clase === "funcion" && v.valor ? funcion(v.valor) : cod(texto(v))));
+  // lo que se lleva una closure de fuera: la variable misma (en el montón) o una copia
+  const lleva = (v, aqui) => { const els = v.elementos || []; if (!els.length) return "";
+    return ", que se lleva " + lista(els.map(e => { if (!e.escapa) return "una copia de " + cod(e.nombre) + ", que vale " + cod(texto(e));
+      const d = (DIRS.get(e.dir) || []).find(d => d.nombre === e.nombre && d.v.clase !== "funcion");
+      return cod(e.nombre) + (d ? (d.funcion !== aqui ? " de " + cod(d.funcion) : "") + ": la variable misma, no una copia" : ", que ya solo vive en el montón"); })); };
+  const funcAparece = (v, aqui) => !v.valor ? cod(v.nombre + " = nil") + ", que todavía no guarda ninguna función" : cod(v.nombre) + ", que guarda " + funcion(v.valor) + lleva(v, aqui);
 
   // ── lo que ha decidido una línea con if, for, switch… ──
   const sangra = l => l.match(/^\s*/)[0].length;
@@ -401,7 +417,7 @@ function dibuja(el, C, D) {
     if (sw && (m = l.match(/^\s*case (.+):\s*$/)) && dentro) return "Es de tipo " + cod(m[1]) + ": entra" + (sw[1] ? ", y aquí dentro " + cod(sw[1]) + " es ese " + cod(m[1]) + ", ya fuera de la interfaz." : ".");
     if ((m = l.match(/^\s*(?:\} else )?if (?:.+; )?(.+) \{\s*$/))) return dentro ? "Se cumple " + cod(m[1]) + ": entra." : "No se cumple " + cod(m[1]) + ": se lo salta.";
     if (/^\s*for .*\brange\b.*\{\s*$/.test(l)) return dentro ? "Da una vuelta." : "No quedan más vueltas.";
-    if ((m = l.match(/^\s*for (?:[^;{]*; ?([^;]+);[^;]*|([^;]+)) \{\s*$/))) { const t = cod((m[1] || m[2]).trim()); return dentro ? "Se cumple " + t + ": da una vuelta." : "Ya no se cumple " + t + ": se acaba el bucle."; }
+    if ((m = l.match(/^\s*for (?:[^;{]*; ?([^;]+);[^;]*|([^;]+)) \{\s*$/))) { if (!(m[1] || m[2]).trim()) return dentro ? "Este " + cod("for") + " no tiene condición: da otra vuelta, sin preguntar nada." : "Sale del bucle."; const t = cod((m[1] || m[2]).trim()); return dentro ? "Se cumple " + t + ": da una vuelta." : "Ya no se cumple " + t + ": se acaba el bucle."; }
     if ((m = l.match(/^\s*case (.+):\s*$/))) return a > de && a < fin(de) && !/^\s*(case|default)\b/.test(lineas[a - 1]) ? "Es " + valores(m[1]) + ": entra." : "No es " + valores(m[1]).replace(" o ", " ni ") + ".";
     if (/^\s*continue\s*$/.test(l)) return "Deja esta vuelta y pasa a la siguiente.";
     if (/^\s*break\s*$/.test(l)) return "Sale del bucle.";
@@ -449,7 +465,7 @@ function dibuja(el, C, D) {
     } else if (cierra) x.push(suj + (varias ? "cierra" : "Se cierra") + " el canal " + cod(cierra[1]) + (sueltan.length ? ", y " + lista(sueltan.map(g => cod(g.nombre))) + " deja de esperar" : "") + ".");
     if (ahora && ahora.pila.length) {
       const pa = quien.pila, pn = ahora.pila;
-      const args = pn[0].variables.filter(v => v.argumento), arg = v => v.clase === "puntero" && en(DIRS, v) ? cod(v.nombre) + ", la dirección de " + aQuien(v) : v.clase === "interfaz" && v.dentro ? cod(v.nombre) + ", que guarda un valor de tipo " + cod(v.dentro.tipo) : cod(v.nombre + " = " + texto(v));
+      const args = pn[0].variables.filter(v => v.argumento), arg = v => v.clase === "funcion" && v.valor ? cod(v.nombre) + ", " + funcion(v.valor) : v.clase === "puntero" && en(DIRS, v) ? cod(v.nombre) + ", la dirección de " + aQuien(v) : v.clase === "interfaz" && v.dentro ? cod(v.nombre) + ", que guarda un valor de tipo " + cod(v.dentro.tipo) : cod(v.nombre + " = " + texto(v));
       const con = args.length ? " con " + (xs => xs.slice(0, -1).some(s => s.includes(",")) ? xs.slice(0, -1).join(", ") + ", y " + xs[xs.length - 1] : lista(xs))(args.map(arg)) : "";
       // un método: (*Plato).Subir recibe la dirección de la ficha; Plato.ParaCeliacos, una copia
       const met = pn[0].funcion.match(/^(?:\((\*)(\w+)\)|(\w+))\.(\w+)$/), rec = met && args[0] && args[0].tipo === (met[1] ? "*" + met[2] : met[3]) ? args[0] : null;
@@ -477,15 +493,49 @@ function dibuja(el, C, D) {
           else { const de = iv ? null : [...DIRS.values()].flat().find(d => d.funcion !== pn[0].funcion && d.v.tipo === rec.tipo && texto(d.v) === texto(rec)); s += "Su receptor, " + cod(rec.nombre) + ", es " + (iv ? "una copia de lo que hay dentro de " + cod(via[1]) : de ? "una copia de " + cod(de.nombre) : "una copia de la ficha") + "."; }
           x.push(s + (otros.length ? " Y " + lista(otros) + "." : ""));
         }
-        else x.push((varias ? nombre + " llama" : "Se llama") + " a " + cod(pn[0].funcion) + con + ".");
+        else {
+          const lin = lineas[ant.linea - 1], fv = pa[0].variables.find(v => v.clase === "funcion" && v.valor === pn[0].funcion && new RegExp("\\b" + v.nombre + "\\(").test(lin));
+          const y = args.find(v => v.clase === "funcion" && cuerpoFor(v.valor));
+          if (y && /^\s*for .*\brange\b/.test(lin)) x.push("El " + cod("for") + " llama al iterador, " + funcion(pn[0].funcion) + ", y le pasa " + cod(y.nombre) + ": el cuerpo del bucle, que Go ha convertido en una función, " + cod(y.valor) + ".");
+          else if (cuerpoFor(pn[0].funcion) && fv) { const vs = pn[0].variables.filter(v => !pn.slice(1).some(f => f.variables.some(w => w.dir === v.dir)));
+            x.push("El iterador llama a " + cod(fv.nombre + "(" + vs.map(texto).join(", ") + ")") + ": se ejecuta una vuelta del " + cod("for") + (vs.length ? ", con " + lista(vs.map(v => cod(v.nombre + " = " + texto(v)))) : "") + "."); }
+          else if (fv) x.push((varias ? nombre + " llama" : "Se llama") + " a " + cod(fv.nombre) + ", que guarda " + funcion(fv.valor) + (con ? "," + con : "") + ".");
+          else x.push((varias ? nombre + " llama" : "Se llama") + " a " + cod(pn[0].funcion) + con + ".");
+          // dentro de una closure se ven las variables que se lleva de fuera
+          if (sinNombre(pn[0].funcion)) {
+            const vistas = pn[0].variables.filter(v => !v.argumento).map(v => { const f = pn.slice(1).find(f => f.variables.some(w => w.dir === v.dir && w.nombre === v.nombre)), e = fv && (fv.elementos || []).find(e => e.nombre === v.nombre);
+              const de = pn[0].funcion.replace(/\.func\d+$/, ""), ini = (j => { for (; j > 0 && !/\bfunc\(/.test(lineas[j - 1]); j--); return j; })(paso.linea);
+              if (!f && !e && v.linea && v.linea < ini) return cod(v.nombre + " = " + texto(v)) + ", que se lleva de " + cod(de);
+              if (!f && !e) return null;
+              return f ? cod(v.nombre) + ": es la misma variable de " + cod(f.funcion) : e && e.escapa ? cod(v.nombre) + ": la que se lleva " + cod(fv.nombre) + ", en el montón. Vale " + cod(texto(v)) : e ? cod(v.nombre) + ", la copia que lleva guardada " + cod(fv.nombre) + ": vale " + cod(texto(v)) : null; }).filter(Boolean);
+            if (vistas.length) x.push("Dentro se ve " + vistas.join("; y ") + ".");
+            const ini = (j => { for (; j > 0 && !/\bfunc\(/.test(lineas[j - 1]); j--); return j; })(paso.linea), propias = pn[0].variables.filter(v => !v.argumento && v.linea >= ini && !pn.slice(1).some(f => f.variables.some(w => w.dir === v.dir)) && !(fv && (fv.elementos || []).some(e => e.nombre === v.nombre)));
+            if (propias.length) x.push((propias.length > 1 ? "Aparecen " : "Aparece ") + lista(propias.map(v => cod(v.nombre + " = " + texto(v)))) + ".");
+          }
+        }
       } else if (pn.length < pa.length) {
         const da = dirsDe(ant), d = ant.devuelve && ant.devuelve.map(v => v.clase === "puntero" && en(da, v) ? Object.assign({}, v, { clase: "puntero-a", valor: "la dirección de " + en(da, v).nombre }) : v), otra = pn[0].funcion === pa[0].funcion;
-        x.push((d && d.length ? cod(pa[0].funcion) + " devuelve " + devuelto(d) + ", y se borra" : acaba ? "Se borra" : cod(pa[0].funcion) + " ha acabado: se borra") + " su marco, con sus variables." +
+        const rompe = /^\s*break\s*$/.test(lineas[ant.linea - 1]);
+        if (cuerpoFor(pa[0].funcion)) x.push((rompe ? "El " + cod("break") + " acaba esta vuelta y el bucle entero: " + cod("yield") + " devuelve " + cod("false") + " al iterador, que quiere decir «no quiero más»." :
+          "Acaba la vuelta, y " + cod("yield") + " devuelve " + cod("true") + " al iterador: «quiero más».") + " Se borra el marco de " + cod(pa[0].funcion) + ", y se sigue en " + cod(pn[0].funcion) + ", por donde iba.");
+        else if (pa[0].variables.some(v => v.argumento && v.clase === "funcion" && cuerpoFor(v.valor))) x.push("El iterador, " + cod(pa[0].funcion) + ", ha acabado, y con él el " + cod("for") + ". Se borra su marco.");
+        else if (!(d && d.length) && /^\s*return func\(/.test(lineas[ant.linea - 1])) { const quedan = pa[0].variables.filter(v => v.escapa);
+          x.push(cod(pa[0].funcion) + " devuelve la función sin nombre que acaba de escribir, y se borra su marco." + (quedan.length ? " Pero " + lista(quedan.map(v => cod(v.nombre))) + (quedan.length > 1 ? " no desaparecen: estaban" : " no desaparece: estaba") + " en el montón, y esa función " + (quedan.length > 1 ? "se las lleva." : "se la lleva.") : "") + " Se sigue en " + cod(pn[0].funcion) + "."); }
+        else x.push((d && d.length ? cod(pa[0].funcion) + " devuelve " + devuelto(d) + ", y se borra" : acaba ? "Se borra" : cod(pa[0].funcion) + " ha acabado: se borra") + " su marco, con sus variables." +
           (otra ? " Se sigue en la llamada anterior a " + cod(pn[0].funcion) + (paso.devuelve && /^\s*return\b/.test(lineas[paso.linea - 1]) ? ", que devuelve eso mismo." : ".") :
             " Se sigue en " + cod(pn[0].funcion) + (paso.vuelve ? ", en la línea " + paso.linea + ", justo donde se llamó." : ".")));
       }
+      // la función ha devuelto, y en la misma línea de quien la llamó se la llama otra vez: carne(), carne()
+      const otraVez = pn.length === pa.length && pn.length > 1 && pa[0].funcion === pn[0].funcion && /^\s*return\b/.test(lineas[ant.linea - 1]) && paso.linea <= ant.linea;
+      if (otraVez) {
+        const d = ant.devuelve, lin = lineas[pn[1].linea - 1], fv = pn[1].variables.find(v => v.clase === "funcion" && v.valor === pn[0].funcion && new RegExp("\\b" + v.nombre + "\\(").test(lin));
+        const nargs = pn[0].variables.filter(v => v.argumento);
+        x.push(cod(pa[0].funcion) + (d && d.length ? " devuelve " + devuelto(d) : " acaba") + ", y se borra su marco. En la misma línea, " + cod(pn[1].funcion) + " vuelve a llamar a " + cod(fv ? fv.nombre : pn[0].funcion) + (nargs.length ? ", ahora con " + lista(nargs.map(v => cod(v.nombre + " = " + texto(v)))) : "") + ": un marco nuevo.");
+        const vistas = pn[0].variables.filter(v => !v.argumento && pa[0].variables.some(u => u.dir === v.dir && u.nombre === v.nombre));
+        if (vistas.length) x.push("Dentro se ve otra vez " + lista(vistas.map(v => cod(v.nombre + " = " + texto(v)))) + ": " + (vistas.length > 1 ? "las mismas variables" : "la misma variable") + ".");
+      }
       const a = pa[pa.length - pn.length], b = pn[0];
-      if (a && a.funcion === b.funcion && pn.length <= pa.length) {
+      if (!otraVez && a && a.funcion === b.funcion && pn.length <= pa.length) {
         const nuevas = b.variables.filter(v => !a.variables.some(u => igual(u, v)));
         const otras = b.variables.filter(v => { const u = a.variables.find(u => igual(u, v)); return u && texto(u) !== texto(v); });
         const cp = lineas[ant.linea - 1].match(/^\s*(\w+)\s*:?=\s*(\w+)\s*$/), copiaDe = cp && b.variables.find(u => u.nombre === cp[2] && (u.clase === "array" || u.clase === "struct"));
@@ -512,7 +562,7 @@ function dibuja(el, C, D) {
         nuevas.sort((p, q) => pos(p) - pos(q));
         for (const v of [...nuevas]) { const f = ahora.pila.slice(1).find(f => f.variables.some(w => w.dir === v.dir && w.nombre === v.nombre));
           if (f) { x.push("Aparece " + cod(v.nombre) + ": es la misma " + cod(v.nombre) + " de " + cod(f.funcion) + ", que la función de dentro ve desde fuera."); nuevas.splice(nuevas.indexOf(v), 1); } }
-        if (nuevas.length) x.push((nuevas.length > 1 ? "Aparecen " : "Aparece ") + (xs => xs.slice(0, -1).some(s => s.includes(",")) ? xs.slice(0, -1).join(", ") + ", y " + xs[xs.length - 1] : lista(xs))(nuevas.map(v => v.clase === "puntero" ? cod(v.nombre) + (!v.ptr ? " = nil, que no apunta a nada" : en(DIRS, v) ? ", que apunta a " + aQuien(v, b.funcion) : ", que apunta a un " + cod(v.tipo.replace(/^\*/, "")) + " sin nombre" + (v.dentro ? " que vale " + cod(texto(v.dentro)) : "")) : v.clase === "interfaz" ? cod(v.nombre) + (!v.dentro ? (v.tipo === "error" ? " = nil: no hay ningún error" : ", una interfaz vacía, sin tipo ni valor: vale nil") : recupera(v) ? ": " + recupera(v) : ", que guarda " + (copiaDeQuien(v) ? "lo mismo que " + cod(copiaDeQuien(v)) + ": " : "") + guarda(v)) : v.clase === "canal" ? cod(v.nombre) + ", " + (v.cap ? "un canal con " + v.cap + (v.cap > 1 ? " huecos" : " hueco") : "un canal de mano en mano") : cod(v.nombre + " = " + texto(v)) + (copiaDeQuien(v) ? ", una copia de " + cod(copiaDeQuien(v)) : ""))) + (varias ? " en " + nombre : "") + (ceros ? ": cada campo, con su valor cero." : "."));
+        if (nuevas.length) x.push((nuevas.length > 1 ? "Aparecen " : "Aparece ") + (xs => xs.slice(0, -1).some(s => s.includes(",")) ? xs.slice(0, -1).join(", ") + ", y " + xs[xs.length - 1] : lista(xs))(nuevas.map(v => v.clase === "puntero" ? cod(v.nombre) + (!v.ptr ? " = nil, que no apunta a nada" : en(DIRS, v) ? ", que apunta a " + aQuien(v, b.funcion) : ", que apunta a un " + cod(v.tipo.replace(/^\*/, "")) + " sin nombre" + (v.dentro ? " que vale " + cod(texto(v.dentro)) : "")) : v.clase === "interfaz" ? cod(v.nombre) + (!v.dentro ? (v.tipo === "error" ? " = nil: no hay ningún error" : ", una interfaz vacía, sin tipo ni valor: vale nil") : recupera(v) ? ": " + recupera(v) : ", que guarda " + (copiaDeQuien(v) ? "lo mismo que " + cod(copiaDeQuien(v)) + ": " : "") + guarda(v)) : v.clase === "funcion" ? funcAparece(v, b.funcion) : v.clase === "canal" ? cod(v.nombre) + ", " + (v.cap ? "un canal con " + v.cap + (v.cap > 1 ? " huecos" : " hueco") : "un canal de mano en mano") : cod(v.nombre + " = " + texto(v)) + (copiaDeQuien(v) ? ", una copia de " + cod(copiaDeQuien(v)) : ""))) + (varias ? " en " + nombre : "") + (ceros ? ": cada campo, con su valor cero." : "."));
         const tapa = nuevas.filter(v => b.variables.some(u => u !== v && u.nombre === v.nombre && u.linea < v.linea));
         if (tapa.length) x.push("Se llama como otra que ya había, y la tapa.");
         const da = dirsDe(ant), despues = [];
@@ -526,6 +576,9 @@ function dibuja(el, C, D) {
           const u = a.variables.find(u => igual(u, v)), aqui = enLinea(v);
           const cs = u && ["struct", "array", "slice"].includes(v.clase) ? cambios(u, v, v.nombre) : [], fino = cs.length && cs.length <= 3 && cs[0][0] !== v.nombre;
           if (aqui && fino) return x.push(dice(cs) + (varias ? " en " + nombre : "") + ".");
+          if (v.clase === "funcion" && u && u.valor === v.valor && v.valor) { const cs = (v.elementos || []).filter((e, i) => u.elementos && u.elementos[i] && texto(u.elementos[i]) !== texto(e));
+            if (cs.length) return x.push(cod(v.nombre) + " se lleva " + (cs.length > 1 ? "esas mismas variables" : "esa misma variable") + ": también ve " + lista(cs.map(e => cod(e.nombre + " = " + texto(e)))) + "."); }
+          if (v.clase === "funcion" && v.valor && (!u || u.valor !== v.valor)) return x.push(cod(v.nombre) + " pasa a guardar " + funcion(v.valor) + lleva(v, b.funcion) + ".");
           if (v.clase === "interfaz" && u) return x.push(v.dentro ? cod(v.nombre) + (v.tipo === "error" ? " pasa a ser " : " guarda ahora ") + guarda(v) + "." : cod(v.nombre) + (v.tipo === "error" ? " vuelve a valer nil: ningún error." : " vuelve a estar vacía: vale nil."));
           if (v.clase === "puntero" && u && u.ptr !== v.ptr) return x.push(cod(v.nombre) + (v.ptr ? " pasa a apuntar a " + (aQuien(v, b.funcion) || "otro sitio") : " pasa a valer nil") + ".");
           if (v.clase === "puntero") {
@@ -566,6 +619,8 @@ function dibuja(el, C, D) {
         m.variables.forEach(v => { const u = viejo.variables.find(u => igual(u, v));
           const misma = u && texto(u) !== texto(v) && ahora.pila[0].variables.find(w => w.dir === v.dir && w.nombre === v.nombre);
           if (misma) return x.push("Y como es la misma " + cod(v.nombre) + " que la de " + cod(m.funcion) + ", allí también cambia.");
+          if (v.clase === "funcion" && u && u.valor === v.valor) { const e = (v.elementos || []).find((e, i) => u.elementos && u.elementos[i] && texto(u.elementos[i]) !== texto(e) && ahora.pila[0].variables.some(w => w.dir === e.dir && w.nombre === e.nombre));
+            if (e) return x.push("Es la misma " + cod(e.nombre) + " que lleva " + cod(v.nombre) + ", en " + cod(m.funcion) + "."); }
           const via = ahora.pila[0].variables.find(w => apuntaDentro(w, v)), cs = cambios(u, v, v.nombre);
           if (u && texto(u) !== texto(v) && via && cs.length && cs.length <= 3 && cs[0][0] !== v.nombre) return x.push("Y en " + cod(m.funcion) + " " + (cs.length > 1 ? "cambian " : "cambia ") + lista(cs.map(([n, e]) => cod(n) + ", que ahora vale " + cod(texto(e)))) + ": " + cod(via.nombre) + " apunta a " + aQuien(via, m.funcion) + ".");
           if (u && texto(u) !== texto(v) && via) return x.push("Y en " + cod(m.funcion) + " cambia " + cod(v.nombre) + ", que ahora vale " + cod(texto(v)) + ": " + cod(via.nombre) + " apunta a ella.");

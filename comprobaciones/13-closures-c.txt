@@ -1,0 +1,6 @@
+$ go run programa.go
+mesa 7 lista
+mesa 7 lista
+mesa 7 lista
+9 9 9
+(código 0)
