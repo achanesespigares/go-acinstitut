@@ -1,0 +1,6 @@
+$ go run programa.go
+abro
+fatal error: sync: unlock of unlocked mutex
+[…el rastro de la pila, recortado…]
+exit status 2
+(código 1)

@@ -1,0 +1,10 @@
+$ go run programa.go
+Ana vende croquetas
+Luis no puede: ya no quedan
+fatal error: all goroutines are asleep - deadlock!
+[…el rastro de la pila, recortado…]
+exit status 2
+(código 1)
+$ go run programa.go 2>&1 | grep -o '^goroutine [0-9]* \[[^]]*\]'
+goroutine 1 [sync.WaitGroup.Wait]
+goroutine … [sync.Mutex.Lock]

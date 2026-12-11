@@ -179,11 +179,16 @@ function colorea(linea) {
 
 // un sync.WaitGroup por dentro: state.v lleva arriba lo que falta y abajo cuántas goroutines esperan
 const esWG = v => !!v && v.tipo === "sync.WaitGroup";
-const wgEstado = v => { const st = (v.elementos || []).find(e => e.nombre === "state"), x = st && (st.elementos || []).find(e => e.nombre === "v");
+const wgEstado = v => { const st = (v.elementos || []).find(e => e.nombre === "state"), x = st && (st.atomico ? st : (st.elementos || []).find(e => e.nombre === "v"));
   if (!x) return { faltan: 0, esperan: 0 }; const n = BigInt(x.valor); return { faltan: Number(n >> 32n), esperan: Number(n & 0xffffffffn) }; };
+// un sync.Mutex, ya leído al cargar la traza (convierte): «candado», cerrado o abierto, y cuántas esperan.
+// DK: de quién es cada candado cerrado en el paso que se enseña (dirección → goroutine); SIN_CANDADO lo calla
+let DK = new Map(), SIN_CANDADO = false;
+const esCandado = v => !!v && v.clase === "candado";
 // ── los valores, en palabras y en bytes ──
 function texto(v) {
   if (!v) return "?";
+  if (esCandado(v)) return SIN_CANDADO ? "…" : (v.cerrado ? "cerrado" + (DK.get(v.dir) ? " · lo tiene " + DK.get(v.dir) : "") : "abierto") + (v.esperan ? " · " + v.esperan + " esperando" : "");
   if (esWG(v)) { const e = wgEstado(v); return (e.faltan === 1 ? "falta 1" : "faltan " + e.faltan) + (e.esperan ? " · " + e.esperan + " esperando" : ""); }
   switch (v.clase) {
     case "string": return '"' + (v.texto || "") + '"';
@@ -220,6 +225,7 @@ function render({ model, el }) {
     .catch(() => { el.textContent = "No se ha podido cargar el visualizador (" + archivo + ")."; });
 }
 
+const compilaYa = D => D.compilacion && D.compilacion.ok && D.pasos;
 function dibuja(el, C, D) {
   el.innerHTML = "<style>" + ESTILOS + '</style><div class="tc">' + PLANTILLA + "</div>";
   const q = s => el.querySelector(s);
@@ -229,6 +235,17 @@ function dibuja(el, C, D) {
   q(".tc-idea").innerHTML = conCodigo(C.idea || "");
   if (!C.idea) q(".tc-idea").style.display = "none";
   const notas = C.notas || {};
+  // config.nombres: otro nombre para una goroutine («vender 2» → «Luis»), en los carriles y en la narración
+  if (C.nombres && D.pasos) D.pasos.forEach(p => p.goroutines.forEach(g => { if (C.nombres[g.nombre]) g.nombre = C.nombres[g.nombre]; }));
+  // un atomic.Int64 (y sus hermanos) se enseña como el número que guarda; un sync.Mutex, como candado.
+  // El estado de un Mutex: el bit 0, cerrado; a partir del bit 3, cuántas goroutines esperan
+  const convierte = v => { if (!v || typeof v !== "object") return;
+    const x = /^sync\/atomic\.(Int|Uint)(32|64)$/.test(v.tipo || "") && (v.elementos || []).find(e => e.nombre === "v");
+    if (x) { v.tipo = v.tipo.replace("sync/atomic.", "atomic."); v.clase = x.clase; v.valor = x.valor; v.bytes = x.bytes; v.atomico = true; delete v.elementos; }
+    else if (v.tipo === "sync.Mutex") { const m = (v.elementos || []).find(e => e.nombre === "mu"), st = m && (m.elementos || []).find(e => e.nombre === "state"), s = st ? Number(st.valor) : 0;
+      v.clase = "candado"; v.cerrado = !!(s & 1); v.esperan = s >> 3; delete v.elementos; }
+    (v.elementos || []).forEach(convierte); convierte(v.dentro); (v.pares || []).forEach(q => { convierte(q.clave); convierte(q.valor); }); };
+  if (D.pasos) D.pasos.forEach(p => p.goroutines.forEach(g => g.pila.forEach(f => f.variables.forEach(convierte))));
   const compila = D.compilacion.ok, pasos = compila ? D.pasos : [], piezas = D.compilacion.piezas;
   const total = compila ? pasos.length + 1 : piezas.length + 1;
   const varias = pasos.some(p => p.goroutines.length > 1);
@@ -238,6 +255,25 @@ function dibuja(el, C, D) {
   let k = 0, timer = null;
   const gDe = (p, id) => p.goroutines.find(g => g.id === id);
   const segundos = ms => (ms / 1000).toLocaleString("es-ES", { maximumFractionDigits: 3 }) + " s";
+  // el candado que nombra una expresión (mu, l.mu, primero) en el marco de arriba de una goroutine: { dir, v }
+  const candadoDe = (G, expr) => { const f = G && G.pila[0]; if (!f) return null; const ps = expr.split(".");
+    let v = f.variables.find(w => w.nombre === ps[0]);
+    for (const n of ps.slice(1)) { if (v && v.clase === "puntero") v = v.dentro; v = v && (v.elementos || []).find(e => e.nombre === n); }
+    if (v && v.clase === "puntero") return v.dentro && esCandado(v.dentro) ? { dir: v.ptr, v: v.dentro } : null;
+    return esCandado(v) ? { dir: v.dir, v } : null; };
+  const LOCK = /([\w.]+)\.Lock\(\)/, UNLOCK = /^\s*(?:defer\s+)?([\w.]+)\.Unlock\(\)/;
+  const esperaCandado = G => G && G.estado === "espera" && G.espera === "candado";
+  // de quién es cada candado en cada paso: lo cierra quien pasa por su Lock() sin quedarse esperando, o quien
+  // lo esperaba y deja de esperar; lo abre su Unlock(), también el que se hace al acabar, si estaba en un defer
+  const DUENOS = [];
+  if (compilaYa(D)) { const m = new Map(), ps = D.pasos;
+    ps.forEach((b, j) => { if (j) { const a = ps[j - 1], G = gDe(a, a.g), H = gDe(b, a.g), l = lineas[a.linea - 1];
+      const ul = l.match(UNLOCK); if (ul && !/^\s*defer\b/.test(l)) { const c = candadoDe(G, ul[1]); if (c) m.delete(c.dir); }
+      const pend = G && G.pila[0] && G.pila[0].pendiente;
+      if (pend && (!H || H.pila.length < G.pila.length)) pend.forEach(L => { const u = lineas[L - 1].match(UNLOCK); const c = u && candadoDe(G, u[1]); if (c) m.delete(c.dir); });
+      const lk = l.match(LOCK); if (lk && H && !esperaCandado(H)) { const c = candadoDe(G, lk[1]); if (c) m.set(c.dir, H.nombre); }
+      a.goroutines.forEach(X => { const Y = gDe(b, X.id); if (esperaCandado(X) && Y && !esperaCandado(Y)) { const w = lineas[X.pila[0].linea - 1].match(LOCK), c = w && candadoDe(X, w[1]); if (c) m.set(c.dir, Y.nombre); } }); }
+      DUENOS[j] = new Map(m); }); }
 
   function pintaCodigo(linea, otras) {
     q(".tc-codigo").innerHTML = lineas.map((l, n) => {
@@ -475,10 +511,25 @@ function dibuja(el, C, D) {
     const quien = gDe(ant, ant.g), nombre = cod(quien.nombre), ahora = paso ? gDe(paso, ant.g) : null;
     const suj = varias ? nombre + " " : "";
     const escribe = paso ? paso.escribe : D.fin.escribe;
-    const quedaban = quien.pila.length && quien.pila[0].pendiente, acaba = quedaban && (!paso || (gDe(paso, ant.g) || { pila: [] }).pila.length < quien.pila.length);
+    const quedaban = quien.pila.length && quien.pila[0].pendiente, acaba = quedaban && (paso ? (gDe(paso, ant.g) || { pila: [] }).pila.length < quien.pila.length : D.fin.motivo !== "atasco" || !LOCK.test(lineas[ant.linea - 1]));
+    const D0 = DUENOS[k - 1] || new Map();
+    // cómo se nombra un candado: como lo escribe el programa y, si es otro nombre del de alguien, también ese
+    const nomCandado = (expr, dir) => { const d = (DIRS.get(dir) || []).find(d => esCandado(d.v) && d.nombre !== expr);
+      return "el candado " + cod(expr) + (d ? " (que es " + cod(d.nombre) + (d.funcion !== quien.pila[0].funcion ? " de " + cod(d.funcion) : "") + ")" : ""); };
+    const abreAl = () => { const u = (quedaban || []).map(L => lineas[L - 1].match(UNLOCK)).find(Boolean), c = u && candadoDe(quien, u[1]); return c ? nomCandado(u[1], c.dir) : ""; };
+    // quién esperaba un candado en ant y ya no espera en paso: le toca a él
+    const despiertaDe = dir => paso && ant.goroutines.find(X => { const Y = gDe(paso, X.id), w = esperaCandado(X) && lineas[X.pila[0].linea - 1].match(LOCK), c = w && candadoDe(X, w[1]); return c && c.dir === dir && Y && !esperaCandado(Y); });
+    let candadoDicho = false;
+    if (paso) { const l = lineas[ant.linea - 1], lk = l.match(LOCK), ul = !/^\s*defer\b/.test(l) && l.match(UNLOCK);
+      const c = lk ? candadoDe(quien, lk[1]) : ul ? candadoDe(quien, ul[1]) : null;
+      if (c && lk) { const n = nomCandado(lk[1], c.dir);
+        if (esperaCandado(ahora)) { const d = D0.get(c.dir); x.push(nombre + " quiere cerrar " + n + ", pero está cerrado" + (d ? ": lo tiene " + cod(d) : "") + ". Se queda esperando a que lo abran."); candadoDicho = true; }
+        else x.push(nombre + " cierra " + n + ": ahora es suyo, y quien quiera cerrarlo tendrá que esperar a que lo abra."); }
+      if (c && ul) { const w = despiertaDe(c.dir); x.push(nombre + " abre " + nomCandado(ul[1], c.dir) + "." + (w ? " " + cod(w.nombre) + ", que lo esperaba, ya puede cerrarlo." : "")); }
+    }
     if (acaba) {
       if (!paso && D.fin.motivo === "panico") x.push("En la línea " + ant.linea + " el programa entra en <b>pánico</b>. Antes de pararse, " + cod(quien.pila[0].funcion) + " hace lo que tenía pendiente" + (escribe ? ": el programa escribe " + enseña(escribe) : "") + ". Y entonces se para.");
-      else if (varias && quedaban.length === 1) x.push((quien.nombre === quien.pila[0].funcion ? nombre + " ha llegado al final" : nombre + " ha llegado al final de " + cod(quien.pila[0].funcion)) + ". Antes de irse, hace lo que tenía pendiente, " + cod(lineas[quedaban[0] - 1].trim().replace(/^defer\s+/, "")) + (escribe ? ", y el programa escribe " + enseña(escribe) : "") + ".");
+      else if (varias && quedaban.length === 1) x.push((quien.nombre === quien.pila[0].funcion ? nombre + " ha llegado al final" : nombre + " ha llegado al final de " + cod(quien.pila[0].funcion)) + ". Antes de irse, hace lo que tenía pendiente, " + cod(lineas[quedaban[0] - 1].trim().replace(/^defer\s+/, "")) + (escribe ? ", y el programa escribe " + enseña(escribe) : "") + (abreAl() ? ": así abre " + abreAl() : "") + ".");
       else x.push(cod(quien.pila[0].funcion) + " ha llegado al final. Antes de irse, hace lo que tenía pendiente, del último al primero" + (escribe ? ": el programa escribe " + enseña(escribe) : "") + ".");
       if (!paso) {
         if (D.fin.motivo === "acaba") x.push("Y con " + cod("main") + " se acaba el programa.");
@@ -492,7 +543,12 @@ function dibuja(el, C, D) {
     if (!paso) {
       if (D.fin.motivo === "panico") { x.push("En la línea " + ant.linea + " el programa entra en <b>pánico</b> y se para."); if (D.fin.motivo === "panico" && varias && quien.nombre !== "main" && ant.goroutines.some(g => g.nombre === "main" && g.pila.some(f => f.pendiente && f.pendiente.length))) x.push("El " + cod("defer") + " de " + cod("main") + ", con su " + cod("recover") + ", no llega a hacerse: el pánico es de " + nombre + ", no de " + cod("main") + ", y un " + cod("recover") + " solo para los pánicos de su propia goroutine."); }
       else if (D.fin.motivo === "atasco" && /^\s*select\s*\{\s*\}\s*$/.test(lineas[ant.linea - 1]) && !varias) x.push("<b>Atasco.</b> Un " + cod("select") + " sin casos no tiene nada que esperar: " + cod("main") + " se queda esperando para siempre, y ya no queda nadie en marcha. Go se da cuenta y para el programa.");
-      else if (D.fin.motivo === "atasco") x.push("<b>Atasco.</b> " + (varias ? "Todas las goroutines esperan" : cod("main") + " espera en la línea " + ant.linea) + ", y ya no queda nadie en marcha que pueda desbloquear nada. Go se da cuenta y para el programa.");
+      else if (D.fin.motivo === "atasco") { const lk = lineas[ant.linea - 1].match(LOCK), c = lk && candadoDe(quien, lk[1]);
+        if (c) { const d = D0.get(c.dir), O = d && ant.goroutines.find(g => g.nombre === d), wl = O && esperaCandado(O) && lineas[O.pila[0].linea - 1].match(LOCK), c2 = wl && candadoDe(O, wl[1]);
+          x.push(nombre + " quiere cerrar " + nomCandado(lk[1], c.dir) + ", pero está cerrado" + (!d ? "." : !O ? ": lo cerró " + cod(d) + ", que ya ha acabado sin abrirlo. Nadie lo va a abrir." :
+            c2 && D0.get(c2.dir) === quien.nombre ? ": lo tiene " + cod(d) + ", que a su vez espera " + nomCandado(wl[1], c2.dir) + ", que tiene " + nombre + ". Ninguno de los dos va a soltar el que tiene." : ": lo tiene " + cod(d) + "."));
+          x.push("<b>Atasco.</b> Todas las goroutines esperan, y ya no queda nadie en marcha que pueda desbloquear nada. Go se da cuenta y para el programa."); }
+        else x.push("<b>Atasco.</b> " + (varias ? "Todas las goroutines esperan" : cod("main") + " espera en la línea " + ant.linea) + ", y ya no queda nadie en marcha que pueda desbloquear nada. Go se da cuenta y para el programa."); }
       else {
         const quedan = ant.goroutines.filter(g => g.id !== 1 && g.id !== ant.g);
         x.push(quedan.length && ant.g === 1 ? cod("main") + " acaba, y con ella el programa entero. " + lista(quedan.map(g => cod(g.nombre))) + (quedan.length > 1 ? " se quedan" : " se queda") + " a medias." : "Se acaba " + cod("main") + ", y con ella el programa.");
@@ -669,6 +725,9 @@ function dibuja(el, C, D) {
         for (const v of [...nuevas]) if (callados.has(v.nombre)) nuevas.splice(nuevas.indexOf(v), 1);
         const lin = lineas[ant.linea - 1], pos = v => { const m = lin.match(new RegExp("\\b" + v.nombre + "\\b")); return m ? m.index : 1e9; };
         nuevas.sort((p, q) => pos(p) - pos(q));
+        const cds = nuevas.filter(esCandado);
+        if (cds.length) { x.push((cds.length > 1 ? "Aparecen " + lista(cds.map(v => cod(v.nombre))) + ", dos candados" : "Aparece " + cod(cds[0].nombre) + ", un candado") + " (" + cod("sync.Mutex") + ")" + (varias ? " en " + nombre : "") + ". " + (cds.length > 1 ? "Empiezan abiertos." : "Empieza abierto.")); cds.forEach(v => nuevas.splice(nuevas.indexOf(v), 1)); }
+        nuevas.filter(v => v.atomico).forEach(v => { x.push("Aparece " + cod(v.nombre) + (varias ? " en " + nombre : "") + ", un " + cod(v.tipo) + ": un número que se lee y se cambia de un solo golpe. Empieza en " + v.valor + "."); nuevas.splice(nuevas.indexOf(v), 1); });
         nuevas.filter(esWG).forEach(v => { x.push("Aparece " + cod(v.nombre) + (varias ? " en " + nombre : "") + ", un " + cod("sync.WaitGroup") + ": un contador de lo que falta por acabar. Empieza en 0."); nuevas.splice(nuevas.indexOf(v), 1); });
         for (const v of [...nuevas]) { const f = ahora.pila.slice(1).find(f => f.variables.some(w => w.dir === v.dir && w.nombre === v.nombre));
           if (f) { x.push("Aparece " + cod(v.nombre) + ": es la misma " + cod(v.nombre) + " de " + cod(f.funcion) + ", que la función de dentro ve desde fuera."); nuevas.splice(nuevas.indexOf(v), 1); } }
@@ -679,18 +738,21 @@ function dibuja(el, C, D) {
         b.variables.filter(v => v.clase === "puntero" && v.ptr).forEach(v => { const u = a.variables.find(u => igual(u, v));
           if (!u || u.ptr !== v.ptr) return;
           if (en(da, v) && !en(DIRS, v)) despues.push(cod(v.nombre) + " sigue apuntando al mismo sitio, pero ahí ya no está " + cod(en(da, v).nombre) + ": es una casilla que se ha quedado atrás.");
+          else if (!en(DIRS, v) && u.dentro && v.dentro && v.dentro.clase === "struct" && u.dentro.elementos) { const cs = v.dentro.elementos.filter((e, i) => !esCandado(e) && u.dentro.elementos[i] && texto(u.dentro.elementos[i]) !== texto(e));
+            cs.forEach(e => despues.push(cod(v.nombre + "." + e.nombre) + " pasa a valer " + cod(texto(e)) + ".")); }
           else if (!en(DIRS, v) && u.dentro && v.dentro && texto(u.dentro) !== texto(v.dentro)) despues.push("Cambia el " + cod(v.tipo.replace(/^\*/, "")) + " sin nombre al que apunta " + cod(v.nombre) + ": ahora vale " + cod(texto(v.dentro)) + ".");
         });
         const enLinea = v => new RegExp("\\b" + v.nombre + "\\b").test(lineas[ant.linea - 1]);
         otras.sort((p, q) => enLinea(q) - enLinea(p)).forEach(v => {
           const u = a.variables.find(u => igual(u, v)), aqui = enLinea(v);
           if (v.clase === "canal" && u && u.ptr && !v.ptr) return x.push(cod(v.nombre) + " pasa a valer nil: ya no es ningún canal." + (SELECTS.some(s => s.casos.some(c => (canalDe(c) || {}).ch === v.nombre)) ? " En un " + cod("select") + ", su caso no estará nunca listo: queda apagado." : ""));
-          if (callados.has(v.nombre) || v.clase === "canal") return;
+          if (callados.has(v.nombre) || v.clase === "canal" || esCandado(v)) return;
           if (esWG(v) && u) { wgDichos.add(v.dir); const a = wgEstado(u).faltan, c = wgEstado(v).faltan;
             if (c !== a) x.push(c > a ? "En " + cod(v.nombre) + " ahora " + (c === 1 ? "falta 1" : "faltan " + c) + "." : cod("wg.Done()") + " resta uno en " + cod(v.nombre) + ": " + (c === 1 ? "falta 1." : "faltan " + c + ".")); return; }
           const cs = u && ["struct", "array", "slice"].includes(v.clase) ? cambios(u, v, v.nombre) : [], fino = cs.length && cs.length <= 3 && cs[0][0] !== v.nombre;
           if (aqui && fino) return x.push(dice(cs) + (varias ? " en " + nombre : "") + ".");
-          if (v.clase === "funcion" && u && u.valor === v.valor && v.valor) { const cs = (v.elementos || []).filter((e, i) => u.elementos && u.elementos[i] && texto(u.elementos[i]) !== texto(e));
+          if (v.clase === "funcion" && u && u.valor === v.valor && v.valor) { const cs = (v.elementos || []).filter((e, i) => u.elementos && u.elementos[i] && texto(u.elementos[i]) !== texto(e) && !esCandado(e));
+            if (!cs.length && (v.elementos || []).some((e, i) => esCandado(e) && u.elementos && u.elementos[i] && texto(u.elementos[i]) !== texto(e))) return;
             if (cs.length) return x.push(cod(v.nombre) + " se lleva " + (cs.length > 1 ? "esas mismas variables" : "esa misma variable") + ": también ve " + lista(cs.map(e => cod(e.nombre + " = " + texto(e)))) + "."); }
           if (v.clase === "funcion" && v.valor && (!u || u.valor !== v.valor)) return x.push(cod(v.nombre) + " pasa a guardar " + funcion(v.valor) + lleva(v, b.funcion) + ".");
           if (v.clase === "interfaz" && u) return x.push(v.dentro ? cod(v.nombre) + (v.tipo === "error" ? " pasa a ser " : " guarda ahora ") + guarda(v) + "." : cod(v.nombre) + (v.tipo === "error" ? " vuelve a valer nil: ningún error." : " vuelve a estar vacía: vale nil."));
@@ -755,12 +817,14 @@ function dibuja(el, C, D) {
       const e = ahora && ahora.estado === "espera" ? ahora.espera : "";
       if (e === "duerme") x.push(nombre + " se echa a dormir.");
       else if (e === "entregar" && envC && (c => c && c.cap)(varEn(quien, envC[1]))) x.push(nombre + " quiere dejar " + cod(ofrece(quien) || envC[2]) + " en el canal " + cod(envC[1]) + ", pero está lleno: se queda esperando a que quede un hueco.");
-      else if (e) x.push(conCodigo("`" + quien.nombre + "` se queda esperando " + (POR_QUE[e] || "") + "."));
+      else if (e && !(e === "candado" && candadoDicho)) x.push(conCodigo("`" + quien.nombre + "` se queda esperando " + (POR_QUE[e] || "") + "."));
       if (salto) x.push(salto);
       x.push("Le toca a " + cod(gDe(paso, paso.g).nombre) + ".");
       const G = gDe(paso, paso.g), Ga = gDe(ant, paso.g), fa = Ga && Ga.pila[0], fg = G && G.pila[0];
       const enSel = Ga && fa && fg && SELECTS.some(s => s.linea === fa.linea) && casoCon(fg.linea);
-      if (enSel) { const c = enSel.c, k = canalDe(c), v = k && varEn(G, k.ch), b = v && CP.get(v.ptr);
+      const lkA = Ga && fa && fg && fg.linea !== fa.linea && lineas[fa.linea - 1].match(LOCK), cA = lkA && candadoDe(Ga, lkA[1]);
+      if (cA) x[x.length - 1] = x[x.length - 1].replace(/\.$/, ", que ya tiene " + nomCandado(lkA[1], cA.dir) + ": lo ha cerrado al quedar libre.");
+      else if (enSel) { const c = enSel.c, k = canalDe(c), v = k && varEn(G, k.ch), b = v && CP.get(v.ptr);
         const nv = fg.variables.filter(w => new RegExp("\\b" + w.nombre + "\\b").test(c.texto) && w.clase !== "canal" && !(fa.variables || []).some(u => igual(u, w) && texto(u) === texto(w)) && w.clase === "string" || (w.clase !== "bool" && w.clase !== "canal" && new RegExp("\\b" + w.nombre + "\\b").test(c.texto) && !(fa.variables || []).some(u => igual(u, w))));
         const motivo = !k ? "" : /^time\./.test(k.ch) ? "ha sonado el reloj de " + cod("time.After") : b && b.cerrado && !b.len && !(nv[0] && texto(nv[0]) !== '""') ? "el canal " + cod(k.ch) + " se ha cerrado" : nv.length ? "le ha llegado " + cod(texto(nv[0])) + " por " + cod(k.ch) : "le ha llegado algo por " + cod(k.ch);
         if (motivo) x[x.length - 1] = x[x.length - 1].replace(/\.$/, ": " + motivo + ", y entra en ese caso del " + cod("select") + "."); }
@@ -778,6 +842,7 @@ function dibuja(el, C, D) {
 
   function pinta() {
     const fin = compila && k === pasos.length, paso = compila ? pasos[Math.min(k, pasos.length - 1)] : null;
+    DK = compila ? DUENOS[Math.min(k, pasos.length - 1)] || new Map() : new Map();
     const atasco = fin && D.fin.motivo === "atasco";
     if (compila) {
       const otras = !varias || (fin && !atasco) ? [] : paso.goroutines.filter(g => (atasco || g.id !== paso.g) && g.pila.length).map(g => ({ linea: g.pila[0].linea, texto: g.nombre + (g.estado === "espera" || atasco ? " espera" : "") }));

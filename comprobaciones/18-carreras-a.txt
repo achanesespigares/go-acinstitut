@@ -1,0 +1,12 @@
+$ go run programa.go
+Ana vende croquetas
+quedan: 0
+Ana vende croquetas
+Luis no puede: ya no quedan
+Marta no puede: ya no quedan
+quedan: 0
+2 0
+1000 1000
+cortan el pan: 2
+vendidas: 3 quedan: 0
+(código 0)

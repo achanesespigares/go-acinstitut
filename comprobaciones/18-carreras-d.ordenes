@@ -1,0 +1,1 @@
+go run programa.go 2>&1 | grep -o 'goroutine 1 \[[^]]*\]'

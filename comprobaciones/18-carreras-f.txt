@@ -1,0 +1,6 @@
+$ go run programa.go
+Ana vende croquetas
+quedan: 0
+(código 0)
+$ go run -race programa.go 2>&1 | grep -m1 'WARNING: DATA RACE'
+WARNING: DATA RACE

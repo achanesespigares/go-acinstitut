@@ -1,0 +1,8 @@
+$ go run programa.go
+cerrado una vez
+fatal error: all goroutines are asleep - deadlock!
+[…el rastro de la pila, recortado…]
+exit status 2
+(código 1)
+$ go run programa.go 2>&1 | grep -o 'goroutine 1 \[[^]]*\]'
+goroutine 1 [sync.Mutex.Lock]
