@@ -6,8 +6,8 @@ import (
 )
 
 func cocinar(platos []string, i int, wg *sync.WaitGroup) {
-	defer wg.Done()
 	fmt.Println("listo:", platos[i])
+	wg.Done()
 }
 
 func main() {

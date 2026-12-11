@@ -268,8 +268,8 @@ import (
 )
 
 func cocinar(platos []string, i int, wg *sync.WaitGroup) {
-	defer wg.Done()
 	fmt.Println("listo:", platos[i])
+	wg.Done()
 }
 
 func main() {
@@ -287,7 +287,7 @@ func main() {
 {"archivo":"datos/trazas/15-goroutines-7.json","config":{"etiqueta":"panic","idea":"main tiene su recover, pero el pánico no es suyo.","titulo":"El cocinero que se cae"}}
 ```
 
-`platos[5]` entra en pánico dentro de `cocinar`. `main` tiene un `recover` en su `defer` (capítulo 12), pero no sirve: un `recover` solo para los pánicos **de su propia goroutine**. El pánico de `cocinar` nadie lo recoge, y para el programa entero, con `main` dentro. `main recoge:` no llega a escribirse.
+`platos[5]` entra en pánico dentro de `cocinar`. `main` tiene un `recover` en su `defer` (capítulo 12), pero no sirve: un `recover` solo para los pánicos **de su propia goroutine**. El pánico de `cocinar` nadie lo recoge, y para el programa entero, con `main` dentro, que seguía esperando en `wg.Wait()`. `main recoge:` no llega a escribirse.
 
 Por eso, si una goroutine puede entrar en pánico, el `recover` tiene que estar en ella.
 ::::
@@ -362,7 +362,7 @@ Las goroutines de este capítulo hacen su trabajo y lo escriben en la terminal. 
    }()
    ```
 
-8. **El `recover` en su sitio.** Arregla el apartado 7 para que el programa no se pare: que `cocinar` recoja su propio pánico y escriba `cocinar recoge: …`.
+8. **El `recover` en su sitio.** Arregla el apartado 7 para que el programa no se pare: que `cocinar` recoja su propio pánico y escriba `cocinar recoge: …`. Ojo con `wg.Done()`: ¿se llega a hacer?
 ::::
 
 ## Solucionario
@@ -405,5 +405,5 @@ Las goroutines de este capítulo hacen su trabajo y lo escriben en la terminal. 
    }
    ```
 
-   Escribe `cocinar recoge: runtime error: index out of range [5] with length 2` y, al acabar `main`, `main recoge: <nil>`.
+   `wg.Done()` tiene que pasar a un `defer`: si se queda detrás de la línea que entra en pánico, no se hace nunca, y `main` esperaría para siempre (un atasco). Escribe `cocinar recoge: runtime error: index out of range [5] with length 2` y, al acabar `main`, `main recoge: <nil>`.
 ::::

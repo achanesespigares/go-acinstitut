@@ -113,7 +113,9 @@ def limpia(t):
     """Los rastros de un pánico llevan direcciones que cambian: «main.f(0xc000012345)» y «+0x1d».
     Las del montón de un go run normal, como «0x19447e60e030», también cambian cada vez."""
     t = re.sub(r"0xc[0-9a-f]{9}\b", "0xc…", t)
-    return re.sub(r"0x(?!f{16}\b)[0-9a-f]{10,}\b", "0x…", t)
+    t = re.sub(r"0x(?!f{16}\b)[0-9a-f]{10,}\b", "0x…", t)
+    # Y el número de una goroutine que no es main depende de cuántas ha lanzado ya el propio Go.
+    return re.sub(r"^goroutine (?!1 )\d+ \[", "goroutine … [", t, flags=re.M)
 
 
 def ejecuta(fuente, entrada=None):
