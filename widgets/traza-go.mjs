@@ -194,7 +194,7 @@ function texto(v) {
     case "puntero": return v.ptr ? hex(v.ptr) : "nil";
     case "interfaz": { const m = mensajeDe(v); return m !== null ? '"' + m + '"' : !v.dentro ? "nil" : v.dentro.clase === "puntero" && v.dentro.ptr ? "&" + (v.dentro.dentro ? texto(v.dentro.dentro) : "…") : texto(v.dentro); }
     case "tipado": return v.valor;
-    case "canal": return !v.ptr ? "nil" : v.cap ? "canal con " + v.len + " de " + v.cap : "canal de mano en mano";
+    case "canal": return (!v.ptr ? "nil" : v.cap ? "canal con " + v.len + " de " + v.cap : "canal de mano en mano") + (v.cerrado ? " · cerrado" : "");
     case "funcion": return !v.valor ? "nil" : v.valor + (v.elementos && v.elementos.length ? " {" + v.elementos.map(e => e.nombre + ": " + texto(e)).join(", ") + "}" : "");
     case "puntero-a": return v.valor;
     case "entero": {   // una runa (int32) se enseña también como letra
@@ -373,10 +373,19 @@ function dibuja(el, C, D) {
   };
   const apuntaDentro = (w, v) => w.clase === "puntero" && w.ptr && w.ptr >= v.dir && w.ptr < v.dir + Math.max(1, v.clase === "struct" && v.bytes ? v.bytes.length / 2 : 1);
   const dice = cs => lista(cs.map(([n]) => cod(n))) + (cs.length > 1 ? " pasan" : " pasa") + " a valer " + lista(cs.map(([, e]) => cod(texto(e))));
+  // un canal: el pasaplatos. Con búfer, su repisa: lo que hay, en el orden en que va a salir, y los huecos
+  const pasaplatos = (v, ant) => {
+    if (!v.ptr) return '<div class="tc-ven"><div class="pie">nil: no hay canal; entregar y recoger esperan para siempre</div></div>';
+    const els = v.elementos || [], entra = ant && ant.ptr === v.ptr && v.len > (ant.len || 0);
+    const repisa = v.cap ? '<div class="fila">' + Array.from({ length: v.cap }, (_, i) => i < els.length ?
+      '<span class="cel' + (entra && i === els.length - 1 ? " cambia" : "") + '">' + esc(texto(els[i])) + "<i>" + (i === 0 ? "sale" : i + 1 + "º") + "</i></span>" :
+      '<span class="cel fuera">·<i>hueco</i></span>').join("") + "</div>" : "";
+    return '<div class="tc-ven">' + repisa + '<div class="pie">' + (v.cap ? v.len + " de " + v.cap + (v.len > 1 ? " · sale primero el de la izquierda" : "") : "de mano en mano: no guarda nada") + (v.cerrado ? " · <b>cerrado</b>" : "") + "</div></div>";
+  };
   const varHtml = (v, ant, tapada, comparte, aqui) => {
     const esFicha = v.clase === "struct" && v.bytes && (v.elementos || []).length && !esWG(v);
     const t = texto(v), cambia = ant === undefined ? "" : ant === null ? " nueva" : texto(ant) !== t && !esFicha ? " cambia" : "";
-    const ls = v.clase === "interfaz" ? caja(v) : v.clase === "funcion" && v.valor && (v.elementos || []).length ? closure(v) : v.clase === "puntero" ? flecha(v, aqui) : v.clase === "mapa" ? tabla(v, ant) : v.debajo && v.clase === "string" ? tira(v, comparte) : v.debajo ? ventana(v, ant, comparte) : esFicha ? ficha(v, ant) : ["slice", "array", "struct"].includes(v.clase) && (v.elementos || []).length && !esWG(v) ? '<div class="tc-elems">' + v.elementos.map((e, i) =>
+    const ls = v.clase === "canal" ? pasaplatos(v, ant) : v.clase === "interfaz" ? caja(v) : v.clase === "funcion" && v.valor && (v.elementos || []).length ? closure(v) : v.clase === "puntero" ? flecha(v, aqui) : v.clase === "mapa" ? tabla(v, ant) : v.debajo && v.clase === "string" ? tira(v, comparte) : v.debajo ? ventana(v, ant, comparte) : esFicha ? ficha(v, ant) : ["slice", "array", "struct"].includes(v.clase) && (v.elementos || []).length && !esWG(v) ? '<div class="tc-elems">' + v.elementos.map((e, i) =>
       '<div class="tc-el' + (ant && ant.elementos && ant.elementos[i] && texto(ant.elementos[i]) !== texto(e) && (v.clase !== "slice" || ant.ptr === v.ptr) ? " cambia" : "") + '"><span class="ix">' + esc(e.nombre || "[" + i + "]") + '</span><span class="vl">' + esc(conTipo(e)) + '</span><span class="dir">' + hex(e.dir) + "</span></div>").join("") + "</div>" : "";
     return '<div class="tc-var' + cambia + '"><div class="l1"><span class="nm">' + esc(v.nombre) + '</span><span class="ty">' + esc(v.tipo) + "</span>" + (esFicha || v.clase === "interfaz" ? "" : '<span class="vl">' + esc(v.clase === "funcion" ? v.valor || "nil" : t) + "</span>") + (tapada ? '<span class="nota">tapada</span>' : "") + (v.escapa ? '<span class="nota">en el montón</span>' : "") + "</div>" +
       '<div class="l2"><span>' + hex(v.dir) + "</span>" + (esFicha || v.clase === "interfaz" ? "" : '<span class="bytes">' + bytesHtml(v.bytes) + "</span>") + "</div>" + ls + "</div>";
@@ -479,6 +488,39 @@ function dibuja(el, C, D) {
       const v = quien.pila[0] && quien.pila[0].variables.find(v => v.nombre === env[1]);
       x.push(nombre + " entrega " + cod(v ? texto(v) : env[1]) + " por el canal, y " + lista(sueltan.map(g => cod(g.nombre))) + " ya puede seguir.");
     } else if (cierra) x.push(suj + (varias ? "cierra" : "Se cierra") + " el canal " + cod(cierra[1]) + (sueltan.length ? ", y " + lista(sueltan.map(g => cod(g.nombre))) + " deja de esperar" : "") + ".");
+    // ── canales: la repisa (un canal con búfer), recoger, y el canal cerrado ──
+    const canalesDe = p => { const m = new Map(); if (p) p.goroutines.forEach(g => g.pila.forEach(f => f.variables.forEach(v => { if (v.clase === "canal" && v.ptr && !m.has(v.ptr)) m.set(v.ptr, v); }))); return m; };
+    const CA = canalesDe(ant), CP = canalesDe(paso), callados = new Set();
+    const varEn = (g, n) => g && g.pila[0] && g.pila[0].variables.find(v => v.nombre === n);
+    const linCan = lineas[ant.linea - 1], envC = linCan.match(/^\s*([\w.]+)\s*<-\s*(.+?)\s*$/);
+    const entregan = paso ? ant.goroutines.filter(g => g.estado === "espera" && g.espera === "entregar" && gDe(paso, g.id) && gDe(paso, g.id).estado !== "espera") : [];
+    const ofrece = g => { const m = g.pila[0] && lineas[g.pila[0].linea - 1].match(/^\s*[\w.]+\s*<-\s*(.+?)\s*$/); if (!m) return null; const v = varEn(g, m[1]); return v ? texto(v) : m[1]; };
+    let sinDecide = false;
+    if (envC && !sueltan.length) { const c = varEn(quien, envC[1]), a = c && CA.get(c.ptr), b = c && CP.get(c.ptr);
+      if (a && b && b.cap && b.len > a.len) x.push(suj + (varias ? "deja " : "Deja ") + cod(texto(b.elementos[b.elementos.length - 1])) + " en el canal " + cod(envC[1]) + ", sin esperar a nadie: " + (b.len === b.cap ? "ya está lleno, " + b.len + " de " + b.cap : "hay " + b.len + " de " + b.cap) + "."); }
+    const recM = !envC && paso && gDe(paso, ant.g) && (linCan.match(/^\s*for\s+(?:(\w+)\s*:?=\s*)?range\s+([\w.]+)\s*\{\s*$/) || linCan.match(/^\s*(?:(\w+)(?:\s*,\s*(\w+))?\s*:?=\s*)?.*?<-\s*([\w.]+)/));
+    if (recM) {
+      const esRange = /^\s*for\b/.test(linCan), cn = esRange ? recM[2] : recM[3], p = recM[1], ok = esRange ? null : recM[2];
+      const c = varEn(quien, cn), a = c && CA.get(c.ptr), b = c && CP.get(c.ptr), aqui = gDe(paso, ant.g), nueva = n => n && varEn(aqui, n);
+      if (a && b && aqui.pila.length === quien.pila.length) {
+        if (a.len === 0 && a.cerrado && !entregan.length) {
+          if (esRange && !(paso.linea > ant.linea && paso.linea < fin(ant.linea))) { x.push("El canal " + cod(cn) + " está cerrado y vacío: se acaba el " + cod("for") + "."); sinDecide = true; }
+          else if (!esRange) { const pv = nueva(p), okv = nueva(ok);
+            x.push("El canal " + cod(cn) + " está cerrado y vacío: recoger no espera" + (pv ? ". " + cod(p) + " se queda con el valor cero, " + cod(texto(pv)) + (okv ? ", y " + cod(ok + " = " + okv.valor) + " lo avisa." : ".") : ", y da el valor cero."));
+            if (pv) callados.add(p); if (okv) callados.add(ok); }
+        } else if (a.cap && a.len) {
+          const g2 = entregan[0];
+          const iE = x.findIndex(s => / escribe /.test(s)), sE = iE >= 0 ? x.splice(iE, 1)[0] : null;
+          x.push(suj + (varias ? "saca " : "Saca ") + cod(texto(a.elementos[0])) + " del canal " + cod(cn) + ", el primero que entró" + (g2 ? ". En el hueco que deja entra " + cod(texto(b.elementos[b.elementos.length - 1])) + ", el que " + cod(g2.nombre) + " esperaba para dejar, y " + cod(g2.nombre) + " ya puede seguir." : ": " + (b.len ? "queda " + b.len + " de " + b.cap : "se queda vacío") + "."));
+          if (sE) x.push(sE);
+          if (p) callados.add(p);
+        } else if (entregan.length) {
+          const g2 = entregan[0], v = ofrece(g2);
+          x.push(nombre + " recoge " + cod(v || "lo que hay") + ", que " + cod(g2.nombre) + " tenía en la mano, y " + cod(g2.nombre) + " ya puede seguir.");
+          if (p) callados.add(p);
+        }
+      }
+    }
     if (ahora && ahora.pila.length) {
       const pa = quien.pila, pn = ahora.pila;
       const args = pn[0].variables.filter(v => v.argumento), arg = v => v.clase === "funcion" && v.valor ? cod(v.nombre) + ", " + funcion(v.valor) : v.clase === "puntero" && en(DIRS, v) ? cod(v.nombre) + ", la dirección de " + aQuien(v) : v.clase === "interfaz" && v.dentro ? cod(v.nombre) + ", que guarda un valor de tipo " + cod(v.dentro.tipo) : cod(v.nombre + " = " + texto(v));
@@ -583,6 +625,7 @@ function dibuja(el, C, D) {
             "Dentro de " + cod(aserta[3]) + " no hay un valor de tipo " + cod(aserta[4]) + (dt ? ", sino de tipo " + cod(dt) : "") + ". " + cod(aserta[1]) + " se queda con el valor cero, " + cod(texto(val)) + ", y " + cod(aserta[2] + " = false") + " lo avisa.");
           nuevas.length = 0;
         }
+        for (const v of [...nuevas]) if (callados.has(v.nombre)) nuevas.splice(nuevas.indexOf(v), 1);
         const lin = lineas[ant.linea - 1], pos = v => { const m = lin.match(new RegExp("\\b" + v.nombre + "\\b")); return m ? m.index : 1e9; };
         nuevas.sort((p, q) => pos(p) - pos(q));
         nuevas.filter(esWG).forEach(v => { x.push("Aparece " + cod(v.nombre) + (varias ? " en " + nombre : "") + ", un " + cod("sync.WaitGroup") + ": un contador de lo que falta por acabar. Empieza en 0."); nuevas.splice(nuevas.indexOf(v), 1); });
@@ -600,6 +643,7 @@ function dibuja(el, C, D) {
         const enLinea = v => new RegExp("\\b" + v.nombre + "\\b").test(lineas[ant.linea - 1]);
         otras.sort((p, q) => enLinea(q) - enLinea(p)).forEach(v => {
           const u = a.variables.find(u => igual(u, v)), aqui = enLinea(v);
+          if (callados.has(v.nombre) || v.clase === "canal") return;
           if (esWG(v) && u) { wgDichos.add(v.dir); const a = wgEstado(u).faltan, c = wgEstado(v).faltan;
             if (c !== a) x.push(c > a ? "En " + cod(v.nombre) + " ahora " + (c === 1 ? "falta 1" : "faltan " + c) + "." : cod("wg.Done()") + " resta uno en " + cod(v.nombre) + ": " + (c === 1 ? "falta 1." : "faltan " + c + ".")); return; }
           const cs = u && ["struct", "array", "slice"].includes(v.clase) ? cambios(u, v, v.nombre) : [], fino = cs.length && cs.length <= 3 && cs[0][0] !== v.nombre;
@@ -654,7 +698,7 @@ function dibuja(el, C, D) {
           if (u && texto(u) !== texto(v) && via) return x.push("Y en " + cod(m.funcion) + " cambia " + cod(v.nombre) + ", que ahora vale " + cod(texto(v)) + ": " + cod(via.nombre) + " apunta a ella.");
           if (u && texto(u) !== texto(v) && (v.clase === "slice" || v.clase === "mapa")) x.push("Y en " + cod(m.funcion) + " también cambia " + cod(v.nombre) + ", que ahora es " + cod(texto(v)) + ": la copia que recibió " + cod(ahora.pila[0].funcion) + (v.clase === "mapa" ? " apunta a la misma tabla." : " mira el mismo array.")); });
       }
-    if (paso.g === ant.g && ahora && ahora.pila.length === quien.pila.length) { const d = decide(ant.linea, paso.linea, quien.pila[0] && quien.pila[0].variables); if (d) x.push(d); }
+    if (!sinDecide && paso.g === ant.g && ahora && ahora.pila.length === quien.pila.length) { const d = decide(ant.linea, paso.linea, quien.pila[0] && quien.pila[0].variables); if (d) x.push(d); }
     if (/^\s*defer\b/.test(lineas[ant.linea - 1]) && ahora && ahora.pila.length === quien.pila.length && !(/\.func\d+$/.test(quien.pila[0].funcion) && /\bfunc\(/.test(lineas[ant.linea - 1]))) x.push(varias ? (d => nombre + (/^func\b/.test(d) ? " deja apuntada la función sin nombre" : " deja apuntado " + cod(d)) + " para cuando acabe " + cod(ahora.pila[0].funcion) + ". Todavía no lo hace.")(lineas[ant.linea - 1].trim().replace(/^defer\s+/, "")) : "No lo hace todavía: lo deja apuntado, para cuando acabe " + cod(ahora.pila[0].funcion) + ".");
     const nacen = paso.goroutines.filter(g => !gDe(ant, g.id)), mueren = ant.goroutines.filter(g => !gDe(paso, g.id));
     nacen.forEach(g => x.push(nombre + " pone en marcha otra goroutine, " + cod(g.nombre) + ", y no la espera."));
@@ -668,9 +712,18 @@ function dibuja(el, C, D) {
     if (paso.g !== ant.g) {
       const e = ahora && ahora.estado === "espera" ? ahora.espera : "";
       if (e === "duerme") x.push(nombre + " se echa a dormir.");
+      else if (e === "entregar" && envC && (c => c && c.cap)(varEn(quien, envC[1]))) x.push(nombre + " quiere dejar " + cod(ofrece(quien) || envC[2]) + " en el canal " + cod(envC[1]) + ", pero está lleno: se queda esperando a que quede un hueco.");
       else if (e) x.push(conCodigo("`" + quien.nombre + "` se queda esperando " + (POR_QUE[e] || "") + "."));
       if (salto) x.push(salto);
       x.push("Le toca a " + cod(gDe(paso, paso.g).nombre) + ".");
+      const G = gDe(paso, paso.g), Ga = gDe(ant, paso.g), fa = Ga && Ga.pila[0], fg = G && G.pila[0];
+      if (Ga && fa && fg && fa.funcion === fg.funcion && G.pila.length === Ga.pila.length && fg.linea !== fa.linea && !/^\s*[\w.]+\s*<-/.test(lineas[fa.linea - 1])) {
+        const l = lineas[fa.linea - 1], r = l.match(/^\s*for\s+(?:(\w+)\s*:?=\s*)?range\s+([\w.]+)\s*\{\s*$/);
+        const c = r && varEn(Ga, r[2]), b = c && CP.get(c.ptr);
+        if (r && b && b.cerrado && !b.len && !(fg.linea > fa.linea && fg.linea < fin(fa.linea))) x.push("El canal " + cod(r[2]) + " está cerrado y vacío: se acaba su " + cod("for") + ".");
+        else { const nv = fg.variables.filter(v => new RegExp("\\b" + v.nombre + "\\b").test(l) && v.clase !== "canal" && !fa.variables.some(u => igual(u, v) && texto(u) === texto(v)));
+          if (nv.length && /<-|\brange\b/.test(l)) x[x.length - 1] = x[x.length - 1].replace(/\.$/, ", que ya tiene " + lista(nv.map(v => cod(v.nombre + " = " + texto(v)))) + ": lo que le llegó por el canal."); }
+      }
     }
     if (!x.length) x.push((varias ? cod(gDe(paso, paso.g).nombre) + " va" : "Va") + " a ejecutar la línea " + paso.linea + ".");
     return x.join(" ");

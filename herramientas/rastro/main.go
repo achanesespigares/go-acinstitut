@@ -59,6 +59,7 @@ type Variable struct {
 	Debajo    []string   `json:"debajo,omitempty"` // un slice de enteros: todo el array de debajo, hasta cap
 	Pares     []Par      `json:"pares,omitempty"`
 	Dentro    *Variable  `json:"dentro,omitempty"`
+	Cerrado   bool       `json:"cerrado,omitempty"` // un canal cerrado con close
 }
 
 type Par struct {
@@ -320,15 +321,34 @@ func (r *rastreador) variable(v api.Variable, hondo int) Variable {
 			}
 		}
 	case k == reflect.Chan:
-		// un canal es la dirección de una ficha, hchan, que dice cuántos valores tiene guardados y cuántos caben
+		// un canal es la dirección de una ficha, hchan, que dice cuántos valores tiene guardados y cuántos caben.
+		// Lo guardado está en buf, un array de dataqsiz casillas usado en círculo: el primero en salir está
+		// en recvx. Se guarda en el orden en que van a salir.
+		var recvx int64
+		var buf []api.Variable
 		for _, h := range v.Children {
-			if x, err := strconv.ParseInt(h.Value, 10, 64); err == nil && h.Name == "qcount" {
+			x, err := strconv.ParseInt(h.Value, 10, 64)
+			switch {
+			case err == nil && h.Name == "qcount":
 				n = x
-			} else if err == nil && h.Name == "dataqsiz" {
+			case err == nil && h.Name == "dataqsiz":
 				c = x
+			case err == nil && h.Name == "recvx":
+				recvx = x
+			case err == nil && h.Name == "closed":
+				o.Cerrado = x != 0
+			case h.Name == "buf" && len(h.Children) == 1:
+				buf = h.Children[0].Children
 			}
 		}
 		o.Clase, o.Len, o.Cap = "canal", &n, &c
+		if c > 0 && int64(len(buf)) == c {
+			for i := int64(0); i < n; i++ {
+				x := r.variable(buf[(recvx+i)%c], hondo+2)
+				x.Linea, x.Dir = 0, 0
+				o.Elementos = append(o.Elementos, x)
+			}
+		}
 		if len(o.Bytes) == 16 {
 			b, _ := hex.DecodeString(o.Bytes)
 			o.Ptr = binary.LittleEndian.Uint64(b)

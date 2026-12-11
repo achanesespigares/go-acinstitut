@@ -1,0 +1,10 @@
+$ go run programa.go
+42
+2 3
+1 2
+caldo
+caldo
+26
+pelada: patata
+pelada: zanahoria
+(código 0)
