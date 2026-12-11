@@ -1,0 +1,7 @@
+$ go run programa.go
+turno 1
+turno 2
+turno 3
+goroutines vivas: 2
+2 [patata pelada y cortada zanahoria pelada y cortada]
+(código 0)

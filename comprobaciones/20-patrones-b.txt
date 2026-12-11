@@ -1,0 +1,5 @@
+$ go run programa.go
+fatal error: all goroutines are asleep - deadlock!
+[…el rastro de la pila, recortado…]
+exit status 2
+(código 1)

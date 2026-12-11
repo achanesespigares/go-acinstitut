@@ -1,0 +1,5 @@
+$ go run programa.go
+[BRAVAS CALDO FLAN]
+(código 0)
+$ go run -race programa.go
+[BRAVAS CALDO FLAN]

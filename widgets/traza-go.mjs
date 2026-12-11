@@ -603,15 +603,19 @@ function dibuja(el, C, D) {
     const sacaDe = c => { const k = canalDe(c), v = k && !k.envia && varEn(quien, k.ch), a = v && CA.get(v.ptr), b = v && CP.get(v.ptr); return a && b && a.len > b.len ? " Saca " + cod(texto(a.elementos[0])) + " de " + cod(k.ch) + "." : ""; };
     if (evalSel) { const i = SL.casos.findIndex(c => c.linea === ant.linea);
       x.push(i === 0 ? "Llega a un " + cod("select") + " con " + SL.casos.length + " casos, y los prepara uno a uno. El primero: " + describe(SL.casos[0]) + "." : "El " + ORD[i] + ": " + describe(SL.casos[i]) + "."); }
-    else if (SL && mismoMarco && ((casoCon(paso.linea) && casoCon(paso.linea).s === SL) || (ant.linea === SL.linea && paso.linea >= SL.fin))) {
+    else if (SL && mismoMarco && ((casoCon(paso.linea) && casoCon(paso.linea).s === SL) || (ant.linea === SL.linea && (paso.linea >= SL.fin || paso.linea < SL.linea)))) {
       const baja = c => { const k = canalDe(c), v = k && !k.envia && varEn(quien, k.ch), a = v && CA.get(v.ptr), b = v && CP.get(v.ptr); return a && b && a.len > b.len; };
-      const X = casoCon(paso.linea) && casoCon(paso.linea).s === SL ? casoCon(paso.linea).c : SL.casos.find(baja) || SL.casos[0];
+      const X = casoCon(paso.linea) && casoCon(paso.linea).s === SL ? casoCon(paso.linea).c : SL.casos.find(baja) || SL.casos.find(c => listo(quien, c)) || SL.casos[0];
+      // si el caso elegido entrega por un canal: qué entrega, y quién lo recoge
+      const entregaDe = c => { const k = canalDe(c), m = k && k.envia && c.texto.match(/<-\s*(.+?)\s*:?\s*$/); if (!m) return "";
+        const val = varEn(quien, m[1].trim()), rec = ant.goroutines.find(h => h.id !== ant.g && h.estado === "espera" && (h.espera === "recibir" || h.espera === "select") && !((gDe(paso, h.id) || {}).estado === "espera"));
+        return " Entrega " + cod(val ? texto(val) : m[1].trim()) + " por " + cod(k.ch) + (rec ? ", y " + cod(rec.nombre) + " ya puede seguir." : "."); };
       const cerrado = (k => { const v = k && !k.envia && varEn(quien, k.ch), a = v && CA.get(v.ptr); return a && a.cerrado && !a.len; })(canalDe(X));
       const yCerrado = cerrado ? " El canal " + cod(canalDe(X).ch) + " está cerrado y vacío: recoger no espera, y da el valor cero." : "";
       if (ant.linea === SL.linea) { const ls = SL.casos.filter(c => listo(quien, c));
         x.push(X.def ? "No hay nada listo. Como el " + cod("select") + " tiene " + cod("default") + ", no espera: va ahí." :
           ls.length > 1 ? "Están listos " + lista(ls.map(nombreCaso)) + ": el " + cod("select") + " elige uno al azar, y le toca a " + nombreCaso(X) + "." + sacaDe(X) :
-          "Ya está listo " + nombreCaso(X) + ": entra en ese caso." + sacaDe(X) + yCerrado); }
+          "Ya está listo " + nombreCaso(X) + ": entra en ese caso." + sacaDe(X) + entregaDe(X) + yCerrado); }
       else { const C = SL.casos.find(c => c.linea === ant.linea);
         if (X.def) x.push("Mira " + nombreCaso(C) + ": no hay nada listo. Como el " + cod("select") + " tiene " + cod("default") + ", no espera: va ahí.");
         else x.push("Mira " + nombreCaso(X) + ": ya está listo, y entra en ese caso."); }
@@ -848,6 +852,13 @@ function dibuja(el, C, D) {
       const a = todos(ant), b = todos(paso);
       b.forEach(({ v, f }, dir) => { const u = a.get(dir); if (!u || wgDichos.has(dir)) return; const c = wgEstado(v).faltan, d = wgEstado(u.v).faltan;
         if (c < d) x.push("Su " + cod("wg.Done()") + " resta uno en " + cod(v.nombre) + " de " + cod(f) + ": " + (c ? (c === 1 ? "falta 1." : "faltan " + c + ".") : "ya no falta ninguna.")); }); })();
+    // un contexto anulado por quien ya no está para contarlo (su marco se ha borrado en el mismo paso)
+    (() => { const todos = p => { const m = new Map(); p.goroutines.forEach(g => g.pila.forEach(f => f.variables.forEach(v => { if (v.clase === "contexto" && v.ctxid && !m.has(v.ctxid)) m.set(v.ctxid, v); }))); return m; };
+      const a = todos(ant), b = todos(paso), l = lineas[ant.linea - 1].trim();
+      b.forEach((v, id) => { const u = a.get(id); if (!u || u.anulado || !v.anulado || ctxDichos.has(id) || v.motivo === "context deadline exceeded") return; ctxDichos.add(id);
+        const n = CTXN.get(id) || v.nombre, pa = v.padre && CTXN.get(v.padre);
+        if (pa && ctxDichos.has(v.padre)) return x.push(cod(n) + " se anula también, porque se ha anulado su padre, " + cod(pa) + ".");
+        x.unshift((/^\w+\(.*\)$/.test(l) ? nombre + " llama a " + cod(l) + ", que anula " + cod(n) : cod(n) + " se anula") + " (" + cod(v.motivo) + ")" + (v.propio ? ", con un motivo propio, que da " + cod("context.Cause(" + n + ")") : "") + ". Su canal " + cod(n + ".Done()") + " se cierra: todas las goroutines que lo miran se enteran a la vez."); }); })();
     if (paso.g !== ant.g) {
       const e = ahora && ahora.estado === "espera" ? ahora.espera : "";
       if (e === "duerme") x.push(nombre + " se echa a dormir.");

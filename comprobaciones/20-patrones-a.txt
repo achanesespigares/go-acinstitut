@@ -1,0 +1,15 @@
+$ go run programa.go
+6 patatas, 3 cocineros: 2
+7 patatas, 3 cocineros: 3
+6 patatas, 4 cocineros: 2
+4 pizzas, 2 hornos: 2
+4 pizzas, 1 hornos: 4
+4 pizzas, 4 hornos: 1
+struct{}{} ocupa 0 bytes
+cadena 1-3-2, 10 patatas: 33
+patata lavada pelada y cortada
+zanahoria lavada pelada y cortada
+[4 3 2]
+[5 3 3]
+--- goroutines vivas: 1
+(código 0)
