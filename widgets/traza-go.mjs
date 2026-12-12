@@ -127,6 +127,8 @@ pre.tc-term .lee{ color:#F2D38A; }
 .tc-turno.colado{ border-color:var(--si); color:var(--si); }
 .tc-camara{ margin-bottom:12px; padding:8px 10px; border:2px dashed var(--fila); border-radius:8px; font-size:13px; line-height:1.45; }
 .tc-camara b{ font-family:var(--titulo); }
+.tc-paquete{ margin-bottom:12px; padding:8px 10px 2px; border:2px solid var(--fila); border-radius:8px; }
+.tc-paquete > b{ display:block; margin-bottom:4px; font-family:var(--titulo); font-size:13px; }
 .tc-obj{ display:flex; flex-wrap:wrap; gap:2px 8px; margin-top:5px; padding:4px 8px; border-radius:6px; border:1px solid var(--fila); background:var(--fondo); }
 .tc-obj code{ font-weight:600; }
 .tc-obj.basura{ border-color:var(--no); }
@@ -316,6 +318,8 @@ function dibuja(el, C, D) {
   // desde el capítulo 21, la traza trae las colas del planificador: la que se cuela (runnext), la cola
   // del fogón (el único P) y la general, la de toda la cocina
   const conColas = !!D.colas;
+  // desde el capítulo 23: las variables del paquete, que viven fuera de toda función
+  const conPaquete = pasos.some(p => p.paquete);
   const nomG = (p, id, q) => cod(((gDe(p, id) || (q && gDe(q, id))) || {}).nombre || "?");
   const turnos = p => [...(p.siguiente ? [p.siguiente] : []), ...(p.cola || [])];
   const segundos = ms => (ms / 1000).toLocaleString("es-ES", { maximumFractionDigits: 3 }) + " s";
@@ -504,15 +508,19 @@ function dibuja(el, C, D) {
       (o.estado === "viva" ? "la " + (o.apuntan.length > 1 ? "apuntan " : "apunta ") + lista(o.apuntan) : o.estado === "basura" ? "basura: no se llega desde ninguna variable" : "recogida") + "</span></div>").join("") : '<div class="tc-vacio">vacía</div>') + "</div>";
   }
 
+  function paqueteHtml(paso, ant) {
+    if (!conPaquete || !(paso.paquete || []).length) return "";
+    return '<div class="tc-paquete"><b>El paquete main · sus variables</b>' + paso.paquete.map(v => varHtml(v, k === 0 || !ant ? undefined : (ant.paquete || []).find(u => u.nombre === v.nombre) || null, false, null, "")).join("") + "</div>";
+  }
   function pintaMemoria(paso, ant, atasco) {
     DIRS = dirsDe(paso);
-    if (!varias) { q(".tc-mem").innerHTML = camaraHtml() + pilaHtml(paso.goroutines[0], ant && ant.goroutines[0]); return; }
+    if (!varias) { q(".tc-mem").innerHTML = paqueteHtml(paso, ant) + camaraHtml() + pilaHtml(paso.goroutines[0], ant && ant.goroutines[0]); return; }
     const T = conColas ? turnos(paso) : [], Gl = conColas ? paso.global || [] : [];
     const chip = (id, colado) => '<span class="tc-turno' + (colado ? " colado" : "") + '">' + esc((gDe(paso, id) || {}).nombre || "?") + (colado ? " · se ha colado" : "") + "</span>";
     const fogon = !conColas ? "" : '<div class="tc-fogon"><div><b>En el fogón:</b> ' + (atasco ? "nadie" : esc((gDe(paso, paso.g) || {}).nombre || "")) + "</div>" +
       "<div><b>Cola del fogón:</b> " + (T.length ? T.map((id, i) => chip(id, i === 0 && paso.siguiente)).join(" → ") : "vacía") + "</div>" +
       (Gl.length ? "<div><b>Cola general:</b> " + Gl.map(id => chip(id)).join(" → ") + "</div>" : "") + "</div>";
-    q(".tc-mem").innerHTML = fogon + camaraHtml() + '<div class="tc-gs">' + paso.goroutines.map(g => {
+    q(".tc-mem").innerHTML = fogon + paqueteHtml(paso, ant) + camaraHtml() + '<div class="tc-gs">' + paso.goroutines.map(g => {
       const iT = T.indexOf(g.id), iG = Gl.indexOf(g.id);
       const est = atasco ? "atascada" : g.estado === "marcha" ? "en marcha" : g.estado === "lista" ? (iT >= 0 ? "lista · turno " + (iT + 1) : iG >= 0 ? "lista · en la cola general" : "lista, a la espera de turno") : ESTADOS[g.espera] || "espera";
       return '<div class="tc-g ' + (atasco ? "mal" : g.estado) + '"><div class="tc-g-cab"><span>' + esc(g.nombre) + "</span><span>" + est + '</span></div><div class="tc-g-den">' +
@@ -574,6 +582,10 @@ function dibuja(el, C, D) {
 
   // ── la narración: qué ha cambiado desde el paso anterior ──
   const enseña = s => cod(s.replace(/\n$/, "").replace(/\n/g, " ↵ "));
+  // lo que ha cambiado en las variables del paquete
+  const cambiaPaquete = (ant, paso) => { if (!conPaquete || !paso) return []; const a = ant.paquete || [];
+    const cs = (paso.paquete || []).filter(v => { const u = a.find(u => u.nombre === v.nombre); return u && texto(u) !== texto(v); });
+    return cs.length ? ["En el paquete, " + dice(cs.map(v => [v.nombre, v])) + "."] : []; };
   function narra() {
     if (notas[k] !== undefined) return conCodigo(notas[k]);
     if (!compila) {
@@ -584,7 +596,11 @@ function dibuja(el, C, D) {
     }
     const paso = pasos[k];
     if (paso) DIRS = dirsDe(paso);
-    if (k === 0) return "Go ha traducido el programa, sin una queja. Ahora lo pone en marcha: empieza por " + cod("main") + ", y va a ejecutar la línea " + paso.linea + ".";
+    if (k === 0) { const f0 = paso.goroutines[0].pila.map(f => f.funcion), pq = conPaquete ? paso.paquete || [] : [], son = lista(pq.map(v => cod(v.nombre + " = " + texto(v))));
+      const ya = pq.length ? " En el paquete, fuera de toda función, ya " + (pq.length > 1 ? "están " : "está ") + son + "." : "";
+      if (f0.includes("main.init")) return "Go ha traducido el programa, sin una queja. Ahora lo pone en marcha, pero no empieza por " + cod("main") + ": antes prepara el paquete. Las variables cuyo valor ya se sabe al compilar llevan puesto ese valor; las demás valen cero, y se calculan ahora, en " + cod("main.init") + ", una función que Go ha escrito por ti. Va a ejecutar la línea " + paso.linea + "." + (pq.length ? " De momento, " + son + "." : "");
+      if (f0.includes("init")) return "Go ha traducido el programa, sin una queja. Ahora lo pone en marcha, pero no empieza por " + cod("main") + ": antes llama a " + cod("init") + ", y va a ejecutar la línea " + paso.linea + "." + ya;
+      return "Go ha traducido el programa, sin una queja. Ahora lo pone en marcha: empieza por " + cod("main") + ", y va a ejecutar la línea " + paso.linea + "." + ya; }
     const ant = pasos[k - 1], x = [], wgDichos = new Set();
     const quien = gDe(ant, ant.g), nombre = cod(quien.nombre), ahora = paso ? gDe(paso, ant.g) : null;
     const suj = varias ? nombre + " " : "";
@@ -597,7 +613,7 @@ function dibuja(el, C, D) {
     const abreAl = () => { const u = (quedaban || []).map(L => lineas[L - 1].match(UNLOCK)).find(Boolean), c = u && candadoDe(quien, u[1]); return c ? nomCandado(u[1], c.dir) : ""; };
     // quién esperaba un candado en ant y ya no espera en paso: le toca a él
     const despiertaDe = dir => paso && ant.goroutines.find(X => { const Y = gDe(paso, X.id), w = esperaCandado(X) && lineas[X.pila[0].linea - 1].match(LOCK), c = w && candadoDe(X, w[1]); return c && c.dir === dir && Y && !esperaCandado(Y); });
-    let candadoDicho = false; const ctxDichos = new Set();
+    let candadoDicho = false, paqueteDicho = false; const ctxDichos = new Set();
     if (paso) { const l = lineas[ant.linea - 1], lk = l.match(LOCK), ul = !/^\s*defer\b/.test(l) && l.match(UNLOCK);
       const c = lk ? candadoDe(quien, lk[1]) : ul ? candadoDe(quien, ul[1]) : null;
       if (c && lk) { const n = nomCandado(lk[1], c.dir);
@@ -706,7 +722,17 @@ function dibuja(el, C, D) {
       const con = args.length ? " con " + (xs => xs.slice(0, -1).some(s => s.includes(",")) ? xs.slice(0, -1).join(", ") + ", y " + xs[xs.length - 1] : lista(xs))(args.map(arg)) : "";
       // un método: (*Plato).Subir recibe la dirección de la ficha; Plato.ParaCeliacos, una copia
       const met = pn[0].funcion.match(/^(?:\((\*)(\w+)(?:\[[^\]]*\])?\)|(\w+)(?:\[[^\]]*\])?)\.(\w+)$/), rec = met && args[0] && args[0].tipo.replace(/\[.*\]$/, "") === (met[1] ? "*" + met[2] : met[3]) ? args[0] : null;
-      if (pn.length > pa.length) {
+      const finInit = conPaquete && pa.some(f => f.funcion === "main.init") && !pn.some(f => f.funcion === "main.init");
+      const deInit = conPaquete && pa.length === 1 && pa[0].funcion === "init" && pn[0].funcion !== "init";
+      const otroInit = conPaquete && pa.length === 1 && pn.length === 1 && pa[0].funcion === "init" && pn[0].funcion === "init" && /^\s*\}\s*$/.test(lineas[ant.linea - 1]) && paso.linea > ant.linea;
+      if (finInit) {
+        const d = ant.devuelve;
+        if (pa[0].funcion !== "main.init") x.push(cod(pa[0].funcion) + (d && d.length ? " devuelve " + devuelto(d) : " acaba") + ", y se borra su marco.");
+        x.push(...cambiaPaquete(ant, paso)); paqueteDicho = true;
+        x.push("Con eso acaba " + cod("main.init") + ": todas las variables del paquete tienen ya su valor. " + (pn[0].funcion === "init" ? "Ahora Go llama a tu " + cod("init") + "." : "Ahora sí, Go llama a " + cod("main") + "."));
+      } else if (otroInit) x.push("Ese " + cod("init") + " ha llegado al final: se borra su marco. Go llama al siguiente " + cod("init") + ", en el orden en que están escritos.");
+      else if (deInit) x.push(cod("init") + " ha llegado al final: se borra su marco. Ahora sí, Go llama a " + cod("main") + ".");
+      else if (pn.length > pa.length) {
         const mismas = pn.filter(m => m.funcion === pn[0].funcion).length;
         const lit = pn[0].funcion.match(/^(.+)\.func\d+$/);
         if (lit && pn[1] && pn[1].funcion === lit[1] && pa[0].funcion === lit[1] && pa[0].pendiente && pa[0].pendiente.includes(pn[0].linea)) {
@@ -824,6 +850,8 @@ function dibuja(el, C, D) {
         if (nuevas.length) x.push((nuevas.length > 1 ? "Aparecen " : "Aparece ") + (xs => xs.slice(0, -1).some(s => s.includes(",")) ? xs.slice(0, -1).join(", ") + ", y " + xs[xs.length - 1] : lista(xs))(nuevas.map(v => v.clase === "puntero" ? cod(v.nombre) + (!v.ptr ? " = nil, que no apunta a nada" : en(DIRS, v) ? ", que apunta a " + aQuien(v, b.funcion) : ", que apunta a un " + cod(v.tipo.replace(/^\*/, "")) + " sin nombre" + (v.dentro ? " que vale " + cod(texto(v.dentro)) : "")) : v.clase === "interfaz" ? cod(v.nombre) + (!v.dentro ? (v.tipo === "error" ? " = nil: no hay ningún error" : ", una interfaz vacía, sin tipo ni valor: vale nil") : recupera(v) ? ": " + recupera(v) : ", que guarda " + (copiaDeQuien(v) ? "lo mismo que " + cod(copiaDeQuien(v)) + ": " : "") + guarda(v)) : v.clase === "funcion" ? funcAparece(v, b.funcion) : v.clase === "canal" ? cod(v.nombre) + ", " + (v.cap ? "un canal con " + v.cap + (v.cap > 1 ? " huecos" : " hueco") : "un canal de mano en mano") : cod(v.nombre + " = " + texto(v)) + (copiaDeQuien(v) ? ", una copia de " + cod(copiaDeQuien(v)) : ""))) + (varias ? " en " + nombre : "") + (ceros ? ": cada campo, con su valor cero." : "."));
         const tapa = nuevas.filter(v => b.variables.some(u => u !== v && u.nombre === v.nombre && u.linea < v.linea));
         if (tapa.length) x.push("Se llama como otra que ya había, y la tapa.");
+        const tapaPaquete = conPaquete ? nuevas.filter(v => !tapa.includes(v) && (paso.paquete || []).some(u => u.nombre === v.nombre)) : [];
+        if (tapaPaquete.length) x.push("Es una variable nueva, de " + cod(b.funcion) + ", que se llama como la del paquete, y la tapa: desde aquí, dentro de " + cod(b.funcion) + ", " + cod(tapaPaquete[0].nombre) + " es esta.");
         const da = dirsDe(ant), despues = [];
         b.variables.filter(v => v.clase === "puntero" && v.ptr).forEach(v => { const u = a.variables.find(u => igual(u, v));
           if (!u || u.ptr !== v.ptr) return;
@@ -966,6 +994,7 @@ function dibuja(el, C, D) {
       ahora.lista.filter(o => o.estado === "viva" && !antes.lista.some(p => p.dir === o.dir) && /^un array/.test(o.desc) && !/^Aparece/.test(x[0] || ""))
         .forEach(o => x.push("En la cámara aparece " + cod(o.desc) + ", nuevo: lo apunta " + lista(o.apuntan) + "."));
     }
+    if (!paqueteDicho) x.push(...cambiaPaquete(ant, paso));
     if (!x.length) x.push((varias ? cod(gDe(paso, paso.g).nombre) + " va" : "Va") + " a ejecutar la línea " + paso.linea + ".");
     return x.join(" ");
   }

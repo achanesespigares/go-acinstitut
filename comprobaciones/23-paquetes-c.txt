@@ -1,0 +1,7 @@
+$ go run programa.go
+# command-line-arguments
+./programa.go:8:5: initialization cycle for total
+	./programa.go:8:5: total refers to contar
+	./programa.go:10:6: contar refers to total
+./programa.go:19:2: undefined: init
+(código 1)

@@ -96,7 +96,9 @@ type Paso struct {
 	// de runnext (la que se cuela), Cola la del único P y Global la de toda la cocina (sched.runq)
 	Siguiente int64   `json:"siguiente,omitempty"`
 	Cola      []int64 `json:"cola,omitempty"`
-	Global []int64 `json:"global,omitempty"`
+	Global    []int64 `json:"global,omitempty"`
+	// desde el capítulo 23: las variables del paquete, las que se declaran fuera de toda función
+	Paquete []Variable `json:"paquete,omitempty"`
 }
 
 type Fin struct {
@@ -108,15 +110,18 @@ type Fin struct {
 }
 
 type rastreador struct {
-	cl      *rpc2.RPCClient
-	fuente  string
-	lineas  []string
-	salida  string
-	leido   int
-	bucles  map[int]bool // las cabeceras de los for que hacen algo entre vuelta y vuelta
-	cuentan map[int]bool // las cabeceras de los for con tres partes: for i := 0; i < 3; i++
-	ultimo  []Goroutine
-	saltar  map[int]bool // las líneas «func f(…) {»: ahí los argumentos aún no están en su sitio
+	globales  []string    // las variables del paquete (capítulo 23)
+	lineaInit int         // por dónde va main.init, que prepara esas variables
+	lineaDe   map[int]int // la línea de cada punto de parada: en main.init, Delve no la sabe
+	cl        *rpc2.RPCClient
+	fuente    string
+	lineas    []string
+	salida    string
+	leido     int
+	bucles    map[int]bool // las cabeceras de los for que hacen algo entre vuelta y vuelta
+	cuentan   map[int]bool // las cabeceras de los for con tres partes: for i := 0; i < 3; i++
+	ultimo    []Goroutine
+	saltar    map[int]bool // las líneas «func f(…) {»: ahí los argumentos aún no están en su sitio
 	// donde empiezan una función sin nombre y un for … range: dentro de la función sin nombre (o del
 	// cuerpo del for, que con range sobre una función también es una función), en esa línea aún no
 	// están en su sitio las variables que se lleva de fuera
@@ -428,7 +433,32 @@ var (
 
 // corto quita el «main.» del nombre de una función: main.main.func1 es main.func1, y main.cobrar.func1
 // es cobrar.func1
-func corto(f string) string { return strings.TrimPrefix(f, "main.") }
+func corto(f string) string {
+	f = strings.TrimPrefix(f, "main.")
+	// cada func init() del programa es, por dentro, init.0, init.1…: para el lector, todas se llaman init
+	if conPaquete && initN.MatchString(f) {
+		return "init"
+	}
+	return f
+}
+
+var initN = regexp.MustCompile(`^init\.\d+$`)
+
+// paquete lee las variables del paquete, en el orden en que están escritas
+func (r *rastreador) paquete(g int64) []Variable {
+	cfg := api.LoadConfig{FollowPointers: true, MaxVariableRecurse: 3, MaxStringLen: 128, MaxArrayValues: 64, MaxStructFields: -1}
+	out := []Variable{}
+	for _, n := range r.globales {
+		v, err := r.cl.EvalVariable(api.EvalScope{GoroutineID: g}, "main."+n, cfg)
+		if err != nil || v.Unreadable != "" {
+			continue
+		}
+		x := r.variable(*v, 0)
+		x.Nombre = n
+		out = append(out, x)
+	}
+	return out
+}
 
 // contador lee la variable de un for de tres partes cuando el programa está en su cabecera, entre
 // vuelta y vuelta. Delve no la enseña ahí, porque se declara en esa misma línea, pero sigue viva y
@@ -538,6 +568,13 @@ func (r *rastreador) goroutines(activa int64) []Goroutine {
 		falla(err)
 		visto := false
 		for i, f := range marcos {
+			// lo que prepara las variables del paquete antes de main: Go lo junta en una función, main.init,
+			// que Delve no sabe en qué línea está. Se sabe por el punto de parada en el que ha parado
+			if conPaquete && f.Function != nil && f.Function.Name() == "main.init" {
+				o.Pila = append(o.Pila, Marco{Funcion: "main.init", Linea: r.lineaInit, Variables: []Variable{}})
+				visto = true
+				continue
+			}
 			if f.File != r.fuente || f.Function == nil || strings.Contains(f.Function.Name(), ".gowrap") {
 				continue
 			}
@@ -674,6 +711,9 @@ func (r *rastreador) enSuSitio(st *api.DebuggerState) *api.DebuggerState {
 // desde el capítulo 21 (el planificador), trazar.py pide también las colas: RASTRO_COLAS=1
 var conColas = os.Getenv("RASTRO_COLAS") != ""
 
+// desde el capítulo 23 (paquetes y módulos), también las variables del paquete y lo que pasa antes de main
+var conPaquete = os.Getenv("RASTRO_PAQUETE") != ""
+
 func main() {
 	if len(os.Args) != 5 {
 		falla(fmt.Errorf("uso: rastro EJECUTABLE FUENTE.go SALIDA TRAZA.json"))
@@ -682,7 +722,7 @@ func main() {
 	texto, err := os.ReadFile(fuente)
 	falla(err)
 	r := &rastreador{fuente: fuente, salida: os.Args[3], lineas: strings.Split(string(texto), "\n"),
-		bucles: map[int]bool{}, cuentan: map[int]bool{}, saltar: map[int]bool{}, nombres: map[int64]string{}, veces: map[string]int{},
+		bucles: map[int]bool{}, lineaDe: map[int]int{}, cuentan: map[int]bool{}, saltar: map[int]bool{}, nombres: map[int64]string{}, veces: map[string]int{},
 		retornos: map[int][]string{}, unaLlamada: map[int]bool{}, vueltas: map[uint64]bool{}, literal: map[int]bool{}, rangos: map[int]bool{}, cierraRango: map[int]bool{}, difiere: map[int]bool{}}
 	fs := token.NewFileSet()
 	arbol, err := parser.ParseFile(fs, fuente, texto, 0)
@@ -715,6 +755,18 @@ func main() {
 			}
 		case *ast.FuncLit:
 			r.literal[fs.Position(f.Pos()).Line] = true
+		case *ast.File:
+			for _, d := range f.Decls {
+				if gd, ok := d.(*ast.GenDecl); ok && gd.Tok == token.VAR {
+					for _, sp := range gd.Specs {
+						for _, n := range sp.(*ast.ValueSpec).Names {
+							if n.Name != "_" {
+								r.globales = append(r.globales, n.Name)
+							}
+						}
+					}
+				}
+			}
 		case *ast.DeferStmt:
 			if _, ok := f.Call.Fun.(*ast.FuncLit); ok {
 				r.difiere[fs.Position(f.Call.Fun.Pos()).Line] = true
@@ -765,6 +817,9 @@ func main() {
 	for i := range r.lineas {
 		if !r.saltar[i+1] {
 			bp, err := r.cl.CreateBreakpoint(&api.Breakpoint{File: fuente, Line: i + 1})
+			if err == nil {
+				r.lineaDe[bp.ID] = i + 1
+			}
 			if err == nil && r.bucles[i+1] {
 				// en una función genérica, la línea está en cada copia (una por forma): en todas. Con
 				// bp.Addr solo se ponía en una, y cuál dependía del orden de las direcciones (el CI fallaba)
@@ -814,6 +869,12 @@ func main() {
 			}
 		}
 		g := st.SelectedGoroutine
+		if conPaquete && g != nil && g.UserCurrentLoc.Function != nil && g.UserCurrentLoc.Function.Name() == "main.init" {
+			if t := st.CurrentThread; t != nil && t.Breakpoint != nil && r.lineaDe[t.Breakpoint.ID] > 0 {
+				r.lineaInit = r.lineaDe[t.Breakpoint.ID]
+				g.UserCurrentLoc.File, g.UserCurrentLoc.Line = fuente, r.lineaInit
+			}
+		}
 		if g == nil || g.UserCurrentLoc.File != fuente {
 			continue
 		}
@@ -857,6 +918,9 @@ func main() {
 		}
 		if conColas {
 			p.Siguiente, p.Cola, p.Global = r.colas(p.Goroutines)
+		}
+		if conPaquete {
+			p.Paquete = r.paquete(g.ID)
 		}
 		pasos = append(pasos, p)
 		r.ultimo = pasos[len(pasos)-1].Goroutines

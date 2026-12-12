@@ -96,6 +96,11 @@ def con_colas(ruta):
     return ruta.stem[:2].isdigit() and int(ruta.stem[:2]) >= 21
 
 
+def con_paquete(ruta):
+    """Desde el capítulo 23, las trazas llevan las variables del paquete y lo que se hace antes de main."""
+    return ruta.stem[:2].isdigit() and int(ruta.stem[:2]) >= 23
+
+
 def prepara(fuente):
     if RUTA.exists():
         shutil.rmtree(RUTA)
@@ -161,7 +166,7 @@ def traza(ruta):
             sys.exit(f"{ruta.name}: no compila para Delve\n{r.stderr}")
         r = subprocess.run([programa, RUTA / "programa-delve", RUTA / "programa.go", RUTA / "salida.txt", RUTA / "traza.json"],
                            cwd=RUTA, capture_output=True, text=True, timeout=300,
-                           env=dict(os.environ, **({"RASTRO_COLAS": "1"} if con_colas(ruta) else {})))
+                           env=dict(os.environ, **({"RASTRO_COLAS": "1"} if con_colas(ruta) else {}), **({"RASTRO_PAQUETE": "1"} if con_paquete(ruta) else {})))
         if r.returncode:
             sys.exit(f"{ruta.name}: no se ha podido trazar\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")
         dentro = json.loads((RUTA / "traza.json").read_text(encoding="utf-8"))

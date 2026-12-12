@@ -1,0 +1,36 @@
+$ go run programa.go
+$ (en ejercicio1) go run .
+contar: precio ya vale 3
+12 3 4
+
+$ (en ejercicio2) go run .
+[sopa guiso flan]
+
+$ (en ejercicio3) go run .
+4
+
+$ (en ejercicio3) go build .
+# ejemplo.com/sala
+./main.go:10:15: name comanda not exported by package cocina
+(falla: exit status 1 )
+
+$ (en ejercicio4) go run .
+sale sopa
+sale guiso
+servidos: 11
+
+$ (en cafe) go list ./...
+ejemplo.com/cafe
+ejemplo.com/cafe/barra
+ejemplo.com/cafe/internal/precios
+ejemplo.com/cafe/molinillo
+
+$ (en cafe) go run .
+molido 150
+
+$ (en ejercicio8) go run .
+abre la cocina
+cargo la carta
+2 2
+
+(código 0)

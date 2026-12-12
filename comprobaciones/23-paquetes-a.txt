@@ -1,0 +1,50 @@
+$ go run programa.go
+$ (en restaurante) go mod init ejemplo.com/restaurante
+go: creating new go.mod: module ejemplo.com/restaurante
+
+--- restaurante/go.mod ---
+module ejemplo.com/restaurante
+
+go 1.27.5
+
+$ (en restaurante) go run .
+risotto 2
+
+$ (en restaurante) go list ./...
+ejemplo.com/restaurante
+ejemplo.com/restaurante/cocina
+
+$ (en restaurante) go build .
+# ejemplo.com/restaurante
+./main.go:11:16: p.punto undefined (cannot refer to unexported field punto)
+./main.go:12:21: name servidos not exported by package cocina
+(falla: exit status 1 )
+
+$ (en restaurante) go run .
+una pizca
+
+$ (en otro) go build -mod=mod .
+package ejemplo.com/otro
+	main.go:6:2: use of internal package ejemplo.com/restaurante/internal/receta not allowed
+(falla: exit status 1 )
+
+$ (en ciclo) go build .
+package ciclo
+	imports ciclo/sala from main.go
+	imports ciclo/cocina from sala.go
+	imports ciclo/sala from cocina.go: import cycle not allowed
+(falla: exit status 1 )
+
+$ (en orden) go run .
+init de alfa.go
+init de zeta.go
+main
+
+$ (en futuro) GOTOOLCHAIN=local go build .
+go: go.mod requires go >= 1.99 (running go 1.27.5; GOTOOLCHAIN=local)
+
+(código 0)
+$ go list std | wc -l
+384
+$ go list std | grep -c internal
+186
