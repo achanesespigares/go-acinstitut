@@ -69,7 +69,7 @@ FAIL	cocina	…
 $ (en ejercicio8) go test
 --- FAIL: TestRecoger (0.00s)
     cocina_test.go:9: se ha quemado
-    panic.go:694: 2: apago el fuego
+    cocina_test.go:7: 2: apago el fuego
     cocina_test.go:8: 3: recojo la mesa
     cocina_test.go:6: 1: friego
 FAIL
