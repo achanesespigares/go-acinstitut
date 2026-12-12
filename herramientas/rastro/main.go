@@ -766,7 +766,15 @@ func main() {
 		if !r.saltar[i+1] {
 			bp, err := r.cl.CreateBreakpoint(&api.Breakpoint{File: fuente, Line: i + 1})
 			if err == nil && r.bucles[i+1] {
-				r.entreVueltas(bp.Addr, i+1)
+				// en una función genérica, la línea está en cada copia (una por forma): en todas. Con
+				// bp.Addr solo se ponía en una, y cuál dependía del orden de las direcciones (el CI fallaba)
+				dirs := bp.Addrs
+				if len(dirs) == 0 {
+					dirs = []uint64{bp.Addr}
+				}
+				for _, d := range dirs {
+					r.entreVueltas(d, i+1)
+				}
 			}
 		}
 	}
