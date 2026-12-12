@@ -206,6 +206,8 @@ const textoCtx = v => v.fondo ? "de fondo: nunca se anula" : (v.anulado ? "anula
 function texto(v) {
   if (!v) return "?";
   if (v.clase === "contexto") return textoCtx(v);
+  if (v.clase === "prueba" && !v.valor) return "…";
+  if (v.clase === "prueba") return v.valor + (v.saltada ? " · saltada" : v.fallada ? " · ha fallado" : " · sin fallos");
   if (esCandado(v)) return SIN_CANDADO ? "…" : (v.cerrado ? "cerrado" + (DK.get(v.dir) ? " · lo tiene " + DK.get(v.dir) : "") : "abierto") + (v.esperan ? " · " + v.esperan + " esperando" : "");
   if (esWG(v)) { const e = wgEstado(v); return (e.faltan === 1 ? "falta 1" : "faltan " + e.faltan) + (e.esperan ? " · " + e.esperan + " esperando" : ""); }
   switch (v.clase) {
@@ -320,6 +322,11 @@ function dibuja(el, C, D) {
   const conColas = !!D.colas;
   // desde el capítulo 23: las variables del paquete, que viven fuera de toda función
   const conPaquete = pasos.some(p => p.paquete);
+  // desde el capítulo 24: un archivo de pruebas, que se ejecuta con go test
+  const conPrueba = !!D.prueba;
+  const FATAL = /\bt\.(Fatal|Fatalf|FailNow|Skip|Skipf|SkipNow)\(/, RUN = /\bt\.Run\(/;
+  const tDe = G => { const f = G && G.pila[G.pila.length - 1]; return f && f.variables.find(v => v.clase === "prueba"); };
+  const resultado = G => { const t = tDe(G); return t && t.saltada ? "se ha saltado" : t && t.fallada ? "con fallos: " + cod("--- FAIL") : "sin fallar: " + cod("--- PASS"); };
   const nomG = (p, id, q) => cod(((gDe(p, id) || (q && gDe(q, id))) || {}).nombre || "?");
   const turnos = p => [...(p.siguiente ? [p.siguiente] : []), ...(p.cola || [])];
   const segundos = ms => (ms / 1000).toLocaleString("es-ES", { maximumFractionDigits: 3 }) + " s";
@@ -522,7 +529,7 @@ function dibuja(el, C, D) {
       (Gl.length ? "<div><b>Cola general:</b> " + Gl.map(id => chip(id)).join(" → ") + "</div>" : "") + "</div>";
     q(".tc-mem").innerHTML = fogon + paqueteHtml(paso, ant) + camaraHtml() + '<div class="tc-gs">' + paso.goroutines.map(g => {
       const iT = T.indexOf(g.id), iG = Gl.indexOf(g.id);
-      const est = atasco ? "atascada" : g.estado === "marcha" ? "en marcha" : g.estado === "lista" ? (iT >= 0 ? "lista · turno " + (iT + 1) : iG >= 0 ? "lista · en la cola general" : "lista, a la espera de turno") : ESTADOS[g.espera] || "espera";
+      const est = atasco ? "atascada" : conPrueba && g.estado === "espera" && g.pila[0] && RUN.test(lineas[g.pila[0].linea - 1]) ? "espera a su subprueba" : g.estado === "marcha" ? "en marcha" : g.estado === "lista" ? (iT >= 0 ? "lista · turno " + (iT + 1) : iG >= 0 ? "lista · en la cola general" : "lista, a la espera de turno") : ESTADOS[g.espera] || "espera";
       return '<div class="tc-g ' + (atasco ? "mal" : g.estado) + '"><div class="tc-g-cab"><span>' + esc(g.nombre) + "</span><span>" + est + '</span></div><div class="tc-g-den">' +
         (g.pila.length ? pilaHtml(g, ant && gDe(ant, g.id)) : '<span class="tc-vacio">todavía no ha empezado</span>') + "</div></div>";
     }).join("") + "</div>";
@@ -596,6 +603,8 @@ function dibuja(el, C, D) {
     }
     const paso = pasos[k];
     if (paso) DIRS = dirsDe(paso);
+    if (k === 0 && conPrueba) { const G = gDe(paso, paso.g);
+      return cod("go test") + " ha compilado el archivo con sus pruebas, y lo pone en marcha. No hay " + cod("main") + " tuyo: el paquete " + cod("testing") + " busca las funciones que empiezan por " + cod("Test") + " y llama a la primera, " + cod(G.nombre) + ", en una goroutine para ella sola. Le da " + cod("t") + ", un " + cod("*testing.T") + ": por ahí se le cuenta si algo falla. Escribe " + enseña(paso.escribe || "") + ", y va a ejecutar la línea " + paso.linea + "."; }
     if (k === 0) { const f0 = paso.goroutines[0].pila.map(f => f.funcion), pq = conPaquete ? paso.paquete || [] : [], son = lista(pq.map(v => cod(v.nombre + " = " + texto(v))));
       const ya = pq.length ? " En el paquete, fuera de toda función, ya " + (pq.length > 1 ? "están " : "está ") + son + "." : "";
       if (f0.includes("main.init")) return "Go ha traducido el programa, sin una queja. Ahora lo pone en marcha, pero no empieza por " + cod("main") + ": antes prepara el paquete. Las variables cuyo valor ya se sabe al compilar llevan puesto ese valor; las demás valen cero, y se calculan ahora, en " + cod("main.init") + ", una función que Go ha escrito por ti. Va a ejecutar la línea " + paso.linea + "." + (pq.length ? " De momento, " + son + "." : "");
@@ -633,7 +642,18 @@ function dibuja(el, C, D) {
           x.push("<b>Atasco.</b> " + (varias ? "Todas las goroutines que quedan esperan" : cod("main") + " espera en la línea " + ant.linea) + ", y ya no queda nadie en marcha que pueda desbloquear nada." + (w && f ? " Lo que falta en " + cod(w.v.nombre) + " no lo va a restar nadie." : "") + " Go se da cuenta y para el programa."); }
         if (D.fin.motivo === "panico" && varias && quien.nombre !== "main" && ant.goroutines.some(g => g.nombre === "main" && g.pila.some(f => f.pendiente && f.pendiente.length))) x.push("El " + cod("defer") + " de " + cod("main") + ", con su " + cod("recover") + ", no llega a hacerse: el pánico es de " + nombre + ", no de " + cod("main") + ", y un " + cod("recover") + " solo para los pánicos de su propia goroutine.");
         return x.join(" "); }
-    } else if (escribe && (!D.fin.motivo || paso || D.fin.motivo === "acaba")) x.push(varias ? nombre + " escribe " + enseña(escribe) + "." : "El programa escribe " + enseña(escribe) + ".");
+    } else if (escribe && conPrueba && !paso) { /* lo que se escribe al acabar lo cuenta el final de las pruebas */ }
+    else if (escribe && conPrueba && /^\s+\S+\.go:\d+: /.test(escribe)) x.push("Se escribe " + enseña(escribe.trim()) + ".");
+    else if (escribe && (!D.fin.motivo || paso || D.fin.motivo === "acaba")) x.push(varias ? nombre + " escribe " + enseña(escribe) + "." : "El programa escribe " + enseña(escribe) + ".");
+    if (conPrueba && FATAL.test(lineas[ant.linea - 1])) { const f = lineas[ant.linea - 1].trim().replace(/\(.*$/, ""), salta = /Skip/.test(f);
+      x.push(cod(f) + (salta ? " apunta que la prueba se salta" : " apunta que la prueba ha fallado") + (/Now$/.test(f) ? "" : ", escribe el mensaje") + " y <b>la corta ahí</b>: llama a " + cod("runtime.Goexit") + ", que acaba la goroutine de la prueba sin dejar que siga. Lo que queda de " + cod(quien.pila[0].funcion) + " no se ejecuta; sus " + cod("defer") + ", sí."); }
+    if (!paso && conPrueba && D.fin.motivo === "acaba") {
+      const ok = !D.fin.codigo;
+      const lineasFin = (D.fin.escribe || "").split("\n").filter(l => /^\s*--- /.test(l)).map(l => l.trim());
+      if (!quien.nombre.includes("/")) x.unshift("La prueba " + cod(quien.nombre) + " ha acabado, " + (tDe(quien) && tDe(quien).fallada ? "con fallos" : "sin fallar") + ".");
+      x.push(cod("testing") + " escribe el resultado de cada una" + (lineasFin.length ? ", " + lista(lineasFin.map(cod)) : "") + ". Y como ya no quedan más pruebas, " + cod(ok ? "PASS" : "FAIL") + (ok ? ": todas han ido bien" : ": alguna ha fallado") + ". " + cod("go test") + " añade la línea del paquete, y acaba con el código " + D.fin.codigo + ".");
+      return x.join(" ");
+    }
     if (!paso) {
       if (D.fin.motivo === "panico") { x.push("En la línea " + ant.linea + " el programa entra en <b>pánico</b> y se para."); if (D.fin.motivo === "panico" && varias && quien.nombre !== "main" && ant.goroutines.some(g => g.nombre === "main" && g.pila.some(f => f.pendiente && f.pendiente.length))) x.push("El " + cod("defer") + " de " + cod("main") + ", con su " + cod("recover") + ", no llega a hacerse: el pánico es de " + nombre + ", no de " + cod("main") + ", y un " + cod("recover") + " solo para los pánicos de su propia goroutine."); }
       else if (D.fin.motivo === "atasco" && /^\s*select\s*\{\s*\}\s*$/.test(lineas[ant.linea - 1]) && !varias) x.push("<b>Atasco.</b> Un " + cod("select") + " sin casos no tiene nada que esperar: " + cod("main") + " se queda esperando para siempre, y ya no queda nadie en marcha. Go se da cuenta y para el programa.");
@@ -897,6 +917,8 @@ function dibuja(el, C, D) {
             if (dice.length) return x.push(dice.join(" "));
           }
           if (v.clase === "string" && aqui && u && u.ptr !== v.ptr && /\+/.test(lineas[ant.linea - 1])) return x.push("Un texto no se puede cambiar: " + cod("+") + " hace uno nuevo, de " + v.len + " bytes, en otro sitio, y " + cod(v.nombre) + " pasa a mirar ahí: " + cod(texto(v)) + ".");
+          if (v.clase === "prueba" && u && !u.fallada && v.fallada && /\bt\.(Error|Errorf|Fail)\(/.test(lineas[ant.linea - 1])) return x.push("Es lo que escribe " + cod(lineas[ant.linea - 1].trim().replace(/\(.*$/, "")) + ", con el archivo y la línea, y además apunta en " + cod(v.nombre) + " que la prueba ha fallado. Pero no la para: " + cod(b.funcion) + " sigue.");
+          if (v.clase === "prueba") return;
           if (v.clase === "slice" && !aqui) return x.push("Y también cambia " + cod(v.nombre) + ", porque mira el mismo array: ahora es " + cod(texto(v)) + ".");
           if (v.clase === "slice" && v.ptr && v.len > u.len && /\bappend\(/.test(lineas[ant.linea - 1])) {
             if (!u.ptr) return x.push(cod("append") + " ve que " + cod(v.nombre) + " no tiene array, y reserva uno para " + v.cap + ": " + cod(v.nombre) + " pasa a valer " + cod(texto(v)) + ".");
@@ -931,6 +953,8 @@ function dibuja(el, C, D) {
     const nacen = paso.goroutines.filter(g => !gDe(ant, g.id)), mueren = ant.goroutines.filter(g => !gDe(paso, g.id));
     nacen.forEach(g => { if (g.sistema) { const f = g.pila[g.pila.length - 1], args = f ? f.variables.map(v => cod(v.nombre + " = " + texto(v))) : [];
         return x.push("Entra una goroutine del propio runtime, " + cod(g.nombre) + ": la que hace las limpiezas que se apuntaron con " + cod("runtime.AddCleanup") + "." + (f ? " Llama a " + cod(f.funcion) + (args.length ? " con " + lista(args) : "") + "." : "")); }
+      if (conPrueba) return x.push(RUN.test(lineas[ant.linea - 1]) ? cod("t.Run") + " pone en marcha la subprueba " + cod(g.nombre) + " en una goroutine para ella sola, con su propio " + cod("t") + ", y " + nombre + " se queda esperando a que acabe." :
+        cod("testing") + " llama a la siguiente prueba, " + cod(g.nombre) + ", en otra goroutine.");
       x.push(nombre + " pone en marcha otra goroutine, " + cod(g.nombre) + ", y no la espera.");
       if (conColas && paso.siguiente === g.id) x.push(ant.siguiente && gDe(paso, ant.siguiente) ? cod(g.nombre) + " se cuela: se pone la primera de la cola del fogón, y " + nomG(paso, ant.siguiente) + ", que iba la primera, pasa al final." : cod(g.nombre) + " se pone la primera de la cola del fogón.");
       else if (conColas && (paso.cola || []).includes(g.id)) x.push(cod(g.nombre) + " se pone al final de la cola del fogón."); });
@@ -939,7 +963,8 @@ function dibuja(el, C, D) {
       if (a && a.estado === "espera") x.push("Como acaba de despertar, " + nomG(paso, paso.siguiente) + " se cuela: se pone la primera de la cola del fogón."); }
     const salto = paso.reloj > (ant.reloj || 0) ? "Nadie tiene nada que hacer hasta que el reloj llega a " + segundos(paso.reloj) + "." : "";
     if (salto && paso.g === ant.g) x.push((varias && /\btime\.Sleep\(/.test(lineas[ant.linea - 1]) ? nombre + " se echa a dormir. " : "") + salto);
-    mueren.forEach(g => x.push(cod(g.nombre) + " ha acabado."));
+    mueren.forEach(g => x.push(conPrueba ? (g.nombre.includes("/") ? "La subprueba " : "La prueba ") + cod(g.nombre) + " ha acabado, " + resultado(g) + "." +
+      (g.nombre.includes("/") && gDe(paso, paso.g) && gDe(ant, paso.g) && gDe(ant, paso.g).estado === "espera" ? " " + cod(gDe(paso, paso.g).nombre) + " deja de esperar y sigue." : "") : cod(g.nombre) + " ha acabado."));
     (() => { const todos = p => { const m = new Map(); p.goroutines.forEach(g => g.pila.forEach(f => f.variables.forEach(v => { if (esWG(v) && !m.has(v.dir)) m.set(v.dir, { v, f: f.funcion }); }))); return m; };
       const a = todos(ant), b = todos(paso);
       b.forEach(({ v, f }, dir) => { const u = a.get(dir); if (!u || wgDichos.has(dir)) return; const c = wgEstado(v).faltan, d = wgEstado(u.v).faltan;
@@ -951,7 +976,7 @@ function dibuja(el, C, D) {
         const n = CTXN.get(id) || v.nombre, pa = v.padre && CTXN.get(v.padre);
         if (pa && ctxDichos.has(v.padre)) return x.push(cod(n) + " se anula también, porque se ha anulado su padre, " + cod(pa) + ".");
         x.unshift((/^\w+\(.*\)$/.test(l) ? nombre + " llama a " + cod(l) + ", que anula " + cod(n) : cod(n) + " se anula") + " (" + cod(v.motivo) + ")" + (v.propio ? ", con un motivo propio, que da " + cod("context.Cause(" + n + ")") : "") + ". Su canal " + cod(n + ".Done()") + " se cierra: todas las goroutines que lo miran se enteran a la vez."); }); })();
-    if (paso.g !== ant.g) {
+    if (paso.g !== ant.g && !conPrueba) {
       const e = ahora && ahora.estado === "espera" ? ahora.espera : "";
       if (e === "duerme") x.push(nombre + " se echa a dormir.");
       else if (e === "entregar" && envC && (c => c && c.cap)(varEn(quien, envC[1]))) x.push(nombre + " quiere dejar " + cod(ofrece(quien) || envC[2]) + " en el canal " + cod(envC[1]) + ", pero está lleno: se queda esperando a que quede un hueco.");

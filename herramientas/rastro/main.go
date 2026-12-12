@@ -60,6 +60,8 @@ type Variable struct {
 	Pares     []Par      `json:"pares,omitempty"`
 	Dentro    *Variable  `json:"dentro,omitempty"`
 	Cerrado   bool       `json:"cerrado,omitempty"` // un canal cerrado con close
+	Fallada   bool       `json:"fallada,omitempty"` // una prueba (*testing.T) que ya ha fallado
+	Saltada   bool       `json:"saltada,omitempty"` // una prueba que se ha saltado con t.Skip
 }
 
 type Par struct {
@@ -246,7 +248,7 @@ func cubre(v api.Variable, base uint64, usado []bool) {
 	}
 }
 
-var paquete = regexp.MustCompile(`\bmain\.`)
+var paquete = regexp.MustCompile(`\b(main|command-line-arguments)\.`)
 var sinNombre = regexp.MustCompile(`\.func\d+$`) // una función sin nombre: main.cobrar.func1
 var cuerpoFor = regexp.MustCompile(`-range\d+$`) // el cuerpo de un for con range sobre una función
 var bits = regexp.MustCompile(`(8|16|32|64)$`)
@@ -254,6 +256,23 @@ var bits = regexp.MustCompile(`(8|16|32|64)$`)
 func (r *rastreador) variable(v api.Variable, hondo int) Variable {
 	o := Variable{Nombre: v.Name, Tipo: paquete.ReplaceAllString(v.Type, ""), Dir: v.Addr,
 		Argumento: v.Flags&api.VariableArgument != 0, Escapa: v.Flags&api.VariableEscaped != 0, Linea: v.DeclLine}
+	// desde el capítulo 24: el t de una prueba, *testing.T, es enorme por dentro. Se guarda solo lo que
+	// importa: cómo se llama la prueba, si ya ha fallado y si ha acabado
+	if conPrueba && v.Type == "*testing.T" {
+		o.Clase, o.Ptr = "prueba", uint64(v.Base)
+		if len(v.Children) == 1 {
+			if n := busca(v.Children[0], "name"); n != nil {
+				o.Valor = n.Value
+			}
+			if f := busca(v.Children[0], "failed"); f != nil {
+				o.Fallada = f.Value == "true"
+			}
+			if f := busca(v.Children[0], "skipped"); f != nil {
+				o.Saltada = f.Value == "true"
+			}
+		}
+		return o
+	}
 	k := v.Kind
 	t := tamanos[k]
 	// Delve llama Int a todos los enteros con signo y Uint a todos los demás: el tamaño lo dice el tipo
@@ -434,7 +453,7 @@ var (
 // corto quita el «main.» del nombre de una función: main.main.func1 es main.func1, y main.cobrar.func1
 // es cobrar.func1
 func corto(f string) string {
-	f = strings.TrimPrefix(f, "main.")
+	f = strings.TrimPrefix(f, pref)
 	// cada func init() del programa es, por dentro, init.0, init.1…: para el lector, todas se llaman init
 	if conPaquete && initN.MatchString(f) {
 		return "init"
@@ -449,7 +468,7 @@ func (r *rastreador) paquete(g int64) []Variable {
 	cfg := api.LoadConfig{FollowPointers: true, MaxVariableRecurse: 3, MaxStringLen: 128, MaxArrayValues: 64, MaxStructFields: -1}
 	out := []Variable{}
 	for _, n := range r.globales {
-		v, err := r.cl.EvalVariable(api.EvalScope{GoroutineID: g}, "main."+n, cfg)
+		v, err := r.cl.EvalVariable(api.EvalScope{GoroutineID: g}, pref+n, cfg)
 		if err != nil || v.Unreadable != "" {
 			continue
 		}
@@ -570,7 +589,7 @@ func (r *rastreador) goroutines(activa int64) []Goroutine {
 		for i, f := range marcos {
 			// lo que prepara las variables del paquete antes de main: Go lo junta en una función, main.init,
 			// que Delve no sabe en qué línea está. Se sabe por el punto de parada en el que ha parado
-			if conPaquete && f.Function != nil && f.Function.Name() == "main.init" {
+			if conPaquete && f.Function != nil && f.Function.Name() == pref+"init" {
 				o.Pila = append(o.Pila, Marco{Funcion: "main.init", Linea: r.lineaInit, Variables: []Variable{}})
 				visto = true
 				continue
@@ -586,7 +605,21 @@ func (r *rastreador) goroutines(activa int64) []Goroutine {
 				if strings.HasPrefix(v.Name, "~") || strings.HasPrefix(v.Name, ".") {
 					continue
 				}
-				m.Variables = append(m.Variables, r.variable(v, 0))
+				x := r.variable(v, 0)
+				// el t que se lleva una función sin nombre llega sin cargar por dentro: se lee aparte
+				if x.Clase == "prueba" && x.Valor == "" {
+					c := api.LoadConfig{MaxStringLen: 128}
+					if n, err := r.cl.EvalVariable(ambito, v.Name+".name", c); err == nil {
+						x.Valor = n.Value
+					}
+					if f, err := r.cl.EvalVariable(ambito, v.Name+".failed", c); err == nil {
+						x.Fallada = f.Value == "true"
+					}
+					if f, err := r.cl.EvalVariable(ambito, v.Name+".skipped", c); err == nil {
+						x.Saltada = f.Value == "true"
+					}
+				}
+				m.Variables = append(m.Variables, x)
 			}
 			for _, d := range f.Defers {
 				if d.DeferLoc.File == r.fuente {
@@ -604,6 +637,17 @@ func (r *rastreador) goroutines(activa int64) []Goroutine {
 			r.nombres[g.ID] = "runtime"
 			if g.GoStatementLoc.Function != nil && strings.Contains(strings.ToLower(g.GoStatementLoc.Function.Name()), "cleanup") {
 				r.nombres[g.ID] = "limpiezas"
+			}
+		}
+		if r.nombres[g.ID] == "" && conPrueba && len(o.Pila) > 0 {
+			// una prueba se llama como su t: TestTabla, o TestTabla/cero para una subprueba
+			for _, v := range o.Pila[len(o.Pila)-1].Variables {
+				if v.Clase == "prueba" && v.Valor != "" {
+					r.nombres[g.ID] = v.Valor
+				}
+			}
+			if r.nombres[g.ID] == "" {
+				r.nombres[g.ID] = o.Pila[len(o.Pila)-1].Funcion
 			}
 		}
 		if r.nombres[g.ID] == "" {
@@ -659,7 +703,7 @@ func (r *rastreador) alVolver(funcion string) {
 	ins, err := r.cl.DisassemblePC(api.EvalScope{GoroutineID: -1}, locs[0].PC, api.IntelFlavour)
 	falla(err)
 	for i, x := range ins {
-		if d := x.DestLoc; d != nil && d.Function != nil && strings.HasPrefix(x.Text, "call ") && strings.HasPrefix(d.Function.Name(), "main.") && d.File == r.fuente && i+1 < len(ins) {
+		if d := x.DestLoc; d != nil && d.Function != nil && strings.HasPrefix(x.Text, "call ") && strings.HasPrefix(d.Function.Name(), pref) && d.File == r.fuente && i+1 < len(ins) {
 			if _, err := r.cl.CreateBreakpoint(&api.Breakpoint{Addr: ins[i+1].Loc.PC}); err == nil {
 				r.vueltas[ins[i+1].Loc.PC] = true
 			}
@@ -708,6 +752,33 @@ func (r *rastreador) enSuSitio(st *api.DebuggerState) *api.DebuggerState {
 	return st
 }
 
+// busca un campo por su nombre dentro de un struct, también en los que lleva incrustados (common)
+func busca(v api.Variable, nombre string) *api.Variable {
+	for i := range v.Children {
+		h := &v.Children[i]
+		if h.Name == nombre {
+			return h
+		}
+		if h.Kind == reflect.Struct {
+			if x := busca(*h, nombre); x != nil {
+				return x
+			}
+		}
+	}
+	return nil
+}
+
+// desde el capítulo 24 (pruebas), el programa es un archivo _test.go: trazar.py lo compila con
+// go test -c, y el paquete se llama command-line-arguments en lugar de main
+var conPrueba = os.Getenv("RASTRO_PRUEBA") != ""
+
+var pref = func() string {
+	if conPrueba {
+		return "command-line-arguments."
+	}
+	return "main."
+}()
+
 // desde el capítulo 21 (el planificador), trazar.py pide también las colas: RASTRO_COLAS=1
 var conColas = os.Getenv("RASTRO_COLAS") != ""
 
@@ -715,7 +786,7 @@ var conColas = os.Getenv("RASTRO_COLAS") != ""
 var conPaquete = os.Getenv("RASTRO_PAQUETE") != ""
 
 func main() {
-	if len(os.Args) != 5 {
+	if len(os.Args) < 5 {
 		falla(fmt.Errorf("uso: rastro EJECUTABLE FUENTE.go SALIDA TRAZA.json"))
 	}
 	fuente := os.Args[2]
@@ -808,7 +879,7 @@ func main() {
 	falla(os.WriteFile(r.salida, nil, 0o644))
 	redir := proc.OutputRedirect{Path: r.salida}
 	l, c := service.ListenerPipe()
-	s := rpccommon.NewServer(&service.Config{Listener: l, ProcessArgs: []string{os.Args[1]}, APIVersion: 2,
+	s := rpccommon.NewServer(&service.Config{Listener: l, ProcessArgs: append([]string{os.Args[1]}, os.Args[5:]...), APIVersion: 2,
 		// sin direcciones al azar: algunas cosas que Go monta al ejecutar (como la tabla de métodos de un
 		// error metido en otro) van a memoria del sistema, que sin esto cambiaría en cada ejecución
 		Debugger: debugger.Config{WorkingDir: ".", Backend: "native", DisableASLR: true, Stdout: redir, Stderr: redir}})
@@ -835,7 +906,7 @@ func main() {
 	}
 	for _, d := range arbol.Decls {
 		if f, ok := d.(*ast.FuncDecl); ok && f.Recv == nil {
-			r.alVolver("main." + f.Name.Name)
+			r.alVolver(pref + f.Name.Name)
 		}
 	}
 	pasos, fin, cortado := []Paso{}, Fin{Motivo: "acaba"}, false
@@ -869,7 +940,7 @@ func main() {
 			}
 		}
 		g := st.SelectedGoroutine
-		if conPaquete && g != nil && g.UserCurrentLoc.Function != nil && g.UserCurrentLoc.Function.Name() == "main.init" {
+		if conPaquete && g != nil && g.UserCurrentLoc.Function != nil && g.UserCurrentLoc.Function.Name() == pref+"init" {
 			if t := st.CurrentThread; t != nil && t.Breakpoint != nil && r.lineaDe[t.Breakpoint.ID] > 0 {
 				r.lineaInit = r.lineaDe[t.Breakpoint.ID]
 				g.UserCurrentLoc.File, g.UserCurrentLoc.Line = fuente, r.lineaInit

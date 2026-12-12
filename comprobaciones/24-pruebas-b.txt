@@ -1,0 +1,80 @@
+$ go run programa.go
+$ (en ejercicio1) go test
+--- FAIL: TestErrorf (0.00s)
+    cocina_test.go:7: Propina(80) = 8; quiero 9
+    cocina_test.go:10: Propina(95) = 10; quiero 11
+--- FAIL: TestFatalf (0.00s)
+    cocina_test.go:16: Propina(80) = 8; quiero 9
+FAIL
+exit status 1
+FAIL	cocina	…
+(falla: exit status 1 )
+
+$ (en ejercicio2) go test -v
+=== RUN   TestPropina
+--- PASS: TestPropina (0.00s)
+=== RUN   TestAbrevia
+=== RUN   TestAbrevia/pan
+=== RUN   TestAbrevia/croquetas
+=== RUN   TestAbrevia/té
+--- PASS: TestAbrevia (0.00s)
+    --- PASS: TestAbrevia/pan (0.00s)
+    --- PASS: TestAbrevia/croquetas (0.00s)
+    --- PASS: TestAbrevia/té (0.00s)
+PASS
+ok  	cocina	…
+
+$ (en ejercicio2) go test -cover
+PASS
+coverage: 100.0% of statements
+ok  	cocina	…
+
+$ (en ejercicio3) go test -v -run TestPropina/c
+=== RUN   TestPropina
+=== RUN   TestPropina/con_picos
+=== RUN   TestPropina/cero
+--- PASS: TestPropina (0.00s)
+    --- PASS: TestPropina/con_picos (0.00s)
+    --- PASS: TestPropina/cero (0.00s)
+PASS
+ok  	cocina	…
+
+$ (en ejercicio5) go test
+--- FAIL: TestPiña (0.00s)
+    cocina_test.go:7: Abrevia("piña") = "pi\xc3"; quiero "piñ"
+FAIL
+exit status 1
+FAIL	cocina	…
+(falla: exit status 1 )
+
+$ (en ejercicio5) go test
+PASS
+ok  	cocina	…
+
+$ (en ejercicio6) go test -v
+=== RUN   ExampleAbrevia
+--- PASS: ExampleAbrevia (0.00s)
+PASS
+ok  	cocina	…
+
+$ (en ejercicio7) go test
+--- FAIL: TestGrande (0.00s)
+    cocina_test.go:11: Propina(9223372036854775803) = -922337203685477580
+    cocina_test.go:11: Propina(9223372036854775807) = -922337203685477580
+FAIL
+exit status 1
+FAIL	cocina	…
+(falla: exit status 1 )
+
+$ (en ejercicio8) go test
+--- FAIL: TestRecoger (0.00s)
+    cocina_test.go:9: se ha quemado
+    panic.go:694: 2: apago el fuego
+    cocina_test.go:8: 3: recojo la mesa
+    cocina_test.go:6: 1: friego
+FAIL
+exit status 1
+FAIL	cocina	…
+(falla: exit status 1 )
+
+(código 0)

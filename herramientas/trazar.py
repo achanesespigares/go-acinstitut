@@ -101,11 +101,30 @@ def con_paquete(ruta):
     return ruta.stem[:2].isdigit() and int(ruta.stem[:2]) >= 23
 
 
+def es_prueba(ruta):
+    """Desde el capítulo 24, un programa con funciones TestX(t *testing.T) es un archivo de pruebas: se
+    copia como programa_test.go y se ejecuta con go test -v, como lo harías tú."""
+    ruta = pathlib.Path(ruta)
+    texto = ruta.read_text(encoding="utf-8")
+    return (ruta.stem[:2].isdigit() and int(ruta.stem[:2]) >= 24 and not re.search(r"^func main\(\)", texto, re.M)
+            and re.search(r"^func Test\w*\(t \*testing\.T\) \{", texto, re.M) is not None)
+
+
+ORDEN_PRUEBA = ["go", "test", "-v", "programa_test.go"]
+
+
 def prepara(fuente):
     if RUTA.exists():
         shutil.rmtree(RUTA)
     RUTA.mkdir(parents=True)
-    shutil.copy(fuente, RUTA / "programa.go")
+    shutil.copy(fuente, RUTA / ("programa_test.go" if es_prueba(fuente) else "programa.go"))
+
+
+def limpia_prueba(t):
+    """go test escribe lo que tarda cada prueba y el paquete entero, y eso cambia de una vez a otra. Las
+    del libro no esperan a nada: cada prueba tarda 0.00s; el total se cambia por «…»."""
+    t = re.sub(r"^(\s*--- (?:PASS|FAIL|SKIP): .*) \(\d+\.\d+s\)$", r"\1 (0.00s)", t, flags=re.M)
+    return re.sub(r"^(ok  |FAIL)\tcommand-line-arguments\t\d+\.\d+s$", r"\1\tcommand-line-arguments\t…", t, flags=re.M)
 
 
 def en_terminal(orden, entrada=None, extra=None):
@@ -141,15 +160,20 @@ def limpia(t):
 def ejecuta(fuente, entrada=None):
     """Lo mismo que harías tú: go run programa.go."""
     prepara(fuente)
+    prueba = es_prueba(fuente)
+    orden = ORDEN_PRUEBA if prueba else ORDEN
     # Desde el capítulo 21, los programas piden un solo fogón con runtime.GOMAXPROCS(1). Al pasar de
     # varios a uno, muy de vez en cuando (3 de cada 1000), main cede el fogón una vez al empezar y el
     # orden cambia; con un solo fogón desde el principio, como dentro de Delve, no pasa.
-    salida, rc = en_terminal(ORDEN, entrada, {"GOMAXPROCS": "1"} if con_colas(pathlib.Path(fuente)) else None)
-    if salida.startswith("# command-line-arguments\n") or re.match(r"programa\.go:\d+:\d+: ", salida):
-        piezas = [{"linea": int(m[1]), "col": int(m[2]), "mensaje": m[3]} for m in re.finditer(r"^(?:\./)?programa\.go:(\d+):(\d+): (.*)$", salida, re.M)]
-        return {"compilacion": {"orden": " ".join(ORDEN), "mensajes": salida, "piezas": piezas, "ok": False}}
-    return {"compilacion": {"orden": " ".join(ORDEN), "mensajes": "", "piezas": [], "ok": True},
-            "ejecucion": {"salida": limpia(salida), "codigo_salida": rc}}
+    salida, rc = en_terminal(orden, entrada, {"GOMAXPROCS": "1"} if con_colas(pathlib.Path(fuente)) else None)
+    if salida.startswith("# command-line-arguments\n") or salida.startswith("# command-line-arguments [") or re.match(r"programa(?:_test)?\.go:\d+:\d+: ", salida):
+        piezas = [{"linea": int(m[1]), "col": int(m[2]), "mensaje": m[3]} for m in re.finditer(r"^(?:\./)?programa(?:_test)?\.go:(\d+):(\d+): (.*)$", salida, re.M)]
+        return {"compilacion": {"orden": " ".join(orden), "mensajes": salida, "piezas": piezas, "ok": False}}
+    salida = limpia(salida)
+    if prueba:
+        salida = limpia_prueba(salida)
+    return {"compilacion": {"orden": " ".join(orden), "mensajes": "", "piezas": [], "ok": True},
+            "ejecucion": {"salida": salida, "codigo_salida": rc}, **({"prueba": True} if prueba else {})}
 
 
 def traza(ruta):
@@ -160,19 +184,28 @@ def traza(ruta):
     ok = t["compilacion"]["ok"]
     if ok:
         programa = rastro()
-        r = subprocess.run(["go", "build", "-overlay", str(TALLER / ("cambios-colas.json" if con_colas(ruta) else "cambios.json")), "-gcflags=all=-N -l", "-tags=faketime", "-o", "programa-delve", "programa.go"],
+        prueba = es_prueba(ruta)
+        fuente = "programa_test.go" if prueba else "programa.go"
+        compila = ["go", "test", "-c"] if prueba else ["go", "build"]
+        r = subprocess.run(compila + ["-overlay", str(TALLER / ("cambios-colas.json" if con_colas(ruta) else "cambios.json")), "-gcflags=all=-N -l", "-tags=faketime", "-o", "programa-delve", fuente],
                            cwd=RUTA, env=dict(entorno(), GOEXPERIMENT="norandomizedheapbase64"), capture_output=True, text=True)
         if r.returncode:
             sys.exit(f"{ruta.name}: no compila para Delve\n{r.stderr}")
-        r = subprocess.run([programa, RUTA / "programa-delve", RUTA / "programa.go", RUTA / "salida.txt", RUTA / "traza.json"],
+        r = subprocess.run([programa, RUTA / "programa-delve", RUTA / fuente, RUTA / "salida.txt", RUTA / "traza.json"] + (["-test.v"] if prueba else []),
                            cwd=RUTA, capture_output=True, text=True, timeout=300,
-                           env=dict(os.environ, **({"RASTRO_COLAS": "1"} if con_colas(ruta) else {}), **({"RASTRO_PAQUETE": "1"} if con_paquete(ruta) else {})))
+                           env=dict(os.environ, **({"RASTRO_COLAS": "1"} if con_colas(ruta) and not prueba else {}), **({"RASTRO_PAQUETE": "1"} if con_paquete(ruta) else {}),
+                                    **({"RASTRO_PRUEBA": "1"} if prueba else {})))
         if r.returncode:
             sys.exit(f"{ruta.name}: no se ha podido trazar\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")
         dentro = json.loads((RUTA / "traza.json").read_text(encoding="utf-8"))
         t.update(dentro)
         escrito = "".join(p.get("escribe", "") for p in t["pasos"]) + t["fin"].get("escribe", "")
         fuera = t["ejecucion"]["salida"]
+        if prueba:
+            # el ejecutable de las pruebas escribe hasta PASS o FAIL; la última línea la pone go test
+            escrito = limpia_prueba(escrito)
+            if re.fullmatch(r"(ok  |FAIL)\tcommand-line-arguments\t…\n(FAIL\n)?", fuera[len(escrito):]) and fuera.startswith(escrito):
+                fuera = escrito
         # si el programa se rompe, detrás de lo que escribe van los mensajes de Go
         if not t["cortado"] and not (fuera == escrito if t["fin"]["motivo"] == "acaba" and not t["fin"]["codigo"] else fuera.startswith(escrito.split("panic:")[0].split("fatal error:")[0])):
             sys.exit(f"{ruta.name}: dentro de Delve hace otra cosa:\n{escrito!r}\n{fuera!r}")
