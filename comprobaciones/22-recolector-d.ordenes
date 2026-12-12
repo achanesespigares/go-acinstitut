@@ -1,0 +1,1 @@
+GOGC=off go run programa.go

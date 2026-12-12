@@ -1,0 +1,2 @@
+go build -gcflags=-m -o /dev/null programa.go 2>&1 | grep "&Comanda"
+go build -gcflags="-m -l" -o /dev/null programa.go 2>&1 | grep "&Comanda"

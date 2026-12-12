@@ -1,0 +1,7 @@
+$ go run programa.go
+ejercicio 5, recogido: true 3
+recortando, recogido: false 2
+[4 7]
+con p: true
+sin p, tras el recolector: true
+(código 0)

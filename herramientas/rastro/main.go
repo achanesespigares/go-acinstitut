@@ -80,6 +80,8 @@ type Goroutine struct {
 	Estado string  `json:"estado"`
 	Espera string  `json:"espera,omitempty"`
 	Pila   []Marco `json:"pila"`
+	// una goroutine del runtime que está ejecutando código del programa (capítulo 22)
+	Sistema bool `json:"sistema,omitempty"`
 }
 
 type Paso struct {
@@ -487,6 +489,32 @@ func (r *rastreador) colas(gs []Goroutine) (siguiente int64, local, global []int
 func (r *rastreador) goroutines(activa int64) []Goroutine {
 	gs, _, _, _, err := r.cl.ListGoroutinesWithFilter(0, 400, []api.ListGoroutinesFilter{{Kind: api.GoroutineUser}}, nil, nil)
 	falla(err)
+	// desde el capítulo 22: las goroutines del runtime que están ejecutando código del programa (la de
+	// las limpiezas de runtime.AddCleanup, por ejemplo) también cuentan
+	sistema := map[int64]bool{}
+	if conColas {
+		deUsuario := map[int64]bool{}
+		for _, g := range gs {
+			deUsuario[g.ID] = true
+		}
+		todas, _, _, _, err := r.cl.ListGoroutinesWithFilter(0, 400, nil, nil, nil)
+		falla(err)
+		for _, g := range todas {
+			if deUsuario[g.ID] {
+				continue
+			}
+			marcos, err := r.cl.Stacktrace(g.ID, 40, 0, 0, nil)
+			if err != nil {
+				continue
+			}
+			for _, f := range marcos {
+				if f.File == r.fuente && f.Function != nil {
+					gs, sistema[g.ID] = append(gs, g), true
+					break
+				}
+			}
+		}
+	}
 	sort.Slice(gs, func(i, j int) bool { return gs[i].ID < gs[j].ID })
 	cfg := api.LoadConfig{FollowPointers: true, MaxVariableRecurse: 3, MaxStringLen: 128, MaxArrayValues: 64, MaxStructFields: -1}
 	out := []Goroutine{}
@@ -534,6 +562,13 @@ func (r *rastreador) goroutines(activa int64) []Goroutine {
 			o.Pila = append(o.Pila, m)
 			visto = true
 		}
+		if r.nombres[g.ID] == "" && sistema[g.ID] {
+			// la goroutine del runtime que hace las limpiezas (runtime.AddCleanup)
+			r.nombres[g.ID] = "runtime"
+			if g.GoStatementLoc.Function != nil && strings.Contains(strings.ToLower(g.GoStatementLoc.Function.Name()), "cleanup") {
+				r.nombres[g.ID] = "limpiezas"
+			}
+		}
 		if r.nombres[g.ID] == "" {
 			n := "main"
 			if g.ID != 1 {
@@ -550,9 +585,9 @@ func (r *rastreador) goroutines(activa int64) []Goroutine {
 			}
 			r.nombres[g.ID] = n
 		}
-		o.Nombre = r.nombres[g.ID]
+		o.Nombre, o.Sistema = r.nombres[g.ID], sistema[g.ID]
 		// la que ya no tiene nada del programa en su pila y ya había empezado, ha acabado
-		if !visto && g.ID != activa && o.Estado != "lista" {
+		if !visto && (sistema[g.ID] || g.ID != activa && o.Estado != "lista") {
 			continue
 		}
 		out = append(out, o)

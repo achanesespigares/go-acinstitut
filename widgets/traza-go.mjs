@@ -125,6 +125,13 @@ pre.tc-term .lee{ color:#F2D38A; }
 .tc-fogon b{ font-family:var(--titulo); }
 .tc-turno{ display:inline-block; padding:1px 7px; margin:1px 0; border-radius:10px; background:var(--fondo); border:1px solid var(--fila); font-weight:600; }
 .tc-turno.colado{ border-color:var(--si); color:var(--si); }
+.tc-camara{ margin-bottom:12px; padding:8px 10px; border:2px dashed var(--fila); border-radius:8px; font-size:13px; line-height:1.45; }
+.tc-camara b{ font-family:var(--titulo); }
+.tc-obj{ display:flex; flex-wrap:wrap; gap:2px 8px; margin-top:5px; padding:4px 8px; border-radius:6px; border:1px solid var(--fila); background:var(--fondo); }
+.tc-obj code{ font-weight:600; }
+.tc-obj.basura{ border-color:var(--no); }
+.tc-obj.basura .tc-obj-est{ color:var(--no); font-weight:600; }
+.tc-obj.recogida{ opacity:.55; text-decoration:line-through; }
 .tc-g.marcha{ border-color:var(--si); } .tc-g.espera{ border-color:#C9982F; } .tc-g.mal{ border-color:#A3152E; }
 .tc-g-cab{ display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:7px 10px; background:var(--fondo); font:700 14px/1.25 var(--titulo); }
 .tc-g.marcha .tc-g-cab{ background:var(--sisuave); color:var(--si); } .tc-g.espera .tc-g-cab{ background:#FBF0D5; color:#6B4E00; } .tc-g.mal .tc-g-cab{ background:#F9E4E8; color:#A3152E; }
@@ -190,6 +197,8 @@ const wgEstado = v => { const st = (v.elementos || []).find(e => e.nombre === "s
 let DK = new Map(), SIN_CANDADO = false;
 const esCandado = v => !!v && v.clase === "candado";
 let CTXN = new Map();
+// con config.camara, los slices largos se escriben abreviados: [0 0 0 … ] (1000 en total)
+let CORTO = false;
 const textoCtx = v => v.fondo ? "de fondo: nunca se anula" : (v.anulado ? "anulado: " + v.motivo + (v.propio ? ", con su motivo" : "") : "vivo") + (v.plazo ? " · con plazo" : "") + (v.padre && CTXN.get(v.padre) ? " · hijo de " + CTXN.get(v.padre) : "");
 // ── los valores, en palabras y en bytes ──
 function texto(v) {
@@ -199,7 +208,7 @@ function texto(v) {
   if (esWG(v)) { const e = wgEstado(v); return (e.faltan === 1 ? "falta 1" : "faltan " + e.faltan) + (e.esperan ? " · " + e.esperan + " esperando" : ""); }
   switch (v.clase) {
     case "string": return '"' + (v.texto || "") + '"';
-    case "slice": return v.ptr ? "[" + (v.elementos || []).map(texto).join(" ") + "]" : "nil";
+    case "slice": return !v.ptr ? "nil" : CORTO && v.len > 8 ? "[" + (v.elementos || []).slice(0, 3).map(texto).join(" ") + " … ] (" + v.len + " en total)" : "[" + (v.elementos || []).map(texto).join(" ") + "]";
     case "array": return "[" + (v.elementos || []).map(texto).join(" ") + "]";
     case "mapa": return v.bytes && /^0+$/.test(v.bytes) ? "nil" : "{" + (v.pares || []).map(p => texto(p.clave) + ": " + texto(p.valor)).join(", ") + "}";
     case "struct": return "{" + (v.elementos || []).map(c => c.nombre + ": " + texto(c)).join(", ") + "}";
@@ -268,10 +277,37 @@ function dibuja(el, C, D) {
     (v.elementos || []).forEach(convierte); convierte(v.dentro); (v.pares || []).forEach(q => { convierte(q.clave); convierte(q.valor); }); };
   if (D.pasos) D.pasos.forEach(p => p.goroutines.forEach(g => g.pila.forEach(f => f.variables.forEach(convierte))));
   // el nombre de cada contexto: el de la primera variable que lo guarda
+  const corto = CORTO = !!C.camara;
   const ctxn = CTXN = new Map(); if (D.pasos) D.pasos.forEach(p => p.goroutines.forEach(g => g.pila.forEach(f => f.variables.forEach(v => { if (v.clase === "contexto" && v.ctxid && !CTXN.has(v.ctxid)) CTXN.set(v.ctxid, v.nombre); }))));
   const compila = D.compilacion.ok, pasos = compila ? D.pasos : [], piezas = D.compilacion.piezas;
   const total = compila ? pasos.length + 1 : piezas.length + 1;
   const varias = pasos.some(p => p.goroutines.length > 1);
+  // config.camara (capítulo 22): la cámara, el montón. Lo que se alcanza desde las variables (siguiendo
+  // punteros y slices) está vivo; lo que se veía antes y ya no se alcanza es basura, y desaparece en el
+  // paso que sigue a un runtime.GC(): lo ha recogido el recolector
+  const CAM = [];
+  let descObj = () => "?";
+  if (C.camara) {
+    descObj = v => !v ? "?" : v.clase === "struct" ? v.tipo + " {" + (v.elementos || []).filter(e => e.clase !== "puntero").map(e => e.nombre + ": " + texto(e)).join(", ") + "}" : v.tipo + " " + texto(v);
+    let memo = new Map();
+    pasos.forEach((p, k) => {
+      const vars = new Set(), objs = new Map();
+      p.goroutines.forEach(g => g.pila.forEach(f => f.variables.forEach(v => vars.add(v.dir))));
+      const pon = (dir, desc, quien) => { if (vars.has(dir)) return; const o = objs.get(dir) || { dir, desc, apuntan: [] }; o.apuntan.push(quien); objs.set(dir, o); };
+      const mira = (v, quien, deObj) => { if (!v) return;
+        if (v.clase === "puntero" && v.ptr) { const nuevo = !objs.has(v.ptr); pon(v.ptr, descObj(v.dentro), quien);
+          if (nuevo && v.dentro && v.dentro.clase === "struct") (v.dentro.elementos || []).forEach(e => mira(e, cod(e.nombre) + " de la " + descObj(v.dentro), true)); }
+        else if (v.clase === "slice" && v.ptr && v.cap) pon(v.ptr, "un array de " + v.cap + " " + v.tipo.replace(/^\[\]/, ""), quien + (v.len < v.cap ? " (que solo mira " + v.len + " de sus " + v.cap + ")" : ""));
+        else if (v.clase === "struct" && !deObj) (v.elementos || []).forEach(e => mira(e, quien + "." + e.nombre, false)); };
+      p.goroutines.forEach(g => g.pila.forEach(f => f.variables.forEach(v => mira(v, cod(v.nombre), false))));
+      const gc = k > 0 && /\bruntime\.GC\(\)/.test(lineas[pasos[k - 1].linea - 1]);
+      const lista = [];
+      objs.forEach(o => { memo.set(o.dir, o); lista.push({ ...o, estado: "viva" }); });
+      memo.forEach((o, dir) => { if (!objs.has(dir)) lista.push({ ...o, estado: gc ? "recogida" : "basura" }); });
+      CAM[k] = { lista, gc };
+      if (gc) memo.forEach((o, dir) => { if (!objs.has(dir)) memo.delete(dir); });
+    });
+  }
   const conReloj = compila && (pasos.some(p => p.reloj) || D.fin.reloj);
   if (!compila) q(".tc-caja-mem").style.display = "none";
   q(".tc-mem-tit").textContent = varias ? "Las goroutines" : "Memoria · la pila";
@@ -462,15 +498,21 @@ function dibuja(el, C, D) {
         (m.pendiente ? '<div class="tc-pend"><b>Pendiente, para cuando acabe</b>' + m.pendiente.map(l => esc(pendiente(l))).join("<br>") + "</div>" : "") + "</div>";
     }).join("");
   }
+  function camaraHtml() {
+    const c = CAM[k]; if (!c) return "";
+    return '<div class="tc-camara"><b>La cámara · el montón</b>' + (c.lista.length ? c.lista.map(o => '<div class="tc-obj ' + o.estado + '"><code>' + esc(o.desc) + '</code><span class="tc-obj-est">' +
+      (o.estado === "viva" ? "la " + (o.apuntan.length > 1 ? "apuntan " : "apunta ") + lista(o.apuntan) : o.estado === "basura" ? "basura: no se llega desde ninguna variable" : "recogida") + "</span></div>").join("") : '<div class="tc-vacio">vacía</div>') + "</div>";
+  }
+
   function pintaMemoria(paso, ant, atasco) {
     DIRS = dirsDe(paso);
-    if (!varias) { q(".tc-mem").innerHTML = pilaHtml(paso.goroutines[0], ant && ant.goroutines[0]); return; }
+    if (!varias) { q(".tc-mem").innerHTML = camaraHtml() + pilaHtml(paso.goroutines[0], ant && ant.goroutines[0]); return; }
     const T = conColas ? turnos(paso) : [], Gl = conColas ? paso.global || [] : [];
     const chip = (id, colado) => '<span class="tc-turno' + (colado ? " colado" : "") + '">' + esc((gDe(paso, id) || {}).nombre || "?") + (colado ? " · se ha colado" : "") + "</span>";
     const fogon = !conColas ? "" : '<div class="tc-fogon"><div><b>En el fogón:</b> ' + (atasco ? "nadie" : esc((gDe(paso, paso.g) || {}).nombre || "")) + "</div>" +
       "<div><b>Cola del fogón:</b> " + (T.length ? T.map((id, i) => chip(id, i === 0 && paso.siguiente)).join(" → ") : "vacía") + "</div>" +
       (Gl.length ? "<div><b>Cola general:</b> " + Gl.map(id => chip(id)).join(" → ") + "</div>" : "") + "</div>";
-    q(".tc-mem").innerHTML = fogon + '<div class="tc-gs">' + paso.goroutines.map(g => {
+    q(".tc-mem").innerHTML = fogon + camaraHtml() + '<div class="tc-gs">' + paso.goroutines.map(g => {
       const iT = T.indexOf(g.id), iG = Gl.indexOf(g.id);
       const est = atasco ? "atascada" : g.estado === "marcha" ? "en marcha" : g.estado === "lista" ? (iT >= 0 ? "lista · turno " + (iT + 1) : iG >= 0 ? "lista · en la cola general" : "lista, a la espera de turno") : ESTADOS[g.espera] || "espera";
       return '<div class="tc-g ' + (atasco ? "mal" : g.estado) + '"><div class="tc-g-cab"><span>' + esc(g.nombre) + "</span><span>" + est + '</span></div><div class="tc-g-den">' +
@@ -787,7 +829,7 @@ function dibuja(el, C, D) {
           if (!u || u.ptr !== v.ptr) return;
           if (en(da, v) && !en(DIRS, v)) despues.push(cod(v.nombre) + " sigue apuntando al mismo sitio, pero ahí ya no está " + cod(en(da, v).nombre) + ": es una casilla que se ha quedado atrás.");
           else if (!en(DIRS, v) && u.dentro && v.dentro && v.dentro.clase === "struct" && u.dentro.elementos) { const cs = v.dentro.elementos.filter((e, i) => !esCandado(e) && u.dentro.elementos[i] && texto(u.dentro.elementos[i]) !== texto(e));
-            cs.forEach(e => despues.push(cod(v.nombre + "." + e.nombre) + " pasa a valer " + cod(texto(e)) + ".")); }
+            cs.forEach(e => despues.push(cod(v.nombre + "." + e.nombre) + (C.camara && e.clase === "puntero" && e.ptr && e.dentro ? " pasa a apuntar a " + cod(descObj(e.dentro)) : " pasa a valer " + cod(texto(e))) + ".")); }
           else if (!en(DIRS, v) && u.dentro && v.dentro && texto(u.dentro) !== texto(v.dentro)) despues.push("Cambia el " + cod(v.tipo.replace(/^\*/, "")) + " sin nombre al que apunta " + cod(v.nombre) + ": ahora vale " + cod(texto(v.dentro)) + ".");
         });
         const enLinea = v => new RegExp("\\b" + v.nombre + "\\b").test(lineas[ant.linea - 1]);
@@ -859,7 +901,9 @@ function dibuja(el, C, D) {
     if (!sinDecide && paso.g === ant.g && ahora && ahora.pila.length === quien.pila.length) { const d = decide(ant.linea, paso.linea, quien.pila[0] && quien.pila[0].variables); if (d) x.push(d); }
     if (/^\s*defer\b/.test(lineas[ant.linea - 1]) && ahora && ahora.pila.length === quien.pila.length && !(/\.func\d+$/.test(quien.pila[0].funcion) && /\bfunc\(/.test(lineas[ant.linea - 1]))) x.push(varias ? (d => nombre + (/^func\b/.test(d) ? " deja apuntada la función sin nombre" : " deja apuntado " + cod(d)) + " para cuando acabe " + cod(ahora.pila[0].funcion) + ". Todavía no lo hace.")(lineas[ant.linea - 1].trim().replace(/^defer\s+/, "")) : "No lo hace todavía: lo deja apuntado, para cuando acabe " + cod(ahora.pila[0].funcion) + ".");
     const nacen = paso.goroutines.filter(g => !gDe(ant, g.id)), mueren = ant.goroutines.filter(g => !gDe(paso, g.id));
-    nacen.forEach(g => { x.push(nombre + " pone en marcha otra goroutine, " + cod(g.nombre) + ", y no la espera.");
+    nacen.forEach(g => { if (g.sistema) { const f = g.pila[g.pila.length - 1], args = f ? f.variables.map(v => cod(v.nombre + " = " + texto(v))) : [];
+        return x.push("Entra una goroutine del propio runtime, " + cod(g.nombre) + ": la que hace las limpiezas que se apuntaron con " + cod("runtime.AddCleanup") + "." + (f ? " Llama a " + cod(f.funcion) + (args.length ? " con " + lista(args) : "") + "." : "")); }
+      x.push(nombre + " pone en marcha otra goroutine, " + cod(g.nombre) + ", y no la espera.");
       if (conColas && paso.siguiente === g.id) x.push(ant.siguiente && gDe(paso, ant.siguiente) ? cod(g.nombre) + " se cuela: se pone la primera de la cola del fogón, y " + nomG(paso, ant.siguiente) + ", que iba la primera, pasa al final." : cod(g.nombre) + " se pone la primera de la cola del fogón.");
       else if (conColas && (paso.cola || []).includes(g.id)) x.push(cod(g.nombre) + " se pone al final de la cola del fogón."); });
     // una goroutine que despierta (le llega lo que esperaba) se cuela en la cola
@@ -905,13 +949,30 @@ function dibuja(el, C, D) {
           if (nv.length && /<-|\brange\b/.test(l)) x[x.length - 1] = x[x.length - 1].replace(/\.$/, ", que ya tiene " + lista(nv.map(v => cod(v.nombre + " = " + texto(v)))) + ": lo que le llegó por el canal."); }
       }
     }
+    if (C.camara && CAM[k] && CAM[k - 1]) {
+      const ahora = CAM[k], antes = CAM[k - 1], estabaViva = dir => antes.lista.some(o => o.dir === dir && o.estado === "viva");
+      const nuevas = ahora.lista.filter(o => o.estado !== "viva" && estabaViva(o.dir)).map(o => cod(o.desc));
+      if (ahora.gc) { const tira = ahora.lista.filter(o => o.estado === "recogida").map(o => cod(o.desc)), vivas = ahora.lista.filter(o => o.estado === "viva");
+        x.unshift("Pasa el recolector de basura: empieza por las variables de las pilas, sigue cada flecha y marca todo lo que alcanza. " +
+          (tira.length ? "Lo que se queda sin marcar, lo tira: " + lista(tira) + "." : "No tira nada: todo lo que hay en la cámara se alcanza desde alguna variable.") +
+          (vivas.length && tira.length ? "" : vivas.length ? " " + lista(vivas.map((o, i) => cod(i ? o.desc : mayus(o.desc)))) + " sigue" + (vivas.length > 1 ? "n" : "") + " viv" + (vivas.length > 1 ? "os" : "o") + ": l" + (vivas[0].apuntan.length > 1 ? "o apuntan " : "o apunta ") + lista(vivas[0].apuntan) + "." : "")); }
+      else if (nuevas.length === 1) x.push("Ya no se llega a " + nuevas[0] + " desde ninguna variable: es basura. Sigue en la cámara hasta que pase el recolector.");
+      else if (nuevas.length > 1) x.push("Desde las variables ya no se llega a " + lista(nuevas) + ": son basura" + (ahora.lista.some(o => o.estado === "basura" && o.apuntan.some(a => /\bde la\b/.test(a))) ? ", aunque se apunten entre sí" : "") + ". Siguen en la cámara hasta que pase el recolector.");
+      const ac = lineas[ant.linea - 1].match(/\bruntime\.AddCleanup\(\s*([^,]+?)\s*,\s*(\w+)\s*,\s*(.+?)\s*\)\s*$/);
+      if (ac && ant.g === paso.g) { const G = gDe(paso, paso.g), m = ac[3].match(/^(\w+)\.(\w+)$/), l = ac[3].match(/^len\((\w+)\)$/);
+        const base = m ? varEn(G, m[1]) : l ? varEn(G, l[1]) : null, dentro = base && (base.dentro || base);
+        const val = m && dentro ? (dentro.elementos || []).find(e => e.nombre === m[2]) : null, vale = val ? texto(val) : l && base ? String(base.len) : "";
+        x.push(cod("runtime.AddCleanup") + " apunta una limpieza: cuando el recolector recoja aquello a lo que apunta " + cod(ac[1]) + ", el runtime llamará a " + cod(ac[2]) + " con " + cod(ac[3]) + (vale ? ", que ahora vale " + cod(vale) : "") + "."); }
+      ahora.lista.filter(o => o.estado === "viva" && !antes.lista.some(p => p.dir === o.dir) && /^un array/.test(o.desc) && !/^Aparece/.test(x[0] || ""))
+        .forEach(o => x.push("En la cámara aparece " + cod(o.desc) + ", nuevo: lo apunta " + lista(o.apuntan) + "."));
+    }
     if (!x.length) x.push((varias ? cod(gDe(paso, paso.g).nombre) + " va" : "Va") + " a ejecutar la línea " + paso.linea + ".");
     return x.join(" ");
   }
 
   function pinta() {
     const fin = compila && k === pasos.length, paso = compila ? pasos[Math.min(k, pasos.length - 1)] : null;
-    DK = compila ? DUENOS[Math.min(k, pasos.length - 1)] || new Map() : new Map(); CTXN = ctxn;
+    DK = compila ? DUENOS[Math.min(k, pasos.length - 1)] || new Map() : new Map(); CTXN = ctxn; CORTO = corto;
     const atasco = fin && D.fin.motivo === "atasco";
     if (compila) {
       const otras = !varias || (fin && !atasco) ? [] : paso.goroutines.filter(g => (atasco || g.id !== paso.g) && g.pila.length).map(g => ({ linea: g.pila[0].linea, texto: g.nombre + (g.estado === "espera" || atasco ? " espera" : "") }));

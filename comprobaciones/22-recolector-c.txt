@@ -1,0 +1,8 @@
+$ go run programa.go
+panic: runtime.AddCleanup: ptr is equal to arg, cleanup will never run
+
+goroutine 1 [running]:
+main.main()
+	/tmp/mirar-y-ver-go/programa.go:15 +0x58
+exit status 2
+(código 1)

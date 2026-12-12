@@ -1,0 +1,5 @@
+$ go run programa.go
+ha pasado el recolector: true
+(código 0)
+$ GOGC=off go run programa.go
+ha pasado el recolector: false

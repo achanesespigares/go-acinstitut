@@ -1,0 +1,8 @@
+$ go run programa.go
+caldo guiso
+(código 0)
+$ go build -gcflags=-m -o /dev/null programa.go 2>&1 | grep "&Comanda"
+./programa.go:15:9: &Comanda{...} escapes to heap
+./programa.go:20:17: &Comanda{...} does not escape
+$ go build -gcflags="-m -l" -o /dev/null programa.go 2>&1 | grep "&Comanda"
+./programa.go:15:9: &Comanda{...} escapes to heap

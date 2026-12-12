@@ -49,6 +49,7 @@ project:
     - title: Parte V · Por dentro y como profesional
       children:
         - file: capitulos/21-planificador.md
+        - file: capitulos/22-recolector.md
 site:
   template: book-theme
   # Vuelta al hub (regla hub ↔ satélites de antonychanes.com), como en los otros libros de la colección.
