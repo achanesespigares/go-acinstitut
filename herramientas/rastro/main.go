@@ -62,6 +62,7 @@ type Variable struct {
 	Cerrado   bool       `json:"cerrado,omitempty"` // un canal cerrado con close
 	Fallada   bool       `json:"fallada,omitempty"` // una prueba (*testing.T) que ya ha fallado
 	Saltada   bool       `json:"saltada,omitempty"` // una prueba que se ha saltado con t.Skip
+	Medida    []int64    `json:"medida,omitempty"`  // una medida (*testing.B): b.N, la vuelta de b.Loop y su meta
 }
 
 type Par struct {
@@ -84,6 +85,9 @@ type Goroutine struct {
 	Pila   []Marco `json:"pila"`
 	// una goroutine del runtime que está ejecutando código del programa (capítulo 22)
 	Sistema bool `json:"sistema,omitempty"`
+	// desde el capítulo 25: dónde está su pila [lo, hi), para no confundir con la cámara lo que el
+	// compilador ha dejado en la pila
+	Zona []uint64 `json:"zona,omitempty"`
 }
 
 type Paso struct {
@@ -269,6 +273,29 @@ func (r *rastreador) variable(v api.Variable, hondo int) Variable {
 			}
 			if f := busca(v.Children[0], "skipped"); f != nil {
 				o.Saltada = f.Value == "true"
+			}
+		}
+		return o
+	}
+	// y el b de una medida, *testing.B: su nombre, b.N y por qué vuelta va b.Loop() (vuelta y meta)
+	if conPrueba && v.Type == "*testing.B" {
+		o.Clase, o.Ptr = "banco", uint64(v.Base)
+		if len(v.Children) == 1 {
+			if n := busca(v.Children[0], "name"); n != nil {
+				o.Valor = n.Value
+			}
+			// b.loop.i lleva en sus bits altos las marcas de b.Loop (el reloj parado): fuera
+			num := func(x *api.Variable) int64 {
+				if x == nil {
+					return 0
+				}
+				n, _ := strconv.ParseUint(x.Value, 10, 64)
+				return int64(n & (1<<56 - 1))
+			}
+			o.Medida = []int64{num(busca(v.Children[0], "N")), 0, 0}
+			if l := busca(v.Children[0], "loop"); l != nil {
+				o.Medida[1] = num(busca(*l, "i"))
+				o.Medida[2] = num(busca(*l, "n"))
 			}
 		}
 		return o
@@ -567,8 +594,12 @@ func (r *rastreador) goroutines(activa int64) []Goroutine {
 	sort.Slice(gs, func(i, j int) bool { return gs[i].ID < gs[j].ID })
 	cfg := api.LoadConfig{FollowPointers: true, MaxVariableRecurse: 3, MaxStringLen: 128, MaxArrayValues: 64, MaxStructFields: -1}
 	out := []Goroutine{}
+	var zonas map[int64][]uint64
+	if conZonas {
+		zonas = r.zonas()
+	}
 	for _, g := range gs {
-		o := Goroutine{ID: g.ID, Pila: []Marco{}}
+		o := Goroutine{ID: g.ID, Pila: []Marco{}, Zona: zonas[g.ID]}
 		switch {
 		case g.ID == activa:
 			o.Estado = "marcha"
@@ -642,7 +673,7 @@ func (r *rastreador) goroutines(activa int64) []Goroutine {
 		if r.nombres[g.ID] == "" && conPrueba && len(o.Pila) > 0 {
 			// una prueba se llama como su t: TestTabla, o TestTabla/cero para una subprueba
 			for _, v := range o.Pila[len(o.Pila)-1].Variables {
-				if v.Clase == "prueba" && v.Valor != "" {
+				if (v.Clase == "prueba" || v.Clase == "banco") && v.Valor != "" {
 					r.nombres[g.ID] = v.Valor
 				}
 			}
@@ -784,6 +815,37 @@ var conColas = os.Getenv("RASTRO_COLAS") != ""
 
 // desde el capítulo 23 (paquetes y módulos), también las variables del paquete y lo que pasa antes de main
 var conPaquete = os.Getenv("RASTRO_PAQUETE") != ""
+
+// desde el capítulo 25, cada goroutine lleva los límites de su pila (runtime.allgs: g.stack)
+var conZonas = os.Getenv("RASTRO_ZONAS") != ""
+
+func (r *rastreador) zonas() map[int64][]uint64 {
+	z := map[int64][]uint64{}
+	v, err := r.cl.EvalVariable(api.EvalScope{GoroutineID: -1}, "runtime.allgs",
+		api.LoadConfig{FollowPointers: true, MaxVariableRecurse: 2, MaxStructFields: -1, MaxArrayValues: 400})
+	if err != nil {
+		return z
+	}
+	num := func(x *api.Variable) uint64 {
+		if x == nil {
+			return 0
+		}
+		n, _ := strconv.ParseUint(x.Value, 10, 64)
+		return n
+	}
+	for _, p := range v.Children {
+		if len(p.Children) != 1 {
+			continue
+		}
+		g := p.Children[0]
+		id, st := busca(g, "goid"), busca(g, "stack")
+		if id == nil || st == nil {
+			continue
+		}
+		z[int64(num(id))] = []uint64{num(busca(*st, "lo")), num(busca(*st, "hi"))}
+	}
+	return z
+}
 
 func main() {
 	if len(os.Args) < 5 {

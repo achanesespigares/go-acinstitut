@@ -1,0 +1,28 @@
+$ go run programa.go
+Reservas y bytes por vuelta (go test -bench . -benchmem):
+  Abrevia             0 B/op     0 allocs/op
+  AbreviaLetras       0 B/op     0 allocs/op
+  ConSitio         1792 B/op     1 allocs/op
+  Ticket          46848 B/op   100 allocs/op
+  TicketBuilder    1912 B/op     8 allocs/op
+  SinSitio hace entre 6 y 8 reservas por vuelta: true
+  SinSitio pide más del doble de bytes que ConSitio: true
+
+Reservas con testing.AllocsPerRun(100, …):
+  ConSitio 1, Ticket 100, TicketBuilder 8
+
+Comparaciones (lo que cambia de una máquina a otra no se escribe):
+  AbreviaLetras tarda más de 10 veces lo que Abrevia: true
+  SinSitio tarda más de 1,5 veces lo que ConSitio: true
+  Ticket con += tarda más de 5 veces lo que TicketBuilder: true
+
+go test -gcflags=-m (solo las líneas de Propina en las funciones de rendimiento):
+  ./cocina_test.go:71:10: inlining call to Propina
+  ./cocina_test.go:78:10: inlining call to Propina
+  ./cocina.go:15:19: ([]rune)(plato) does not escape
+  ./cocina.go:19:22: string(letras[:3]) escapes to heap
+
+Perfil del Ticket con +=:
+  runtime.concatstrings está en más del 90 % de las muestras (cum): true
+  aparece el recolector entre las 40 primeras: true
+(código 0)

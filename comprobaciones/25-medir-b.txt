@@ -1,0 +1,39 @@
+$ go run programa.go
+Ejercicio 1
+$ (en cocina) go test -run=^$ -bench ^Benchmark(Loop|N)$ -benchtime=5x -cpu=1
+  BenchmarkLoop 	       5	… ns/op
+  BenchmarkN    	       5	… ns/op
+  llamadas: b.Loop, cuenta := 95 1 veces y Propina 5; b.N, cuenta := 95 2 veces y Propina 6
+
+Ejercicio 2
+$ (en llenar) go run -gcflags=-N -l .
+arrays distintos: 6 capacidad final: 32
+reservas en el montón (AllocsPerRun): 6
+$ (en llenar) go run .
+arrays distintos: 5 capacidad final: 32
+reservas en el montón (AllocsPerRun): 4
+
+Ejercicio 3
+  Abrevia("piña colada") = "pi\xc3"; AbreviaLetras("piña colada") = "piñ"
+$ (en cocina) go test -run=^$ -bench Piña -benchmem -cpu=1 -benchtime=1000x
+  BenchmarkAbreviaPiña        	    1000	… ns/op	       0 B/op	       0 allocs/op
+  BenchmarkAbreviaLetrasPiña  	    1000	… ns/op	       0 B/op	       0 allocs/op
+$ (en cocina) go test -run=^$ -bench Piña -cpu=1 -benchtime=0.5s
+  la de letras tarda más de 10 veces lo que la de bytes: true
+
+Ejercicio 4
+  el ticket final ocupa 890 bytes; con += se copian 44495 en total, unas 50 veces el ticket
+$ (en cocina) go test -run=^$ -bench ^BenchmarkTicketLoop$ -benchmem -cpu=1 -benchtime=1000x
+  BenchmarkTicketLoop 	    1000	… ns/op	   46848 B/op	     100 allocs/op
+
+Ejercicio 5 (las dos versiones arregladas, con tres vueltas)
+$ (en cocina) go test -run=^$ -bench ^BenchmarkTicket(Reset|Loop)$ -benchtime=3x -cpu=1
+  BenchmarkTicketReset 	       3	… ns/op
+  BenchmarkTicketLoop  	       3	… ns/op
+
+Ejercicio 6
+  strings.Builder: 8 reservas; con t.Grow(1000): 1
+
+Ejercicio 8
+  con un umbral de 0,05, de cada 100 comparaciones de versiones iguales dan «diferencia», de media: 5
+(código 0)

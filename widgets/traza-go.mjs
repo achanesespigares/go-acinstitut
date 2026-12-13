@@ -207,6 +207,7 @@ function texto(v) {
   if (!v) return "?";
   if (v.clase === "contexto") return textoCtx(v);
   if (v.clase === "prueba" && !v.valor) return "…";
+  if (v.clase === "banco") { const [n, i, meta] = v.medida || [0, 0, 0]; return (v.valor || "") + " · b.N = " + n + (meta ? " · b.Loop: vuelta " + i + " de " + meta : ""); }
   if (v.clase === "prueba") return v.valor + (v.saltada ? " · saltada" : v.fallada ? " · ha fallado" : " · sin fallos");
   if (esCandado(v)) return SIN_CANDADO ? "…" : (v.cerrado ? "cerrado" + (DK.get(v.dir) ? " · lo tiene " + DK.get(v.dir) : "") : "abierto") + (v.esperan ? " · " + v.esperan + " esperando" : "");
   if (esWG(v)) { const e = wgEstado(v); return (e.faltan === 1 ? "falta 1" : "faltan " + e.faltan) + (e.esperan ? " · " + e.esperan + " esperando" : ""); }
@@ -297,7 +298,9 @@ function dibuja(el, C, D) {
     pasos.forEach((p, k) => {
       const vars = new Set(), objs = new Map();
       p.goroutines.forEach(g => g.pila.forEach(f => f.variables.forEach(v => vars.add(v.dir))));
-      const pon = (dir, desc, quien) => { if (vars.has(dir)) return; const o = objs.get(dir) || { dir, desc, apuntan: [] }; o.apuntan.push(quien); objs.set(dir, o); };
+      // desde el capítulo 25 las goroutines traen los límites de su pila: lo que está ahí no está en la cámara
+      const zonas = p.goroutines.map(g => g.zona).filter(Boolean), enPila = dir => zonas.some(([lo, hi]) => dir >= lo && dir < hi);
+      const pon = (dir, desc, quien) => { if (vars.has(dir) || enPila(dir)) return; const o = objs.get(dir) || { dir, desc, apuntan: [] }; o.apuntan.push(quien); objs.set(dir, o); };
       const mira = (v, quien, deObj) => { if (!v) return;
         if (v.clase === "puntero" && v.ptr) { const nuevo = !objs.has(v.ptr); pon(v.ptr, descObj(v.dentro), quien);
           if (nuevo && v.dentro && v.dentro.clase === "struct") (v.dentro.elementos || []).forEach(e => mira(e, cod(e.nombre) + " de la " + descObj(v.dentro), true)); }
@@ -325,7 +328,7 @@ function dibuja(el, C, D) {
   // desde el capítulo 24: un archivo de pruebas, que se ejecuta con go test
   const conPrueba = !!D.prueba;
   const FATAL = /\bt\.(Fatal|Fatalf|FailNow|Skip|Skipf|SkipNow)\(/, RUN = /\bt\.Run\(/;
-  const tDe = G => { const f = G && G.pila[G.pila.length - 1]; return f && f.variables.find(v => v.clase === "prueba"); };
+  const tDe = G => { const f = G && G.pila[G.pila.length - 1]; return f && f.variables.find(v => v.clase === "prueba" || v.clase === "banco"); };
   const resultado = G => { const t = tDe(G); return t && t.saltada ? "se ha saltado" : t && t.fallada ? "con fallos: " + cod("--- FAIL") : "sin fallar: " + cod("--- PASS"); };
   const nomG = (p, id, q) => cod(((gDe(p, id) || (q && gDe(q, id))) || {}).nombre || "?");
   const turnos = p => [...(p.siguiente ? [p.siguiente] : []), ...(p.cola || [])];
@@ -603,6 +606,8 @@ function dibuja(el, C, D) {
     }
     const paso = pasos[k];
     if (paso) DIRS = dirsDe(paso);
+    if (k === 0 && conPrueba && tDe(gDe(paso, paso.g)) && tDe(gDe(paso, paso.g)).clase === "banco") { const G = gDe(paso, paso.g), b = tDe(G);
+      return cod("go test -bench") + " ha compilado el archivo y lo pone en marcha. El paquete " + cod("testing") + " busca las funciones que empiezan por " + cod("Benchmark") + " y llama a " + cod(G.nombre) + ", en una goroutine para ella sola, con " + cod(b.nombre) + ", un " + cod("*testing.B") + ": el cronómetro. De momento, " + cod("b.N = " + b.medida[0]) + ". Va a ejecutar la línea " + paso.linea + "."; }
     if (k === 0 && conPrueba) { const G = gDe(paso, paso.g);
       return cod("go test") + " ha compilado el archivo con sus pruebas, y lo pone en marcha. No hay " + cod("main") + " tuyo: el paquete " + cod("testing") + " busca las funciones que empiezan por " + cod("Test") + " y llama a la primera, " + cod(G.nombre) + ", en una goroutine para ella sola. Le da " + cod("t") + ", un " + cod("*testing.T") + ": por ahí se le cuenta si algo falla. Escribe " + enseña(paso.escribe || "") + ", y va a ejecutar la línea " + paso.linea + "."; }
     if (k === 0) { const f0 = paso.goroutines[0].pila.map(f => f.funcion), pq = conPaquete ? paso.paquete || [] : [], son = lista(pq.map(v => cod(v.nombre + " = " + texto(v))));
@@ -643,10 +648,17 @@ function dibuja(el, C, D) {
         if (D.fin.motivo === "panico" && varias && quien.nombre !== "main" && ant.goroutines.some(g => g.nombre === "main" && g.pila.some(f => f.pendiente && f.pendiente.length))) x.push("El " + cod("defer") + " de " + cod("main") + ", con su " + cod("recover") + ", no llega a hacerse: el pánico es de " + nombre + ", no de " + cod("main") + ", y un " + cod("recover") + " solo para los pánicos de su propia goroutine.");
         return x.join(" "); }
     } else if (escribe && conPrueba && !paso) { /* lo que se escribe al acabar lo cuenta el final de las pruebas */ }
+    else if (escribe && conPrueba && /^goos: /.test(escribe)) { const n = (escribe.match(/^(Benchmark\S*)/m) || [])[1];
+      x.push(cod("testing") + " escribe dónde se mide: el sistema (" + cod("goos") + "), el procesador (" + cod("goarch") + " y " + cod("cpu") + ")" + (n ? ", y el nombre, " + cod(n) + ". Las vueltas y el tiempo los escribirá en la misma línea, al acabar" : "") + "."); }
     else if (escribe && conPrueba && /^\s+\S+\.go:\d+: /.test(escribe)) x.push("Se escribe " + enseña(escribe.trim()) + ".");
     else if (escribe && (!D.fin.motivo || paso || D.fin.motivo === "acaba")) x.push(varias ? nombre + " escribe " + enseña(escribe) + "." : "El programa escribe " + enseña(escribe) + ".");
     if (conPrueba && FATAL.test(lineas[ant.linea - 1])) { const f = lineas[ant.linea - 1].trim().replace(/\(.*$/, ""), salta = /Skip/.test(f);
       x.push(cod(f) + (salta ? " apunta que la prueba se salta" : " apunta que la prueba ha fallado") + (/Now$/.test(f) ? "" : ", escribe el mensaje") + " y <b>la corta ahí</b>: llama a " + cod("runtime.Goexit") + ", que acaba la goroutine de la prueba sin dejar que siga. Lo que queda de " + cod(quien.pila[0].funcion) + " no se ejecuta; sus " + cod("defer") + ", sí."); }
+    if (!paso && conPrueba && D.fin.motivo === "acaba" && tDe(quien) && tDe(quien).clase === "banco") {
+      const b = tDe(quien), antes = /^goos: /.test(D.fin.escribe || ""), l0 = (D.pasos.map(p => p.escribe || "").join("") + (D.fin.escribe || "")).split("\n").find(l => /^Benchmark/.test(l)),
+        linea = l0 && (/ns\/op/.test(l0) ? l0 : l0 + "\t… ns/op");
+      return cod(quien.nombre) + " ha acabado, con " + cod("b.N = " + b.medida[0]) + ". " + cod("testing") + (antes ? " escribe dónde se ha medido y la línea de la medida" : " acaba la línea de la medida") + (linea ? ", " + cod(linea.replace(/\s+/g, " ")) : "") + ": el nombre, las vueltas y lo que tardó cada una, de media. Aquí no lo sabe: el reloj del visualizador no corre, y en tu ordenador saldría otro número cada vez. Las medidas de verdad están en el texto. Acaba con " + cod("PASS") + ", y " + cod("go test") + " añade la línea del paquete.";
+    }
     if (!paso && conPrueba && D.fin.motivo === "acaba") {
       const ok = !D.fin.codigo;
       const lineasFin = (D.fin.escribe || "").split("\n").filter(l => /^\s*--- /.test(l)).map(l => l.trim());
@@ -917,6 +929,11 @@ function dibuja(el, C, D) {
             if (dice.length) return x.push(dice.join(" "));
           }
           if (v.clase === "string" && aqui && u && u.ptr !== v.ptr && /\+/.test(lineas[ant.linea - 1])) return x.push("Un texto no se puede cambiar: " + cod("+") + " hace uno nuevo, de " + v.len + " bytes, en otro sitio, y " + cod(v.nombre) + " pasa a mirar ahí: " + cod(texto(v)) + ".");
+          if (v.clase === "banco" && u) { const [n0, i0, m0] = u.medida || [0, 0, 0], [n1, i1, m1] = v.medida || [0, 0, 0];
+            if (i1 === 1 && i0 === 0) return x.push(cod("b.Loop()") + " se llama por primera vez: pone el cronómetro a cero (lo de antes del " + cod("for") + " no cuenta) y se fija una meta de " + m1 + " vueltas. Devuelve " + cod("true") + ": primera vuelta.");
+            if (i1 > i0) return x.push(cod("b.Loop()") + " devuelve " + cod("true") + ": vuelta " + i1 + " de " + m1 + ".");
+            if (n1 !== n0 && m1) return x.push(cod("b.Loop()") + " ha llegado a la meta: para el cronómetro, apunta en " + cod("b.N") + " las vueltas que ha dado, " + n1 + ", y devuelve " + cod("false") + ": se acaba el " + cod("for") + ".");
+            return; }
           if (v.clase === "prueba" && u && !u.fallada && v.fallada && /\bt\.(Error|Errorf|Fail)\(/.test(lineas[ant.linea - 1])) return x.push("Es lo que escribe " + cod(lineas[ant.linea - 1].trim().replace(/\(.*$/, "")) + ", con el archivo y la línea, y además apunta en " + cod(v.nombre) + " que la prueba ha fallado. Pero no la para: " + cod(b.funcion) + " sigue.");
           if (v.clase === "prueba") return;
           if (v.clase === "slice" && !aqui) return x.push("Y también cambia " + cod(v.nombre) + ", porque mira el mismo array: ahora es " + cod(texto(v)) + ".");
@@ -951,8 +968,12 @@ function dibuja(el, C, D) {
     if (!sinDecide && paso.g === ant.g && ahora && ahora.pila.length === quien.pila.length) { const d = decide(ant.linea, paso.linea, quien.pila[0] && quien.pila[0].variables); if (d) x.push(d); }
     if (/^\s*defer\b/.test(lineas[ant.linea - 1]) && ahora && ahora.pila.length === quien.pila.length && !(/\.func\d+$/.test(quien.pila[0].funcion) && /\bfunc\(/.test(lineas[ant.linea - 1]))) x.push(varias ? (d => nombre + (/^func\b/.test(d) ? " deja apuntada la función sin nombre" : " deja apuntado " + cod(d)) + " para cuando acabe " + cod(ahora.pila[0].funcion) + ". Todavía no lo hace.")(lineas[ant.linea - 1].trim().replace(/^defer\s+/, "")) : "No lo hace todavía: lo deja apuntado, para cuando acabe " + cod(ahora.pila[0].funcion) + ".");
     const nacen = paso.goroutines.filter(g => !gDe(ant, g.id)), mueren = ant.goroutines.filter(g => !gDe(paso, g.id));
+    // con b.N, primero acaba la pasada de tanteo y después testing llama otra vez a la función
+    const pasada = g => conPrueba && tDe(g) && tDe(g).clase === "banco";
+    mueren.filter(pasada).forEach(g => x.push("Acaba la pasada de " + cod(g.nombre) + " con " + cod("b.N = " + tDe(g).medida[0]) + "."));
     nacen.forEach(g => { if (g.sistema) { const f = g.pila[g.pila.length - 1], args = f ? f.variables.map(v => cod(v.nombre + " = " + texto(v))) : [];
         return x.push("Entra una goroutine del propio runtime, " + cod(g.nombre) + ": la que hace las limpiezas que se apuntaron con " + cod("runtime.AddCleanup") + "." + (f ? " Llama a " + cod(f.funcion) + (args.length ? " con " + lista(args) : "") + "." : "")); }
+      if (conPrueba && tDe(g) && tDe(g).clase === "banco") return x.push(cod("testing") + " vuelve a llamar a " + cod(g.nombre) + " desde el principio, en otra goroutine, y ahora con " + cod("b.N = " + tDe(g).medida[0]) + ": ya sabe lo que tarda una vuelta, y calcula cuántas caben.");
       if (conPrueba) return x.push(RUN.test(lineas[ant.linea - 1]) ? cod("t.Run") + " pone en marcha la subprueba " + cod(g.nombre) + " en una goroutine para ella sola, con su propio " + cod("t") + ", y " + nombre + " se queda esperando a que acabe." :
         cod("testing") + " llama a la siguiente prueba, " + cod(g.nombre) + ", en otra goroutine.");
       x.push(nombre + " pone en marcha otra goroutine, " + cod(g.nombre) + ", y no la espera.");
@@ -963,7 +984,7 @@ function dibuja(el, C, D) {
       if (a && a.estado === "espera") x.push("Como acaba de despertar, " + nomG(paso, paso.siguiente) + " se cuela: se pone la primera de la cola del fogón."); }
     const salto = paso.reloj > (ant.reloj || 0) ? "Nadie tiene nada que hacer hasta que el reloj llega a " + segundos(paso.reloj) + "." : "";
     if (salto && paso.g === ant.g) x.push((varias && /\btime\.Sleep\(/.test(lineas[ant.linea - 1]) ? nombre + " se echa a dormir. " : "") + salto);
-    mueren.forEach(g => x.push(conPrueba ? (g.nombre.includes("/") ? "La subprueba " : "La prueba ") + cod(g.nombre) + " ha acabado, " + resultado(g) + "." +
+    mueren.filter(g => !pasada(g)).forEach(g => x.push(conPrueba ? (g.nombre.includes("/") ? "La subprueba " : "La prueba ") + cod(g.nombre) + " ha acabado, " + resultado(g) + "." +
       (g.nombre.includes("/") && gDe(paso, paso.g) && gDe(ant, paso.g) && gDe(ant, paso.g).estado === "espera" ? " " + cod(gDe(paso, paso.g).nombre) + " deja de esperar y sigue." : "") : cod(g.nombre) + " ha acabado."));
     (() => { const todos = p => { const m = new Map(); p.goroutines.forEach(g => g.pila.forEach(f => f.variables.forEach(v => { if (esWG(v) && !m.has(v.dir)) m.set(v.dir, { v, f: f.funcion }); }))); return m; };
       const a = todos(ant), b = todos(paso);
@@ -1010,7 +1031,12 @@ function dibuja(el, C, D) {
           (tira.length ? "Lo que se queda sin marcar, lo tira: " + lista(tira) + "." : "No tira nada: todo lo que hay en la cámara se alcanza desde alguna variable.") +
           (vivas.length && tira.length ? "" : vivas.length ? " " + lista(vivas.map((o, i) => cod(i ? o.desc : mayus(o.desc)))) + " sigue" + (vivas.length > 1 ? "n" : "") + " viv" + (vivas.length > 1 ? "os" : "o") + ": l" + (vivas[0].apuntan.length > 1 ? "o apuntan " : "o apunta ") + lista(vivas[0].apuntan) + "." : "")); }
       else if (nuevas.length === 1) x.push("Ya no se llega a " + nuevas[0] + " desde ninguna variable: es basura. Sigue en la cámara hasta que pase el recolector.");
-      else if (nuevas.length > 1) x.push("Desde las variables ya no se llega a " + lista(nuevas) + ": son basura" + (ahora.lista.some(o => o.estado === "basura" && o.apuntan.some(a => /\bde la\b/.test(a))) ? ", aunque se apunten entre sí" : "") + ". Siguen en la cámara hasta que pase el recolector.");
+      // desde el capítulo 25: un slice que aparece con su array en la pila (make con un tamaño que el compilador sabe)
+      const G = gDe(paso, paso.g), A = gDe(ant, paso.g);
+      if (G && G.zona && /\bmake\(/.test(lineas[ant.linea - 1])) (G.pila[0] ? G.pila[0].variables : []).forEach(v => {
+        if (v.clase === "slice" && v.ptr && v.cap && v.ptr >= G.zona[0] && v.ptr < G.zona[1] && !(A && A.pila[0] && A.pila[0].variables.some(u => u.dir === v.dir)))
+          x.push(cod("make") + " reserva sitio para " + v.cap + " en un array que se queda en la pila de " + cod(G.pila[0].funcion) + ": " + cod(v.nombre) + " no sale de la función y el compilador sabe el tamaño, así que no hace falta ir a la cámara."); });
+      if (!ahora.gc && nuevas.length > 1) x.push("Desde las variables ya no se llega a " + lista(nuevas) + ": son basura" + (ahora.lista.some(o => o.estado === "basura" && o.apuntan.some(a => /\bde la\b/.test(a))) ? ", aunque se apunten entre sí" : "") + ". Siguen en la cámara hasta que pase el recolector.");
       const ac = lineas[ant.linea - 1].match(/\bruntime\.AddCleanup\(\s*([^,]+?)\s*,\s*(\w+)\s*,\s*(.+?)\s*\)\s*$/);
       if (ac && ant.g === paso.g) { const G = gDe(paso, paso.g), m = ac[3].match(/^(\w+)\.(\w+)$/), l = ac[3].match(/^len\((\w+)\)$/);
         const base = m ? varEn(G, m[1]) : l ? varEn(G, l[1]) : null, dentro = base && (base.dentro || base);
