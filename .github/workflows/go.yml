@@ -2,7 +2,8 @@
 #   1. saca de los capítulos los programas con visualizador (herramientas/extraer.py),
 #   2. los ejecuta, los traza con Delve (herramientas/trazar.py) y ejecuta las comprobaciones de
 #      cada capítulo (herramientas/comprobar.py),
-#   3. falla si algo no coincide con lo guardado en el repositorio.
+#   3. falla si algo no coincide con lo guardado en el repositorio,
+#   4. compara el laboratorio con el libro (herramientas/lab_conformidad.py).
 # Lo que genera Go queda como artefacto «go» del trabajo, para guardarlo si cambia.
 name: Comprobación con Go
 on:
@@ -31,6 +32,12 @@ jobs:
           go version
           python3 herramientas/trazar.py
           python3 herramientas/comprobar.py
+      - name: El laboratorio, comparado con el libro
+        run: |
+          python3 herramientas/lab_ejemplos.py
+          git diff --exit-code lab/ejemplos.json || { echo "::error::lab/ejemplos.json no está al día con los capítulos"; exit 1; }
+          python3 herramientas/lab_conformidad.py
+          git diff --exit-code lab/conformidad.json || { echo "::error::la conformidad del laboratorio ha cambiado: guarda lab/conformidad.json"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

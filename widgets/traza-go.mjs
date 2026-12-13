@@ -1095,3 +1095,5 @@ function dibuja(el, C, D) {
   pinta();
 }
 export default { render };
+// el laboratorio (widgets/laboratorio.mjs) dibuja con lo mismo lo que vuelve del Go Playground
+export { dibuja };
