@@ -13,38 +13,37 @@ Elige un ejemplo del libro o escribe el tuyo, y pulsa **Ejecutar**. No se instal
 {"config":{"ejemplo":"15-goroutines-3"}}
 ```
 
-El programa no se ejecuta en tu navegador. Viaja al [Go Playground](https://go.dev/play/), el Go en línea del propio proyecto Go, y allí lo compila y lo ejecuta el Go de verdad: hoy, **Go 1.27.5**, el mismo de este libro. La versión sale en la etiqueta del visualizador.
+Todo pasa en tu navegador. La primera vez que pulsas **Ejecutar**, la página descarga **Go entero**: el compilador y el enlazador de verdad, los mismos de `go build`, convertidos a WebAssembly, que es el lenguaje de máquina de los navegadores, y la biblioteca estándar ya compilada. Son unos **22 MB**, que el navegador guarda para las siguientes veces. Desde ese momento, tu programa no sale de tu ordenador: se compila aquí, en unos segundos, y se ejecuta aquí. Es **Go 1.27.5**, el mismo de este libro. La versión sale en la etiqueta del visualizador.
 
-Pero antes de mandarlo, el laboratorio le pone un **aviso** delante de cada instrucción, en la misma línea, para que los números de línea no cambien. Cuando el programa llega a un aviso, el aviso le pregunta a Go por todas las goroutines: en qué estado está cada una (en marcha, lista o esperando, y a qué) y en qué línea va cada una de sus funciones. Lo apunta en lo que escribe el programa, y sigue. Al volver, el laboratorio separa esas fotos de lo que escribe tu programa, las pone en fila y las dibuja con el visualizador de los capítulos.
+Pero antes de compilarlo, el laboratorio le pone un **aviso** delante de cada instrucción, en la misma línea, para que los números de línea no cambien. Cuando el programa llega a un aviso, el aviso le pregunta a Go por todas las goroutines: en qué estado está cada una (en marcha, lista o esperando, y a qué) y en qué línea va cada una de sus funciones. Lo apunta en lo que escribe el programa, y sigue. Al acabar, el laboratorio separa esas fotos de lo que escribe tu programa, las pone en fila y las dibuja con el visualizador de los capítulos.
 
-Dos cosas más, para que se vea como en el libro:
+En el navegador, Go no se ejecuta en Linux sino en WebAssembly. El laboratorio le cambia tres cosas para que se porte como en tu ordenador y como en el libro:
 
-- El Playground tiene un **reloj de mentira**, el mismo del libro: un `time.Sleep(3 * time.Second)` no espera tres segundos, el reloj salta. Por eso los tiempos del visualizador salen exactos.
-- El laboratorio le pide a Go **un solo fogón** (`runtime.GOMAXPROCS(1)`, capítulo 21): una goroutine en marcha cada vez, como en los capítulos. Si tu programa pregunta cuántos fogones hay, le dirá 1.
+- Un **reloj de mentira**, el mismo del libro: un `time.Sleep(3 * time.Second)` no espera tres segundos, el reloj salta. Por eso los tiempos salen exactos y el programa acaba al momento.
+- **Un solo fogón** (`runtime.GOMAXPROCS(1)`, capítulo 21): una goroutine en marcha cada vez, como en los capítulos. En WebAssembly no hay otra opción.
+- Los **turnos**, como en Linux: la goroutine que se acaba de lanzar se cuela (la de `runnext`, capítulo 21), y escribir en la pantalla no le cede el turno a otra.
 
-Lo que no tiene el laboratorio es la **memoria**: las variables, los bytes, la cámara del capítulo 22. Para mirar dentro de la memoria hace falta Delve, el depurador, y Delve solo puede ejecutar el programa en tu ordenador. Las trazas de los capítulos se hicieron así. Aquí ves las goroutines, las líneas, el reloj y lo que se escribe.
+Lo que no tiene el laboratorio es la **memoria**: las variables, los bytes, la cámara del capítulo 22. Para mirar dentro de la memoria hace falta Delve, el depurador, y Delve solo funciona en tu ordenador. Las trazas de los capítulos se hicieron así. Aquí ves las goroutines, las líneas, el reloj y lo que se escribe.
 
-Para saber si el laboratorio cuenta lo mismo que el libro, se comprueba con todos los programas de los capítulos. Cada uno se ejecuta con los avisos, como aquí, y se compara con su traza de Delve. La cifra de hoy está debajo del visualizador. La salida, el final y el reloj tienen que salir siempre iguales. Los pasos, casi siempre. Cuando no, casi siempre es porque las goroutines se turnan en otro orden: en los capítulos 1 a 20, el libro reparte los turnos por orden de llegada, y el Go de verdad deja colarse a la última que llega, la de `runnext` del capítulo 21.
+Para saber si el laboratorio cuenta lo mismo que el libro, se comprueba con todos los programas de los capítulos. Cada uno se compila y se ejecuta como aquí, con los avisos, y se compara con su traza de Delve. La cifra de hoy está debajo del visualizador. La salida, el final y el reloj tienen que salir siempre iguales. Los pasos, casi siempre. Cuando no, casi siempre es porque las goroutines se turnan en otro orden: en los capítulos 1 a 20, el libro reparte los turnos por orden de llegada, y el Go de verdad deja colarse a la última que llega.
 
 Los botones hacen lo mismo que en tu ordenador:
 
 | Botón | En tu ordenador | Qué hace |
 |---|---|---|
 | **Ejecutar** | `go run programa.go` | Compila y ejecuta. Si no compila, recorres los errores, como en los capítulos. |
-| **Formatear** | `gofmt -w programa.go` | Escribe el programa como lo escribe todo el mundo en Go, con tabuladores. |
+| **Formatear** | `gofmt -w programa.go` | Escribe el programa como lo escribe todo el mundo en Go, con tabuladores. También va en tu navegador. |
 | **Volver al ejemplo** | | Deshace tus cambios y deja el ejemplo como estaba. |
 
-El Playground pone límites, para que nadie lo use mal y siempre haya sitio para todos. Tu programa tiene unos pocos segundos de verdad, poca memoria y ninguna conexión a internet. Y los avisos lo hacen más lento: si pasa de 3000 pasos, se dibujan los 3000 primeros, y la salida entera. Desde esta página, además, no puede leer lo que escribes con el teclado ni un archivo. Por eso no están en la lista los ejemplos que leen el *Quijote* (capítulo 26), el chat de verdad con su red (capítulo 27) ni las pruebas de `go test` (capítulo 24).
+El laboratorio tiene sus límites. Si tu programa tarda más de diez segundos de verdad en acabar, lo para: los avisos lo hacen más lento, y un bucle que no acaba dejaría la página esperando para siempre. Si pasa de 3000 pasos, se dibujan los 3000 primeros, y la salida entera. No hay red ni archivos, y tampoco teclado. Y no está toda la biblioteca estándar, sino los paquetes que más se usan: `fmt`, `strings`, `strconv`, `sort`, `slices`, `maps`, `math`, `math/big`, `math/rand`, `time`, `sync`, `context`, `errors`, `regexp`, `encoding/json`, `unicode/utf8`, `bufio`, `container/heap`… Si usas otro, el laboratorio te lo dice.
 
-:::{note} Tu programa sale de tu ordenador
-Para ejecutarlo, el laboratorio lo manda a los servidores del proyecto Go, que pueden guardarlo un tiempo en su caché. No escribas en él nada privado. El programa en el que trabajas se queda guardado en tu navegador, para la próxima vez.
-:::
+Por eso no están en la lista los ejemplos que leen el *Quijote* (capítulo 26), el chat de verdad con su red (capítulo 27) ni las pruebas de `go test` (capítulo 24).
 
 ## 2 · En el Playground
 
-Para trabajar allí con todo, usa el enlace que hay al lado de los botones, **Ábrelo en el Go Playground**. Guarda tu programa en el Playground y lo abre con su propio enlace, que puedes compartir.
+El [Go Playground](https://go.dev/play/) es el Go en línea del propio proyecto Go: tu programa se compila y se ejecuta en sus servidores. Para llevar allí el tuyo, usa el enlace que hay al lado de los botones, **Ábrelo en el Go Playground**. Es lo único del laboratorio que sale de tu ordenador: guarda tu programa en el Playground y lo abre con su propio enlace, que puedes compartir.
 
-Allí tienes también la versión de Go en desarrollo y la anterior, `go vet`, las pruebas (un programa con `func TestX` se ejecuta como `go test`) y varios archivos en un mismo programa. Y tu programa se ejecuta con todos los fogones, sin el `GOMAXPROCS(1)` del laboratorio. Lo que no tiene es el visualizador.
+Allí tienes también la versión de Go en desarrollo y la anterior, toda la biblioteca estándar, `go vet`, las pruebas (un programa con `func TestX` se ejecuta como `go test`) y varios archivos en un mismo programa. Y tu programa se ejecuta en Linux, con varios fogones. Lo que no tiene es el visualizador.
 
 ## 3 · En tu ordenador
 

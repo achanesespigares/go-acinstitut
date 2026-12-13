@@ -45,11 +45,10 @@ jobs:
           cache: false
       - name: El laboratorio
         run: |
-          # el instrumentador, compilado a WebAssembly, y lo que carga el laboratorio, en /lab/
-          # (MyST publica los widgets con otro nombre, así que el laboratorio los busca ahí)
-          mkdir -p _build/html/lab
-          (cd lab/instrumenta && GOOS=js GOARCH=wasm go build -trimpath -ldflags=-s -o ../../_build/html/lab/instrumenta.wasm .)
-          cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" lab/traza.mjs lab/ejemplos.json lab/conformidad.json widgets/traza-go.mjs _build/html/lab/
+          # Go en el navegador (compilador, enlazador, estándar para js/wasm, instrumentador) y lo que
+          # carga el laboratorio, en /lab/ (MyST publica los widgets con otro nombre)
+          python3 herramientas/lab_navegador.py _build/html/lab
+          cp lab/traza.mjs lab/ejemplos.json lab/conformidad.json widgets/traza-go.mjs _build/html/lab/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./_build/html

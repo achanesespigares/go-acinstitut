@@ -94,8 +94,8 @@ func main() {
 
 Tienes tres formas, y las tres usan el Go de verdad:
 
-- **En el [laboratorio](laboratorio.md) de este libro**: escribes tu programa y lo ves por dentro, con sus goroutines, en el mismo visualizador de los capítulos.
-- **En el navegador, sin instalar nada**: el [Go Playground](https://go.dev/play/), la página oficial para probar Go. Necesitas conexión: el programa se ejecuta en su servidor. El laboratorio también lo usa.
+- **En el [laboratorio](laboratorio.md) de este libro**: escribes tu programa y lo ves por dentro, con sus goroutines, en el mismo visualizador de los capítulos. Go se descarga a tu navegador y todo pasa ahí.
+- **En el navegador, sin instalar nada**: el [Go Playground](https://go.dev/play/), la página oficial para probar Go. Necesitas conexión: el programa se ejecuta en su servidor.
 - **En tu ordenador**: instala Go desde [go.dev](https://go.dev/doc/install).
 
 ## Comprobado con Go de verdad

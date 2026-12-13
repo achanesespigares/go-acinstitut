@@ -1,13 +1,14 @@
-// traza.mjs · del Go Playground a una traza del libro (AC Institut)
+// traza.mjs · de lo que escribe el programa a una traza del libro (AC Institut)
 //
-// El laboratorio manda al Playground el programa del lector con un aviso antes de cada instrucción
+// El laboratorio ejecuta el programa del lector con un aviso antes de cada instrucción
 // (lab/instrumenta). Cada aviso escribe, entre los bytes 0x1E y 0x1F, una foto de las goroutines:
 //   id,estado,función@línea;función@línea|id,estado,…   (la primera, la que está en marcha)
-// El Playground devuelve lo escrito en eventos {Message, Kind, Delay}, con el reloj de mentira de
-// su caja de arena (Delay, en nanosegundos, desde el evento anterior que adelantó el reloj).
+// Lo escrito llega en eventos {Message, Kind, Delay}, con el reloj de mentira (Delay, en
+// nanosegundos, desde el evento anterior que adelantó el reloj): la forma del /compile del Go
+// Playground, que es la que da lab/navegador/obrador.mjs.
 // Aquí se convierte todo en lo mismo que escribe herramientas/trazar.py: codigo, compilacion,
-// ejecucion, fin y pasos (cada uno con g, linea, reloj, goroutines y escribe). Sin variables: el
-// Playground no deja mirar dentro de la memoria.
+// ejecucion, fin y pasos (cada uno con g, linea, reloj, goroutines y escribe). Sin variables: los
+// avisos no miran dentro de la memoria.
 
 const ESPERAS = [
   [/^chan receive/, "recibir"], [/^chan send/, "entregar"], [/^select/, "select"], [/^sleep$/, "duerme"],
@@ -132,7 +133,7 @@ export function traza(codigo, respuesta) {
   const fin = { motivo, codigo: status };
   if (Math.round(reloj)) fin.reloj = Math.round(reloj);
   if (pend) fin.escribe = pend;
-  // en el Playground el programa se llama prog.go; en el libro, programa.go
+  // en el laboratorio el programa se llama prog.go; en el libro, programa.go
   errores = errores.replace(/\/tmp\/sandbox\d*\/prog\.go:/g, "/tmp/programa.go:").replace(/\S*\/prog\.go:/g, "programa.go:");
   return {
     codigo, compilacion: { orden: "go run programa.go", mensajes: "", piezas: [], ok: true },

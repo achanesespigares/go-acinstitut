@@ -1,12 +1,15 @@
 // laboratorio.mjs · el laboratorio de Go (AC Institut · anywidget)
-// El lector escribe un programa (o elige uno del libro) y pulsa Ejecutar. El laboratorio le pone un
-// aviso antes de cada instrucción (lab/instrumenta, compilado a WebAssembly), lo manda al Go
-// Playground, y con lo que vuelve monta una traza como las del libro (lab/traza.mjs) y la dibuja
-// con el mismo visualizador de los capítulos (traza-go.mjs). Si no compila, manda el programa tal
-// cual, para que los errores sean los de Go y no los de los avisos.
+// El lector escribe un programa (o elige uno del libro) y pulsa Ejecutar. Todo pasa en su navegador,
+// en un Web Worker (lab/navegador/trabajador.mjs): el instrumentador le pone un aviso antes de cada
+// instrucción, el compilador y el enlazador de Go (en WebAssembly) lo compilan, y se ejecuta con un
+// reloj de mentira. Con lo que escribe se monta una traza como las del libro (lab/traza.mjs) y se
+// dibuja con el mismo visualizador de los capítulos (traza-go.mjs). Si no compila, se compila sin
+// los avisos, para que los errores sean los de Go.
 // Todo lo que carga está en /lab/ (el despliegue lo copia ahí: MyST publica los widgets con otro nombre).
+// Al Go Playground solo se va si el lector pulsa «Ábrelo en el Go Playground».
 const PLAY = "https://play.golang.org";
 const LAB = "/lab/";
+const LIMITE = 10000;   // ms que puede tardar un programa en ejecutarse, de verdad
 const ESTILOS = `
 .lab{ --acento:#7A1F36; --fila:#D4D4D4; --fondo:#F4F4F4; --banda:#6B6B6B; --tinta:#111;
   --titulo:"Montserrat","Helvetica Neue",Arial,sans-serif; --texto:"Arimo","Liberation Sans",Arial,sans-serif;
@@ -35,33 +38,32 @@ pre.lab-term{ margin:0; padding:10px 12px; font:400 13px/1.4 var(--mono); backgr
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const NUEVO = 'package main\n\nimport "fmt"\n\nfunc main() {\n\tfmt.Println("Hola, laboratorio")\n}\n';
 
-let instrumentador = null;
-function cargaInstrumentador() {
-  if (instrumentador) return instrumentador;
-  instrumentador = new Promise((bien, mal) => {
-    const s = document.createElement("script");
-    s.src = LAB + "wasm_exec.js";
-    s.onerror = () => mal(new Error("wasm_exec.js"));
-    s.onload = async () => {
-      try {
-        const go = new globalThis.Go(), r = await fetch(LAB + "instrumenta.wasm");
-        const { instance } = WebAssembly.instantiateStreaming && /wasm/.test(r.headers.get("content-type") || "")
-          ? await WebAssembly.instantiateStreaming(r, go.importObject)
-          : await WebAssembly.instantiate(await r.arrayBuffer(), go.importObject);
-        go.run(instance);
-        bien(globalThis.goInstrumenta);
-      } catch (e) { mal(e); }
+// el trabajador: uno para toda la página; si un programa no acaba, se para y se crea otro
+let trab = null, pide = 0;
+const espera = new Map();
+let alAviso = () => {};
+function trabajador() {
+  if (trab) return trab;
+  trab = new Promise((bien, mal) => {
+    const w = new Worker(LAB + "trabajador.mjs", { type: "module" });
+    w.onmessage = ({ data: m }) => {
+      if (m.tipo === "listo") bien(w);
+      else if (m.tipo === "aviso") alAviso(m);
+      else if (espera.has(m.id)) { const [ok, ko] = espera.get(m.id); espera.delete(m.id); m.tipo === "error" ? ko(new Error(m.mensaje)) : ok(m); }
     };
-    document.head.appendChild(s);
+    w.onerror = e => { e.preventDefault(); mal(new Error(e.message || "el laboratorio no ha podido arrancar")); trab = null; };
   });
-  instrumentador.catch(() => { instrumentador = null; });
-  return instrumentador;
+  return trab;
 }
-
-async function compila(cuerpo) {
-  const r = await fetch(PLAY + "/compile", { method: "POST", body: new URLSearchParams({ version: "2", body: cuerpo, withVet: "false" }) });
-  if (!r.ok) throw new Error("el Playground ha contestado " + r.status);
-  return r.json();
+function para() {
+  if (trab) trab.then(w => w.terminate()).catch(() => {});
+  trab = null;
+  for (const [, ko] of espera.values()) ko(new Error("parado"));
+  espera.clear();
+}
+async function manda(tipo, codigo) {
+  const w = await trabajador(), id = ++pide;
+  return new Promise((ok, ko) => { espera.set(id, [ok, ko]); w.postMessage({ id, tipo, codigo }); });
 }
 
 async function render({ model, el }) {
@@ -75,13 +77,14 @@ async function render({ model, el }) {
     <div class="lab-sale"></div>
     <p class="lab-nota lab-conf"></p></div>`;
   const q = s => el.querySelector(s), ta = q("textarea"), sel = q("select"), estado = q(".lab-estado"), sale = q(".lab-sale");
-  const [{ dibuja }, { traza, sinCompilar }, E, conf] = await Promise.all([
+  const [{ dibuja }, { traza, sinCompilar }, E, conf, ver] = await Promise.all([
     import(LAB + "traza-go.mjs"), import(LAB + "traza.mjs"),
-    fetch(LAB + "ejemplos.json").then(r => r.json()), fetch(LAB + "conformidad.json").then(r => r.json()).catch(() => null)]);
+    fetch(LAB + "ejemplos.json").then(r => r.json()), fetch(LAB + "conformidad.json").then(r => r.json()).catch(() => null),
+    fetch(LAB + "version.json").then(r => r.json()).catch(() => ({}))]);
   const porId = new Map();
   sel.innerHTML = '<option value="">Un programa nuevo</option>' + E.capitulos.map(c => '<optgroup label="' + esc(+c.capitulo + " · " + c.titulo) + '">' +
     c.ejemplos.map((x, i) => { porId.set(x.id, x); return '<option value="' + x.id + '">' + esc((x.titulo || "Ejemplo " + (i + 1)) + (x.compila ? "" : " (no compila)")) + "</option>"; }).join("") + "</optgroup>").join("");
-  if (conf) q(".lab-conf").innerHTML = "Comprobado con los " + conf.programas + " programas del libro que el Playground puede ejecutar: de los " + conf.ejecutan +
+  if (conf) q(".lab-conf").innerHTML = "Comprobado con los " + conf.programas + " programas del libro que el laboratorio puede ejecutar: de los " + conf.ejecutan +
     " que compilan, la salida, cómo acaban y el reloj salen igual que en los capítulos en " + Math.min(conf.salidaIgual, conf.finIgual, conf.relojIgual) +
     ", y los pasos, idénticos en " + conf.pasosIguales + " (en los demás, sobre todo, las goroutines se turnan en otro orden; el capítulo 21 cuenta por qué). De los " +
     conf.noCompilan + " que no compilan, los errores salen igual en " + conf.erroresIguales + ".";
@@ -114,52 +117,44 @@ async function render({ model, el }) {
   const mandos = [...el.querySelectorAll(".lab-mandos button")];
   const ocupado = si => mandos.forEach(b => { b.disabled = si; });
   const dice = (t, mal) => { estado.textContent = t; estado.classList.toggle("mal", !!mal); };
-  let version = "";
+  const MB = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0).replace(".", ",");
+  const FASES = { compilando: "Compilando…", enlazando: "Enlazando…", ejecutando: "Ejecutando…", preparando: "Preparando el compilador…" };
+  let reloj = null;
+  alAviso = m => {
+    if (m.fase === "descargando") dice("Descargando Go a tu navegador (" + MB(m.cargado) + " de " + MB(m.total) + " MB). Solo la primera vez…");
+    else if (FASES[m.fase]) dice(FASES[m.fase]);
+    if (m.fase === "ejecutando" && !reloj) reloj = setTimeout(para, LIMITE);
+  };
+  const etiqueta = "Go " + (ver.go || "").replace(/^go/, "") + " · en tu navegador";
 
   q(".ejecuta").addEventListener("click", async () => {
     const codigo = ta.value, x = porId.get(sel.value);
-    ocupado(true); sale.innerHTML = "";
+    ocupado(true); sale.innerHTML = ""; dice("Preparando…");
     try {
-      dice("Preparando el programa…");
-      let instr = null;
-      try { const r = (await cargaInstrumentador())(codigo); if (r && r.codigo) instr = r.codigo; }
-      catch (e) { dice("No se ha podido cargar el laboratorio (" + e.message + "). Se manda el programa sin avisos.", true); }
-      dice("Enviándolo al Go Playground…");
-      if (!version) fetch(PLAY + "/version").then(r => r.json()).then(v => { version = v.Version || ""; }).catch(() => {});
-      let res = await compila(instr || codigo);
-      const config = { titulo: x ? x.titulo : "Tu programa", etiqueta: "Go Playground" + (version ? " · " + version : ""), traduce: E.traduce };
-      if (res.Errors) {
-        const deCompilar = /(^|\n)\.?\/?prog\.go:\d+/.test(res.Errors) || /package name must be main/.test(res.Errors);
-        if (!deCompilar) {
-          dice(/timeout|too long/i.test(res.Errors) ? "El Playground lo ha parado: tardaba demasiado (deja unos segundos de verdad, y los avisos del laboratorio lo hacen más lento). Prueba con menos vueltas." : "El Playground no ha podido ejecutarlo: " + res.Errors.trim(), true);
-          return;
-        }
-        if (instr) res = await compila(codigo);
-        if (res.Errors) {
-          dice(""); dibuja(sale, config, sinCompilar(codigo, res.Errors)); return;
-        }
-        // compila sin los avisos, pero no con ellos: un fallo del laboratorio. Se enseña la salida
+      const { res, conAvisos } = await manda("ejecuta", codigo);
+      const config = { titulo: x ? x.titulo : "Tu programa", etiqueta, traduce: E.traduce };
+      if (res.Errors) { dice(""); dibuja(sale, config, sinCompilar(codigo, res.Errors)); return; }
+      if (!conAvisos) {
         dice("El laboratorio no ha sabido ponerle los avisos a este programa, así que no hay pasos. Esto es lo que escribe:", true);
         sale.innerHTML = '<pre class="lab-term">' + esc((res.Events || []).map(e => e.Message).join("")) + "</pre>";
         return;
       }
-      if (!instr) { sale.innerHTML = '<pre class="lab-term">' + esc((res.Events || []).map(e => e.Message).join("")) + "</pre>"; dice("Sin avisos no hay pasos: esto es lo que escribe."); return; }
       const D = traza(codigo, res);
-      if (!D.pasos.length && D.fin.motivo === "acaba") dice("El programa no tiene pasos que enseñar.");
-      else dice(D.cortado ? "Tiene más de 3000 pasos: se dibujan los 3000 primeros, y la salida entera." : "");
+      dice(D.cortado ? "Tiene más de 3000 pasos: se dibujan los 3000 primeros, y la salida entera." : res.Cortada ? "Escribe demasiado: se ha guardado el primer par de megas." : "");
       dibuja(sale, config, D);
     } catch (e) {
-      dice("No se ha podido llegar al Go Playground (" + e.message + "). Prueba otra vez en un momento, o ábrelo allí con el enlace.", true);
-    } finally { ocupado(false); }
+      if (e.message === "parado") dice("Lo he parado: llevaba más de " + LIMITE / 1000 + " segundos de verdad sin acabar. ¿Hay un bucle que no termina? Los avisos del laboratorio también lo hacen más lento: prueba con menos vueltas.", true);
+      else dice("El laboratorio no ha podido ejecutarlo (" + e.message + "). Prueba a recargar la página, o ábrelo en el Go Playground con el enlace.", true);
+    } finally { clearTimeout(reloj); reloj = null; ocupado(false); }
   });
 
   q(".formatea").addEventListener("click", async () => {
-    ocupado(true); dice("Formateando en el Go Playground…");
+    ocupado(true); dice("Formateando…");
     try {
-      const r = await (await fetch(PLAY + "/fmt", { method: "POST", body: new URLSearchParams({ body: ta.value, imports: "true" }) })).json();
-      if (r.Error) dice("No se puede formatear: " + r.Error.replace(/prog\.go:/g, "línea "), true);
-      else { pon(r.Body, sel.value); dice("Formateado, como lo deja gofmt."); }
-    } catch (e) { dice("No se ha podido llegar al Go Playground (" + e.message + ").", true); }
+      const r = await manda("formatea", ta.value);
+      if (r.error) dice("No se puede formatear: " + r.error.replace(/^(\d+):(\d+):/, "línea $1, columna $2:"), true);
+      else { pon(r.codigo, sel.value); dice("Formateado, como lo deja gofmt."); }
+    } catch (e) { dice("No se ha podido formatear (" + e.message + ").", true); }
     finally { ocupado(false); }
   });
 
