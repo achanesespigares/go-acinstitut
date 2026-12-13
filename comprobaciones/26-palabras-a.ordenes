@@ -1,0 +1,3 @@
+sha256sum quijote.txt
+python3 -c 'from collections import Counter; texto = open("quijote.txt", encoding="utf-8").read(); palabras = "".join(c.lower() if c.isalpha() else " " for c in texto).split(); cuenta = Counter(palabras); print(len(palabras), "palabras,", len(cuenta), "distintas"); [print(f"{n:7d} {p}") for p, n in cuenta.most_common(10)]' > python.txt && go run programa.go | diff - python.txt && echo "Go y Python escriben lo mismo"
+mv quijote.txt otro.txt && go run programa.go; mv otro.txt quijote.txt

@@ -134,6 +134,11 @@ def prepara(fuente):
         shutil.rmtree(RUTA)
     RUTA.mkdir(parents=True)
     shutil.copy(fuente, RUTA / ("programa_test.go" if es_prueba(fuente) else "programa.go"))
+    # desde el capítulo 26: los textos que nombra el programa (quijote.txt), a su lado
+    texto = pathlib.Path(fuente).read_text(encoding="utf-8")
+    for t in sorted((RAIZ / "textos").glob("*.txt")):
+        if t.name in texto:
+            shutil.copy(t, RUTA / t.name)
 
 
 def limpia_prueba(t):

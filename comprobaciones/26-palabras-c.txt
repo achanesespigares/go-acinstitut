@@ -1,0 +1,7 @@
+$ go run programa.go
+$ go run -race .
+  acaba mal: true
+  se rompe por la carrera (WARNING: DATA RACE o concurrent map writes): true
+$ go vet .
+  go vet no dice nada: true
+(código 0)

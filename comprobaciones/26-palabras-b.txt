@@ -1,0 +1,27 @@
+$ go run programa.go
+Con la lista: 383633 palabras, 22943 distintas
+Con el iterador, lo mismo: true
+Con 1 pliegos, lo mismo: true
+Con 2 pliegos, lo mismo: true
+Con 3 pliegos, lo mismo: true
+Con 4 pliegos, lo mismo: true
+Con 8 pliegos, lo mismo: true
+Con un mapa y candado, lo mismo: true
+
+El libro: 2168288 bytes; la mitad, 1084144 ; el corte bueno, 1084148
+Alrededor de la mitad: "ue puede c" | "aber en\npe"
+Cortando en la mitad justa: 383634 palabras, 22944 distintas ; c: 1 de más, aber: 1 de más
+Con 3 pliegos: un tercio, 722762 → corte en 722766 ; dos tercios, 1445525 → corte en 1445530
+
+Ejercicio 2: 2241 2174 286 207 0
+Ejercicio 3: salen una vez 11151 ; la más larga bienintencionadamente 21 letras, 21 bytes
+Ejercicio 5 (Zipf), puesto × veces: 1·20769(que)=20769 2·18410(de)=36820 10·4752(se)=47520 100·388(mis)=38800 1000·36(obligado)=36000
+Ejercicio 6: sin RuneStart, el corte de "la ñora cabe" en 4 cae en 4: "la \xc3" | "\xb1ora cabe", y se cuenta map[cabe:1 la:1 ora:1]
+
+Medidas:
+  la lista pide más de 5 veces la memoria del iterador: true
+  la lista pide más de 20 MB por vuelta: true
+  el iterador tarda menos que la lista: true
+  dos pliegos tardan menos que uno: true
+  un mapa con candado y dos goroutines tarda más que dos pliegos: true
+(código 0)
