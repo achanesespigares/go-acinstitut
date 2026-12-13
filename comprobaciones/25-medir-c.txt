@@ -1,0 +1,10 @@
+$ go run programa.go
+Con cgo, go run escribe: "10\n9\n" (error: <nil>)
+Sin cgo: package programa: build constraints exclude all Go files in …/programa
+El ejecutable se enlaza de forma dinámica: true ; con libc: true
+
+El precio de cruzar (lo que cambia de una máquina a otra no se escribe):
+  llamar a C tarda más de 10 veces lo que una llamada de Go: true
+  con un texto (CString y free) tarda más que sin él: true
+  -benchmem no ve la memoria de C: true true
+(código 0)

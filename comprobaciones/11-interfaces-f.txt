@@ -1,0 +1,9 @@
+$ go run programa.go
+0 pedido
+1 en cocina
+2 Estado(2)
+7 Estado(7)
+main.Estado true 3
+(código 0)
+$ go vet programa.go && echo "go vet: nada"
+go vet: nada

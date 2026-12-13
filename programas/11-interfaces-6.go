@@ -2,25 +2,26 @@ package main
 
 import "fmt"
 
-type Cobrable interface {
-	Precio() int
-}
+type Estado int
 
-type Plato struct {
-	Nombre string
-	Euros  int
-}
+const (
+	Pedido Estado = iota
+	EnCocina
+	Servido
+)
 
-func (p *Plato) Precio() int {
-	return p.Euros
-}
-
-func buscar(nombre string) *Plato {
-	return nil
+func (e Estado) String() string {
+	switch e {
+	case Pedido:
+		return "pedido"
+	case EnCocina:
+		return "en cocina"
+	}
+	return fmt.Sprintf("Estado(%d)", int(e))
 }
 
 func main() {
-	p := buscar("pulpo")
-	var c Cobrable = p
-	fmt.Println(p == nil, c == nil)
+	for _, e := range []Estado{Pedido, EnCocina, Servido} {
+		fmt.Println(int(e), e)
+	}
 }

@@ -278,9 +278,62 @@ Para preguntar por un solo tipo está `b, ok := cosas[0].(Bebida)`. Lo de dentro
 
 Pero si un programa pregunta mucho qué hay dentro, quizá le falte un método en la interfaz. Lo bueno de `total` es que no tiene que preguntar nada.
 
+### 6 · Opciones numeradas: `iota`
+
+:::{tip} Predice
+Una comanda puede estar pedida, en cocina o servida. A `String` le falta el caso `Servido`. ¿Compila? ¿Qué escribe con las tres?
+:::
+
+```go
+package main
+
+import "fmt"
+
+type Estado int
+
+const (
+	Pedido Estado = iota
+	EnCocina
+	Servido
+)
+
+func (e Estado) String() string {
+	switch e {
+	case Pedido:
+		return "pedido"
+	case EnCocina:
+		return "en cocina"
+	}
+	return fmt.Sprintf("Estado(%d)", int(e))
+}
+
+func main() {
+	for _, e := range []Estado{Pedido, EnCocina, Servido} {
+		fmt.Println(int(e), e)
+	}
+}
+```
+
+```{anywidget} ../widgets/traza-go.mjs
+{"archivo":"datos/trazas/11-interfaces-6.json","config":{"etiqueta":"iota","idea":"Tres opciones con número, y un switch al que le falta una.","titulo":"La comanda, ¿por dónde va?","notas":{"16":"No es `EnCocina`. Y el `switch` no tiene más casos: se acaba sin entrar en ninguno, y `String` sigue en la línea de después. Nadie avisa de que falta `Servido`."}}}
+```
+
+Compila sin una queja, y escribe `0 pedido`, `1 en cocina` y `2 Estado(2)`: el estado `Servido` se cuela por el `switch` sin caso y llega a la última línea.
+
+Muchos lenguajes tienen un tipo para «una de estas opciones y ninguna más» (un tipo suma: el `enum` de Rust o de Swift). Go no lo tiene. Lo que hace es **numerar** las opciones. `type Estado int` es un tipo nuevo, con un `int` dentro. En un bloque `const`, `iota` vale 0 en la primera línea, 1 en la segunda, 2 en la tercera…, y las líneas que no dicen nada repiten lo de arriba: `EnCocina` es `Estado = iota` con `iota` = 1. Y con el método `String`, `fmt.Println` escribe el nombre y no el número (el apartado 3).
+
+Pero un `Estado` sigue siendo un número. Nada impide escribir `Estado(7)`, que no es ninguna de las tres. Y nadie avisa si a un `switch` le falta una: ni el compilador ni `go vet`. En Rust, un `match` al que le falta un caso no compila (el error `E0004`). En Go hay que pedírselo a una herramienta de fuera de la biblioteca estándar, como [`exhaustive`](https://github.com/nishanths/exhaustive) (v0.18.0, comprobada al escribir este apartado):
+
+```text
+$ exhaustive ./...
+main.go:14:2: missing cases in expression switch: Servido
+```
+
+Dos costumbres ayudan. Un `default` que haga ruido (que escriba `Estado(7)`, como aquí, o que entre en pánico) hace visible lo que no debería pasar. Y el método `String` de un tipo con muchas opciones no se escribe a mano: lo genera [`stringer`](https://pkg.go.dev/golang.org/x/tools/cmd/stringer), con `//go:generate stringer -type=Estado`.
+
 ::::{div}
 :class: afondo
-### 6 · Una interfaz que no es `nil`
+### 7 · Una interfaz que no es `nil`
 
 :::{tip} Predice
 `p` es `nil`, y `c` guarda `p`. ¿`c == nil`?
@@ -316,14 +369,14 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/11-interfaces-6.json","config":{"etiqueta":"nil","idea":"Mira la primera mitad de c: ¿es cero?","titulo":"El pulpo que no hay"}}
+{"archivo":"datos/trazas/11-interfaces-7.json","config":{"etiqueta":"nil","idea":"Mira la primera mitad de c: ¿es cero?","titulo":"El pulpo que no hay"}}
 ```
 
 Escribe `true false`. `c` guarda un puntero que vale `nil`, pero sabe de qué tipo es: `*Plato`. Su primera mitad no es cero, y una interfaz solo es `nil` si sus dos mitades lo son. Es una de las trampas más conocidas de Go, y tiene su propia entrada en [las preguntas frecuentes](https://go.dev/doc/faq#nil_error). Si se llamara a `c.Precio()`, el programa entraría en pánico dentro de `Precio`, al leer `p.Euros`.
 
 La regla práctica: si una función devuelve una interfaz y no tiene nada que devolver, que devuelva `nil` a secas, no un puntero `nil`.
 
-### 7 · Lo que el compilador ya no ve
+### 8 · Lo que el compilador ya no ve
 
 ```go
 package main
@@ -339,7 +392,7 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/11-interfaces-7.json","config":{"etiqueta":"pánico","idea":"En el capítulo 8, un slice como clave no compilaba. ¿Y ahora?","titulo":"La comanda que no cabe en la libreta"}}
+{"archivo":"datos/trazas/11-interfaces-8.json","config":{"etiqueta":"pánico","idea":"En el capítulo 8, un slice como clave no compilaba. ¿Y ahora?","titulo":"La comanda que no cabe en la libreta"}}
 ```
 
 En el capítulo 8, `map[[]string]int` no compilaba: un slice no se puede comparar, y no puede ser clave. Con `map[any]int`, la clave es un `any`, y un `any` sí se puede comparar. El compilador no sabe qué habrá dentro, y lo deja pasar. Lo descubre el programa al ejecutarse, y entra en pánico: `hash of unhashable type []string`.
@@ -358,6 +411,7 @@ Es el precio de `any`: lo que antes comprobaba el compilador pasa a comprobarse 
 | Si no lo cumple | no compila | falla al ejecutar, al llamarlo | no compila |
 | Cosas distintas en una lista | `[]Cobrable` | una lista cualquiera | `Vec<Box<dyn Cobrable>>` |
 | Preguntar qué hay dentro | `c.(Bebida)`, `switch x.(type)` | `isinstance(c, Bebida)` | casi nunca se hace |
+| Una opción de varias | constantes con `iota`; nadie avisa si falta un caso | `enum.Enum` y `match`; nadie avisa al ejecutar | `enum` y `match`; si falta un caso, no compila (`E0004`) |
 
 Comprobado con Go 1.27, Python 3.13 y Rust 1.97. En Python, una silla en la cuenta da `'Silla' object has no attribute 'precio'` solo cuando le toca cobrarla; en Go y en Rust ni se llega a ejecutar.
 :::
@@ -413,7 +467,7 @@ En el capítulo 7, `strconv.Atoi("4z")` devolvía dos cosas: un número y algo d
    }
    ```
 
-   (Con el `Plato` del apartado 6, que tiene `Precio` en `*Plato`.)
+   (Con el `Plato` del apartado 7, que tiene `Precio` en `*Plato`.)
 
 8. **Lo que ocupa.** Con el `Plato` del apartado 1, ¿qué escribe? Compruébalo.
 

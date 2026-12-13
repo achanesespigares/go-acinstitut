@@ -304,6 +304,62 @@ Antes de `b.Loop`, para evitarlo, se guardaba el resultado en una variable del p
 La lección vale para cualquier lenguaje con optimizador (en el libro de C, el capítulo 21): una medida demasiado buena para ser verdad suele ser una medida de nada.
 ::::
 
+::::{div}
+:class: afondo
+### 9 · Cruzar a C: cgo
+
+:::{tip} Predice
+Una propina calculada en C, llamada desde Go. ¿Cuánto cuesta la llamada, comparada con la misma cuenta en Go?
+:::
+
+Go puede llamar a funciones de C, y para eso está **cgo**. El código C va en un comentario justo encima de `import "C"`, y lo que se declara ahí aparece en Go como si fuera de un paquete llamado `C`:
+
+```go
+package main
+
+/*
+#include <stdlib.h>
+#include <string.h>
+
+int propina(int cuenta) {
+	return (cuenta + 5) / 10;
+}
+
+size_t letras(const char *s) {
+	return strlen(s);
+}
+*/
+import "C"
+
+import (
+	"fmt"
+	"unsafe"
+)
+
+func main() {
+	fmt.Println(C.propina(C.int(95)))
+	plato := C.CString("croquetas")
+	defer C.free(unsafe.Pointer(plato))
+	fmt.Println(C.letras(plato))
+}
+```
+
+Escribe `10` y `9`. Hacen falta un compilador de C (`gcc`) y `CGO_ENABLED=1`, que es lo que hay por omisión si Go encuentra uno. Con `CGO_ENABLED=0`, el archivo no se compila: `build constraints exclude all Go files`. Los tipos no son los de Go: un `int` de C es `C.int`, y un texto de C es un puntero a bytes acabado en cero (capítulo 7 del libro de C). Por eso `C.CString` **copia** el texto a memoria de C, reservada con `malloc`, que el recolector de Go no ve: hay que liberarla a mano con `C.free`. Si se olvida, se pierde. Y el ejecutable ya no lleva todo dentro, como el táper del capítulo 1: `file` dice que está enlazado de forma dinámica (*dynamically linked*), con la biblioteca de C del sistema.
+
+¿Y el precio de cruzar? Con funciones de rendimiento, en este ordenador:
+
+```text
+Go-2           0.5300n ± 4%    (Propina en Go: el compilador la mete en el bucle)
+GoSinMeter-2    1.063n ± 1%    (la misma, con //go:noinline: una llamada de verdad)
+C-2             26.61n ± 1%    (C.propina)
+CTexto-2        91.67n ± 1%    (C.CString, C.letras y C.free)
+```
+
+Llamar a C cuesta unas **25 veces** lo que una llamada de Go que no se mete en el bucle, y medio centenar si se mete. La cuenta es la misma; lo que cuesta es **cruzar**. Una goroutine tiene una pila pequeña que crece (capítulo 21), y C no sabe nada de eso: antes de entrar, Go cambia a la pila del hilo del sistema y avisa al planificador de que esa goroutine se va a un sitio del que no sabe cuándo volverá, como en una llamada al sistema. Al volver, lo contrario. Y el compilador de Go no puede meter dentro una función de C. Con un texto, además, la copia, el `malloc` y el `free`. `-benchmem` dice `0 B/op` en las cuatro: la memoria de C no la cuenta, porque no es de Go.
+
+Por eso cgo merece la pena para hacer en C **mucho** trabajo de una vez (una biblioteca que ya existe: SQLite, una de imágenes, una de cálculo), y no para llamar a C un millón de veces con trabajos pequeños. Y por eso en Go se escribe casi todo en Go, aunque haya en C una versión más rápida.
+::::
+
 :::{admonition} La misma idea en tres lenguajes
 :class: seealso
 | | Go | Python | Rust |
@@ -314,6 +370,7 @@ La lección vale para cualquier lenguaje con optimizador (en el libro de C, el c
 | Reservas | `-benchmem` | `tracemalloc` | nada dentro: un contador o una herramienta |
 | Comparar | `-count=10` y `benchstat` | a mano | `criterion` compara con la medida anterior |
 | Dónde se va el tiempo | `-cpuprofile` y `go tool pprof` | `cProfile` | `perf`, `valgrind`… de fuera |
+| Llamar a C | cgo: `import "C"`, y cada llamada cuesta cruzar | `ctypes`, o una extensión escrita en C | `extern "C"`, y llamar es `unsafe`; cruzar casi no cuesta |
 
 Comprobado con Go 1.27, Python 3.13 y Rust 1.97.
 :::

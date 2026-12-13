@@ -1,0 +1,1 @@
+go vet programa.go && echo "go vet: nada"
