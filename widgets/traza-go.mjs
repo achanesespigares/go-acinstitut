@@ -198,7 +198,7 @@ const wgEstado = v => { const st = (v.elementos || []).find(e => e.nombre === "s
 // DK: de quién es cada candado cerrado en el paso que se enseña (dirección → goroutine); SIN_CANDADO lo calla
 let DK = new Map(), SIN_CANDADO = false;
 const esCandado = v => !!v && v.clase === "candado";
-let CTXN = new Map();
+let CTXN = new Map(), CANALN = null;
 // con config.camara, los slices largos se escriben abreviados: [0 0 0 … ] (1000 en total)
 let CORTO = false;
 const textoCtx = v => v.fondo ? "de fondo: nunca se anula" : (v.anulado ? "anulado: " + v.motivo + (v.propio ? ", con su motivo" : "") : "vivo") + (v.plazo ? " · con plazo" : "") + (v.padre && CTXN.get(v.padre) ? " · hijo de " + CTXN.get(v.padre) : "");
@@ -220,7 +220,8 @@ function texto(v) {
     case "puntero": return v.ptr ? hex(v.ptr) : "nil";
     case "interfaz": { const m = mensajeDe(v); return m !== null ? '"' + m + '"' : !v.dentro ? "nil" : v.dentro.clase === "puntero" && v.dentro.ptr ? "&" + (v.dentro.dentro ? texto(v.dentro.dentro) : "…") : texto(v.dentro); }
     case "tipado": return v.valor;
-    case "canal": return (!v.ptr ? "nil" : v.cap ? "canal con " + v.len + " de " + v.cap : "canal de mano en mano") + (v.cerrado ? " · cerrado" : "");
+    case "canal": if (v.ptr && CANALN && CANALN.has(v.ptr)) return CANALN.get(v.ptr) + (v.cerrado ? " · cerrado" : "");
+      return (!v.ptr ? "nil" : v.cap ? "canal con " + v.len + " de " + v.cap : "canal de mano en mano") + (v.cerrado ? " · cerrado" : "");
     case "funcion": return !v.valor ? "nil" : v.valor + (v.elementos && v.elementos.length ? " {" + v.elementos.map(e => e.nombre + ": " + texto(e)).join(", ") + "}" : "");
     case "puntero-a": return v.valor;
     case "entero": {   // una runa (int32) se enseña también como letra
@@ -283,6 +284,11 @@ function dibuja(el, C, D) {
   if (D.pasos) D.pasos.forEach(p => p.goroutines.forEach(g => g.pila.forEach(f => f.variables.forEach(convierte))));
   // el nombre de cada contexto: el de la primera variable que lo guarda
   const corto = CORTO = !!C.camara;
+  // desde el capítulo 27: cuando los canales viajan por canales o se guardan en un slice, cada canal se
+  // nombra por la primera variable que lo tuvo (ana, luis)
+  let canaln = CANALN = null;
+  if (D.pasos && D.pasos.some(p => p.goroutines.some(g => g.pila.some(f => f.variables.some(v => /^(chan|<-chan|chan<-) chan |^\[\]chan /.test(v.tipo || "")))))) {
+    canaln = CANALN = new Map(); D.pasos.forEach(p => p.goroutines.forEach(g => g.pila.forEach(f => f.variables.forEach(v => { if (v.clase === "canal" && v.ptr && !CANALN.has(v.ptr)) CANALN.set(v.ptr, v.nombre); })))); }
   const ctxn = CTXN = new Map(); if (D.pasos) D.pasos.forEach(p => p.goroutines.forEach(g => g.pila.forEach(f => f.variables.forEach(v => { if (v.clase === "contexto" && v.ctxid && !CTXN.has(v.ctxid)) CTXN.set(v.ctxid, v.nombre); }))));
   const compila = D.compilacion.ok, pasos = compila ? D.pasos : [], piezas = D.compilacion.piezas;
   const total = compila ? pasos.length + 1 : piezas.length + 1;
@@ -879,7 +885,7 @@ function dibuja(el, C, D) {
         nuevas.filter(esWG).forEach(v => { x.push("Aparece " + cod(v.nombre) + (varias ? " en " + nombre : "") + ", un " + cod("sync.WaitGroup") + ": un contador de lo que falta por acabar. Empieza en 0."); nuevas.splice(nuevas.indexOf(v), 1); });
         for (const v of [...nuevas]) { const f = ahora.pila.slice(1).find(f => f.variables.some(w => w.dir === v.dir && w.nombre === v.nombre));
           if (f) { x.push("Aparece " + cod(v.nombre) + ": es la misma " + cod(v.nombre) + " de " + cod(f.funcion) + ", que la función de dentro ve desde fuera."); nuevas.splice(nuevas.indexOf(v), 1); } }
-        if (nuevas.length) x.push((nuevas.length > 1 ? "Aparecen " : "Aparece ") + (xs => xs.slice(0, -1).some(s => s.includes(",")) ? xs.slice(0, -1).join(", ") + ", y " + xs[xs.length - 1] : lista(xs))(nuevas.map(v => v.clase === "puntero" ? cod(v.nombre) + (!v.ptr ? " = nil, que no apunta a nada" : en(DIRS, v) ? ", que apunta a " + aQuien(v, b.funcion) : ", que apunta a un " + cod(v.tipo.replace(/^\*/, "")) + " sin nombre" + (v.dentro ? " que vale " + cod(texto(v.dentro)) : "")) : v.clase === "interfaz" ? cod(v.nombre) + (!v.dentro ? (v.tipo === "error" ? " = nil: no hay ningún error" : ", una interfaz vacía, sin tipo ni valor: vale nil") : recupera(v) ? ": " + recupera(v) : ", que guarda " + (copiaDeQuien(v) ? "lo mismo que " + cod(copiaDeQuien(v)) + ": " : "") + guarda(v)) : v.clase === "funcion" ? funcAparece(v, b.funcion) : v.clase === "canal" ? cod(v.nombre) + ", " + (v.cap ? "un canal con " + v.cap + (v.cap > 1 ? " huecos" : " hueco") : "un canal de mano en mano") : cod(v.nombre + " = " + texto(v)) + (copiaDeQuien(v) ? ", una copia de " + cod(copiaDeQuien(v)) : ""))) + (varias ? " en " + nombre : "") + (ceros ? ": cada campo, con su valor cero." : "."));
+        if (nuevas.length) x.push((nuevas.length > 1 ? "Aparecen " : "Aparece ") + (xs => xs.slice(0, -1).some(s => s.includes(",")) ? xs.slice(0, -1).join(", ") + ", y " + xs[xs.length - 1] : lista(xs))(nuevas.map(v => v.clase === "puntero" ? cod(v.nombre) + (!v.ptr ? " = nil, que no apunta a nada" : en(DIRS, v) ? ", que apunta a " + aQuien(v, b.funcion) : ", que apunta a un " + cod(v.tipo.replace(/^\*/, "")) + " sin nombre" + (v.dentro ? " que vale " + cod(texto(v.dentro)) : "")) : v.clase === "interfaz" ? cod(v.nombre) + (!v.dentro ? (v.tipo === "error" ? " = nil: no hay ningún error" : ", una interfaz vacía, sin tipo ni valor: vale nil") : recupera(v) ? ": " + recupera(v) : ", que guarda " + (copiaDeQuien(v) ? "lo mismo que " + cod(copiaDeQuien(v)) + ": " : "") + guarda(v)) : v.clase === "funcion" ? funcAparece(v, b.funcion) : v.clase === "canal" ? cod(v.nombre) + ", " + (CANALN && v.ptr && CANALN.get(v.ptr) && CANALN.get(v.ptr) !== v.nombre ? "que es el canal " + cod(CANALN.get(v.ptr)) : v.cap ? "un canal con " + v.cap + (v.cap > 1 ? " huecos" : " hueco") : "un canal de mano en mano") : cod(v.nombre + " = " + texto(v)) + (copiaDeQuien(v) ? ", una copia de " + cod(copiaDeQuien(v)) : ""))) + (varias ? " en " + nombre : "") + (ceros ? ": cada campo, con su valor cero." : "."));
         const tapa = nuevas.filter(v => b.variables.some(u => u !== v && u.nombre === v.nombre && u.linea < v.linea));
         if (tapa.length) x.push("Se llama como otra que ya había, y la tapa.");
         const tapaPaquete = conPaquete ? nuevas.filter(v => !tapa.includes(v) && (paso.paquete || []).some(u => u.nombre === v.nombre)) : [];
@@ -1052,7 +1058,7 @@ function dibuja(el, C, D) {
 
   function pinta() {
     const fin = compila && k === pasos.length, paso = compila ? pasos[Math.min(k, pasos.length - 1)] : null;
-    DK = compila ? DUENOS[Math.min(k, pasos.length - 1)] || new Map() : new Map(); CTXN = ctxn; CORTO = corto;
+    DK = compila ? DUENOS[Math.min(k, pasos.length - 1)] || new Map() : new Map(); CTXN = ctxn; CANALN = canaln; CORTO = corto;
     const atasco = fin && D.fin.motivo === "atasco";
     if (compila) {
       const otras = !varias || (fin && !atasco) ? [] : paso.goroutines.filter(g => (atasco || g.id !== paso.g) && g.pila.length).map(g => ({ linea: g.pila[0].linea, texto: g.nombre + (g.estado === "espera" || atasco ? " espera" : "") }));

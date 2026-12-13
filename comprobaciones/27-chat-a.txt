@@ -1,0 +1,5 @@
+$ go run programa.go
+Ana:   ¿Cómo te llamas? | Ana ha entrado | Luis ha entrado | Ana: ¿quedan croquetas? | Luis: dos | Luis se ha ido
+Luis:  ¿Cómo te llamas? | Luis ha entrado | Ana: ¿quedan croquetas? | Luis: dos
+Marta: ¿Cómo te llamas?
+(código 0)

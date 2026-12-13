@@ -1,0 +1,38 @@
+$ go run programa.go
+Ejercicio 1: Luis entra después de la pregunta de Ana
+[Ana] Ana: ¿quedan croquetas?
+[Luis] Luis: dos
+[Ana] Luis: dos
+
+Ejercicio 2: Luis sale después de la pregunta de Ana
+[Ana] Ana: ¿quedan croquetas?
+[Luis] Ana: ¿quedan croquetas?
+[Luis] (fuera)
+goroutines vivas: 3
+
+Apartado 3: el eco con net.Pipe
+eco: hola
+
+Ejercicio 4: el eco en mayúsculas
+ECO: HOLA
+
+Ejercicio 6: la sala no cierra el canal de Luis
+[Ana] Ana: ¿quedan croquetas?
+[Luis] Ana: ¿quedan croquetas?
+goroutines vivas: 4
+
+Apartado 5: búfer de 1, dos líneas
+enviado
+el dormido tiene 1 en su canal:
+  Ana: hola
+
+Ejercicio 7: búfer de 2, tres líneas
+enviado
+el dormido tiene 2 en su canal:
+  Ana: uno
+  Ana: dos
+
+Ejercicio 8: cien mil goroutines esperando
+goroutines: 100001
+cada una ocupa entre 2 y 3 KB: true
+(código 0)
