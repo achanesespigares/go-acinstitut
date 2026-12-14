@@ -39,6 +39,16 @@ jobs:
           # las trazas de los visualizadores y la lista de libros de la colección
           mkdir -p _build/html/datos
           cp -r datos/. _build/html/datos/
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.5"
+          cache: false
+      - name: El laboratorio
+        run: |
+          # Go en el navegador (compilador, enlazador, estándar para js/wasm, instrumentador) y lo que
+          # carga el laboratorio, en /lab/ (MyST publica los widgets con otro nombre)
+          python3 herramientas/lab_navegador.py _build/html/lab
+          cp lab/traza.mjs lab/ejemplos.json lab/conformidad.json widgets/traza-go.mjs _build/html/lab/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./_build/html
