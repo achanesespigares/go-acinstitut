@@ -121,7 +121,9 @@ async function render({ model, el }) {
   const FASES = { compilando: "Compilando…", enlazando: "Enlazando…", ejecutando: "Ejecutando…", preparando: "Preparando el compilador…" };
   let reloj = null;
   alAviso = m => {
-    if (m.fase === "descargando") dice("Descargando Go a tu navegador (" + MB(m.cargado) + " de " + MB(m.total) + " MB). Solo la primera vez…");
+    // (el total, de version.json: al principio el trabajador aún no sabe lo que pesa cada archivo)
+    const total = ver.descarga || m.total;
+    if (m.fase === "descargando") dice("Descargando Go a tu navegador (" + MB(Math.min(m.cargado, total)) + " de " + MB(total) + " MB). Solo la primera vez…");
     else if (FASES[m.fase]) dice(FASES[m.fase]);
     if (m.fase === "ejecutando" && !reloj) reloj = setTimeout(para, LIMITE);
   };

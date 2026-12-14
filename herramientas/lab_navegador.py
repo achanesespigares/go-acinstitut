@@ -99,7 +99,8 @@ gz("instrumenta.wasm", open(out, "rb").read())
 with open(os.path.join(salida, "wasm_exec.js"), "w") as f:
     f.write(open(os.path.join(goroot, "lib", "wasm", "wasm_exec.js")).read())
 version = subprocess.run([GO, "env", "GOVERSION"], capture_output=True, text=True, check=True).stdout.strip()
-json.dump({"go": version, "paquetes": sorted(p for p, _ in indice if "internal" not in p.split("/") and not p.startswith("vendor/"))},
+descarga = sum(os.path.getsize(os.path.join(salida, n)) for n in os.listdir(salida) if n.endswith(".gz"))
+json.dump({"go": version, "descarga": descarga, "paquetes": sorted(p for p, _ in indice if "internal" not in p.split("/") and not p.startswith("vendor/"))},
           open(os.path.join(salida, "version.json"), "w"), ensure_ascii=False)
 for n in ("obrador.mjs", "instrumentador.mjs", "trabajador.mjs"):
     with open(os.path.join(salida, n), "w") as f:
