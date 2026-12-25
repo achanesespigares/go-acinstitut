@@ -5,7 +5,20 @@ type: software
 authors:
   - family-names: "Chanes Espigares"
     given-names: "Antonio"
+version: 0.1.0
+date-released: 2026-12-25
 license: CC-BY-NC-ND-4.0
-url: "https://go.antonychanes.com/"
+url: "https://go.antonychanes.com"
 repository-code: "https://github.com/achanesespigares/go-acinstitut"
 keywords: ["Go", "goroutines", "canales", "concurrencia", "educación", "visualización de código", "Jupyter Book"]
+preferred-citation:
+  type: book
+  title: "Mirar y ver · Go · cómo piensa tu código"
+  authors:
+    - family-names: "Chanes Espigares"
+      given-names: "Antonio"
+  publisher:
+    name: "AC Institut"
+  year: 2026
+  version: 0.1.0
+  url: "https://go.antonychanes.com"
