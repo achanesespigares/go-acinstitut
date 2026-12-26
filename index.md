@@ -37,6 +37,12 @@ El libro está completo. Puedes leer [Cómo leer este libro](capitulos/00-como-l
 | V · Por dentro y como profesional | El planificador · El recolector de basura · Paquetes y módulos · Pruebas: `go test` · Rendimiento: medir |
 | Proyectos | Contar palabras, con goroutines · Un chat en directo |
 
+:::{note} Cómo citar este libro
+Chanes Espigares, A. (2026). *Mirar y ver · Go · cómo piensa tu código* (versión 0.1.0). AC Institut. [https://doi.org/10.5281/zenodo.25641612](https://zenodo.org/records/25641612)
+
+Esa versión está guardada en Zenodo y no cambia. Para recomendar el libro, usa [https://doi.org/10.5281/zenodo.25641611](https://zenodo.org/records/25641611), que lleva siempre a la última.
+:::
+
 :::{note} Licencia
 Texto, diagramas y diseño: [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es) © Antonio Chanes Espigares. Además, los programas de ejemplo del libro pueden copiarse, modificarse y compartirse libremente para aprender o enseñar.
 :::
