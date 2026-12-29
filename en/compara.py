@@ -33,7 +33,7 @@ def huella(t):
     sin = re.sub(r"\]\([^)]*\)|https?://\S+", " ", prosa)
     sin = re.sub(r"\bg?(?=[0-9a-f]*[a-f])(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b|(?<=git show )\d{7}\b", " ", sin)     # identificadores de Git: cambian con el texto
     sin = re.sub(r"(?<=\d)\{,\}(?=\d)", ",", sin)        # 0{,}9 en una fórmula = 0.9 en inglés
-    sin = re.sub(r"(?<=\d)[\u00a0\u202f\u2009 ](?=\d{3}(?!\d))", ".", sin)        # 10 000 en español = 10,000 en inglés
+    sin = re.sub(r"(?<=\d)(?:\\,|[\u00a0\u202f\u2009 ])(?=\d{3}(?!\d))", ".", sin)        # 10 000 en español = 10,000 en inglés
     cifras = Counter(x.replace(",", ".").rstrip(".") for x in re.findall(r"\d+(?:[.,]\d+)*", sin))
     return r, cifras
 

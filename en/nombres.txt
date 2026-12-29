@@ -63,6 +63,7 @@ pan⟹bread
 "pulpo"⟹"octopus"
 "plato"⟹"dish"
 "plato "⟹"dish "
+[25] "plato "⟹"plate "
 "mesa"⟹"table"
 "mesas"⟹"tables"
 "Total:"⟹"Total:"
@@ -283,6 +284,7 @@ $"go vet: nada"⟹"go vet: nothing"
 // compila, y el switch sin el caso Servido también. go vet no dice nada (en el .ordenes).⟹// compiles, and so does the switch without the Served case. go vet says nothing (in the .ordenes file).
 # ── capítulo 12 ──
 Agotado⟹SoldOut
+[12] ag⟹so
 Quedan⟹Left
 quedan⟹left
 Pide⟹Wanted
@@ -843,7 +845,7 @@ CTexto⟹CText
 BenchmarkGoSinMeter⟹BenchmarkGoNotInlined
 BenchmarkCTexto⟹BenchmarkCText
 dinamico⟹dynamic
-// "plato 0" … "plato 99": la despensa, no cuenta⟹// "dish 0" … "dish 99": the pantry, it doesn't count
+// "plato 0" … "plato 99": la despensa, no cuenta⟹// "plate 0" … "plate 99": the pantry, it doesn't count
 //go:noinline: una llamada de verdad)⟹//go:noinline: a real call)
 // Capítulo 25. Monta el paquete «cocina» del capítulo con sus funciones de rendimiento y comprueba⟹// Chapter 25. It sets up the chapter's “kitchen” package with its benchmarks and checks
 // lo que el texto dice de las medidas. Los tiempos cambian de una máquina a otra y de una vez a⟹// what the text says about the measurements. Times change from one machine to another and from one run
@@ -1115,4 +1117,4 @@ fuente⟹source
 "siete"⟹"seven"
 "mensajes <- \"Ana: uno\"\n\tmensajes <- \"Ana: dos\"\n\tmensajes <- \"Ana: tres\""⟹"messages <- \"Ana: one\"\n\tmessages <- \"Ana: two\"\n\tmessages <- \"Ana: three\""
 "\nEjercicio 8: cien mil goroutines esperando"⟹"\nExercise 8: a hundred thousand goroutines waiting"
-[12] ag⟹so
+"/salir"⟹"/quit"
