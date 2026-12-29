@@ -464,7 +464,7 @@ vendidas⟹sold
 // ejercicio 5: la misma goroutine cierra dos veces el mismo candado⟹// exercise 5: the same goroutine locks the same lock twice
 // ejercicio 6: abrir un candado que está abierto⟹// exercise 6: unlocking a lock that isn't locked
 // ejercicio 1: Luis llega a los 3 segundos; sale bien, pero la carrera sigue ahí⟹// exercise 1: Luis arrives after 3 seconds; it works, but the race is still there
-[18e] "abro"⟹"I unlock it"
+[18] "abro"⟹"unlocking"
 # ── capítulo 19 ──
 cerrar⟹closeUp
 mesa4⟹table4
@@ -477,7 +477,7 @@ padre⟹parent
 hijo⟹child
 listas⟹ready
 avisadas⟹told
-"cocina: deja el"⟹"kitchen: drops the"
+"cocina: deja el"⟹"kitchen: stops making the"
 "la mesa 4 se va"⟹"table 4 leaves"
 "fin del servicio"⟹"end of service"
 "anulado:"⟹"canceled:"
