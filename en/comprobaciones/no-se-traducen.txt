@@ -1,0 +1,190 @@
+package main import func chan string for _ p range time Sleep Second close make go
+fmt Println run build gofmt w panic GOOS windows list deps wc l tool nm grep
+c T ci t runtime ldd not a dynamic executable Print os Exit println echo ls
+awk printf f MB e6 exe darwin GOARCH arm64 o dist mod init cat var int
+float64 bool Printf const total b ___ n m croquetas euros uint8 big NewInt MulRange int8
+math Round MaxUint8 int64 MaxInt64 MinInt64 x y z i j if else switch case default
+break d e return defer factorial h r len append cap s pos caps nil rune
+strings Fields strconv Atoi ToUpper tapa utf8 RuneCountInString false true Builder WriteString Len byte Contains Split
+err map delete slices Sorted maps Keys stock gcflags command line arguments moved to heap argument
+does escape escapes q new v inlin type struct Gluten tortilla A B m1 unsafe Sizeof
+Offsetof Alignof json Marshal interface Euros String Itoa any ok iota Sprintf exhaustive missing cases in
+expression Tapa vet error Error Errorf continue errors New Is ag As recover e1 e2 e3
+iter Seq yield fs All xs cmp Ordered ok2 comparable U sort u wg sync WaitGroup
+Done Duration Add Wait Go Now Since wg2 wg3 race WARNING DATA RACE fatal all goroutines
+are asleep deadlock goroutine send tmp mirar ver exit status select After no Millisecond normal versionA
+versionB Write at by func1 Previous read Found data mu Mutex Lock Unlock atomic Int64 Load
+Store CompareAndSwap NumGoroutine ctx context Context Err cancel WithCancel Background WithTimeout WithCancelCause Cause AfterFunc c1 c2
+CancelCauseFunc g errgroup WithContext k Repeat Sort GOMAXPROCS Gosched SCHED gomaxprocs idleprocs threads spinningthreads needspinning idlethreads
+runqueue schedticks MemStats ReadMemStats StackInuse NumCPU Sprint GODEBUG asyncpreemptoff timeout AddCleanup GC min max Clone KeepAlive
+weak Make Value NumGC dev null GOGC off com creating module risotto undefined cannot refer unexported
+field name exported get golang org added v0 require h1 dJnifr0nMV8 SBnBvdo4eSGGnrc3O4FFx6IqvtLcmRs sUUOizhqBxiL6pEWpqNLUiaJn1ShEbZ6BBqskPbjZm0 GOTOOLCHAIN local requires
+running zeta OnceValue use of internal allowed imports from cycle base filepath Join MkdirAll Dir WriteFile
+TrimLeft dir args exec Command Env Environ out CombinedOutput ReadFile MkdirTemp RemoveAll Mkdir replace std testing
+got Run test count RUN PASS Log Fatalf cached cover coverage statements vet_test common format has
+arg wrong FAIL failed Example cro want croq F Fuzz ValidString Skip UTF Failing input written
+testdata fuzz To re fuzz_test Cleanup Fatal TestErrorf TestFatalf regexp Regexp MustCompile ReplaceAllString TestVet TestPiña MaxInt
+Loop ns op N bench benchmem goos linux goarch amd64 pkg cpu Intel R Xeon Processor
+allocs txt benchstat sec vs cpuprofile pprof top nodecount Total samples Showing nodes accounting flat sum
+cum memmove concatstrings typePointers next gcmarknewobject scanObject sweepLocked sweep scanblock spanSet push C CString free Pointer
+ResetTimer bytes FindAllStringSubmatch ParseFloat Logf AllocsPerRun FindString FindStringSubmatch gc MatchString HasPrefix TrimSpace BenchmarkLoop BenchmarkN TestMain M
+builder Grow cs BenchmarkGo BenchmarkC env ReplaceAll elf Open Progs Type PT_INTERP libs ImportedLibraries Close unicode
+IsLetter ToLower FieldsFunc SortFunc Or Compare FieldsFuncSeq RuneStart DecodeRuneInString lp ll c6 BenchmarkResult Benchmark AllocedBytesPerOp NsPerOp
+Args Abs sha256sum quijote python3 collections Counter open encoding utf join lower isalpha split print most_common
+python diff mv ana luis DeleteFunc conn net Conn Fprintln bufio NewScanner Scan Text Pipe Listen
+log Accept Ana Luis Marta Scanner Dial Addr marta kb HeapInuse Replace NewReplacer
+include char size_t stdlib strlen stdio h
+"fmt"
+"time"
+"pasta"
+"os"
+"Tony"
+"Ana"
+"Luis"
+// 265252859812191058636308480000000
+"min"
+"math"
+"FizzBuzz"
+"Fizz"
+"Buzz"
+"croqueta"
+"jamón"
+"strconv"
+"strings"
+"3 croquetas"
+"albóndigas"
+"ñ"
+"🍤"
+"patatas bravas"
+"bravas"
+"ó"
+'ó'
+"croquetas"
+"tortilla"
+"flan"
+"maps"
+"slices"
+"patatas"
+"gluten"
+"unsafe"
+" €"
+"error:"
+"errors"
+"iter"
+//go:build go1.21
+"cmp"
+//go:noinline
+"sync"
+"Marta"
+"runtime"
+"context"
+"gazpacho"
+"4 pizzas,"
+"bytes"
+"té"
+"weak"
+"al dente"
+"risotto"
+"GOPROXY=off"
+// 1. go mod init
+"go"
+"mod"
+"init"
+"run"
+"list"
+"build"
+// 4. internal
+"-mod=mod"
+"main"
+"GOTOOLCHAIN=local"
+"module "
+"\n\ngo 1.27\n"
+"cafe"
+"testing"
+// Output: 10
+// Output: croq
+"00ŋ"
+"cro"
+// Output:
+// cro
+"regexp"
+`(?m)\t\d+\.\d+s$`
+"\t…"
+`\(\d+\.\d+s\)`
+`(?m)^(fuzz: elapsed: ).*$`
+"$1…"
+"GOCACHE="
+"cache"
+"test"
+"-count=1"
+"-run"
+"-cover"
+"\tt.Helper()\n"
+"Example"
+"go test fuzz v1\nstring(\"00ŋ\")\n"
+// 5. piña
+"piña"
+"piñ"
+"café"
+"piña colada"
+`(?m)^Benchmark(\w+)\s+\d+\s+([\d.]+) ns/op(?:\s+(\d+) B/op\s+(\d+) allocs/op)?`
+"-run=^$"
+"-bench"
+"-benchmem"
+"-cpu=1"
+"-benchtime=2000x"
+"  %-14s %6d B/op  %4d allocs/op\n"
+"-benchtime=0.5s"
+"-benchtime=1x"
+"-gcflags=-m"
+"inlining call"
+"rune"
+"-benchtime=1s"
+"-cpuprofile"
+"tool"
+"pprof"
+"-top"
+"-nodecount=40"
+`(?m)\s([\d.]+)%\s+runtime\.concatstrings$`
+`(?m)runtime\.(scanobject|scanObject|gcDrain|sweep|\(\*sweepLocked\)\.sweep|scanblock)$`
+`\s+[\d.]+ ns/op`
+"Benchmark"
+"\t… ns/op"
+"FAIL"
+"^Benchmark(Loop|N)$"
+"-benchtime=5x"
+"-gcflags=-N -l"
+"Piña"
+"-benchtime=1000x"
+`(?m)^Benchmark(\S+)\s+\d+\s+([\d.]+) ns/op`
+"-benchtime=3x"
+"  strings.Builder:"
+"CGO_ENABLED=1"
+"CGO_ENABLED=0"
+"…"
+"-o"
+"libc.so"
+`(?m)^Benchmark(\w+)-\d+\s+\d+\s+([\d.]+) ns/op\s+(\d+) B/op`
+"unicode"
+"¡Él, SEÑOR! Él."
+"Sí, no; sí."
+"la ñora cabe"
+"aber"
+"quijote"
+"sancho"
+"dulcinea"
+"rocinante"
+" %d·%d(%s)=%d"
+"-race"
+"vet"
+"WARNING: DATA RACE"
+"concurrent map writes"
+"bufio"
+"net"
+"log"
+"tcp"
+"localhost:8000"
+"goroutines:"
+"chat"
+"true"
+"false"

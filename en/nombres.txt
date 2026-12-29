@@ -1,0 +1,1117 @@
+# nombres.txt · el nombre en inglés de cada variable, función, tipo, archivo, texto y comentario de los programas del libro.
+# Lo usa codigo.py: un nombre, una sola traducción. «español⟹inglés»; con [07], solo en ese capítulo (y en sus comprobaciones), y con
+# [07-2] o [07e], solo en ese programa; con «$» delante, una frase de las órdenes de la terminal o de un bloque de texto.
+# comanda → ticket (el papel de la cocina) · pedido → order · ticket (el del cliente) → receipt · caja → register (la caja) o sales (lo que ha hecho una mesa)
+# ── los archivos ──
+programa⟹program
+programa_test⟹program_test
+$para-mac⟹for-mac
+código⟹code
+# ── lo que sale en muchos capítulos ──
+cocina⟹kitchen
+cocinar⟹cook
+cocinero⟹cook
+camarero⟹waiter
+plato⟹dish
+platos⟹dishes
+Plato⟹Dish
+Platos⟹Dishes
+mesa⟹table
+mesas⟹tables
+Mesa⟹Table
+comanda⟹ticket
+comandas⟹tickets
+Comanda⟹Ticket
+pedido⟹order
+pedidos⟹orders
+carta⟹menu
+precio⟹price
+precios⟹prices
+Precio⟹Price
+nombre⟹name
+Nombre⟹Name
+suma⟹sum
+texto⟹text
+textos⟹texts
+vino⟹wine
+grande⟹big
+Grande⟹Large
+numero⟹number
+numeros⟹numbers
+Numero⟹Number
+letras⟹letters
+contar⟹count
+servir⟹serve
+segundo⟹second
+segundos⟹seconds
+Segundos⟹Seconds
+antes⟹before
+despues⟹after
+persona⟹person
+personas⟹people
+sopa⟹soup
+pan⟹bread
+"sopa"⟹"soup"
+"fruta"⟹"fruit"
+"sale"⟹"serving"
+"pan"⟹"bread"
+"vino"⟹"wine"
+"caldo"⟹"broth"
+"guiso"⟹"stew"
+"verduras"⟹"vegetables"
+"ensalada"⟹"salad"
+"pulpo"⟹"octopus"
+"plato"⟹"dish"
+"plato "⟹"dish "
+"mesa"⟹"table"
+"mesas"⟹"tables"
+"Total:"⟹"Total:"
+"Hola"⟹"Hello"
+"Hola, mundo"⟹"Hello, world"
+"goroutines vivas:"⟹"goroutines alive:"
+"listo:"⟹"ready:"
+// ejercicio 1⟹// exercise 1
+// ejercicio 2⟹// exercise 2
+// ejercicio 3⟹// exercise 3
+// ejercicio 4⟹// exercise 4
+// ejercicio 5⟹// exercise 5
+// ejercicio 6⟹// exercise 6
+// ejercicio 7⟹// exercise 7
+// ejercicio 8⟹// exercise 8
+// ejercicios⟹// exercises
+# ── capítulo 1 ──
+[01] hola⟹hello
+[01] Hola⟹Hello
+[01] mundo⟹world
+"Abrimos"⟹"We're open"
+"no queda gas"⟹"out of gas"
+"Adiós"⟹"Goodbye"
+"Algo ha ido mal"⟹"Something went wrong"
+"Hola, soy"⟹"Hello, I'm"
+"Hola, soy\nTony"⟹"Hello, I'm\nTony"
+# ── capítulo 2 ──
+comensales⟹diners
+abierto⟹open
+caja⟹register
+cartel⟹sign
+sala⟹dining
+propina⟹tip
+enorme⟹huge
+"En la caja:"⟹"In the register:"
+"Cocina:"⟹"Kitchen:"
+"Sala:"⟹"Dining room:"
+"dentro:"⟹"inside:"
+"fuera:"⟹"outside:"
+"cuatro"⟹"four"
+"nadie la lee"⟹"nobody reads it"
+# ── capítulo 3 ──
+[03] platos⟹plates
+[03,04,05] caja⟹sales
+[03] cuenta⟹count
+[03] antes⟹early
+tarde⟹late
+cafe⟹coffee
+bollo⟹pastry
+minutos⟹minutes
+cent⟹cents
+[03] mal⟹wrong
+"En cada plato:"⟹"On each plate:"
+"Sobran:"⟹"Left over:"
+"Pedido"⟹"Order"
+"Por mesa:"⟹"Per table:"
+"euros y"⟹"euros and"
+"céntimos"⟹"cents"
+"fallos del detective:"⟹"mistakes by the detective:"
+# ── capítulo 4 ──
+dia⟹day
+raciones⟹servings
+resto⟹remainder
+[04] fuera⟹outer
+pasos⟹steps
+vueltas⟹passes
+"No ha venido nadie"⟹"Nobody came"
+"A la barra"⟹"To the bar"
+"A una mesa"⟹"To a table"
+"Al salón"⟹"To the back room"
+"Lunes: cerrado"⟹"Monday: closed"
+"Menú del día"⟹"Set menu"
+"Carta"⟹"Full menu"
+"Mesa"⟹"Table"
+"Ya están todas"⟹"That's all of them"
+"mesas, y sobran"⟹"tables; left over:"
+"Ha dado la vuelta"⟹"It has wrapped around"
+"Bandejas:"⟹"Trays:"
+"Sobran"⟹"Left over:"
+"par"⟹"even"
+"impar"⟹"odd"
+"Hay mesas"⟹"There are tables"
+"fuera con"⟹"out with"
+"sigue el bucle"⟹"the loop goes on"
+// dar vueltas con un uint8 que nunca pasa de 255: se para a mano, a las 1000⟹// looping with a uint8 that never goes past 255: it's stopped by hand, after 1000
+"Hay"⟹"There are some"
+"No hay"⟹"There aren't any"
+# ── capítulo 5 ──
+mcd⟹gcd
+doblar⟹double
+repartir⟹split
+porMesa⟹perTable
+sobran⟹leftOver
+sitio⟹seat
+servicio⟹service
+cambiar⟹change
+cierre⟹closing
+esPar⟹isEven
+horas⟹hours
+[05] cuenta⟹bill
+"barra"⟹"bar"
+"Abrir"⟹"Open"
+"Cerrar la puerta"⟹"Lock the door"
+"Apagar los fogones"⟹"Turn off the burners"
+"Servir"⟹"Serve"
+"Fin"⟹"The end"
+"Caja cerrada"⟹"Register closed"
+"Mesas al abrir:"⟹"Tables at opening:"
+"Mesas ahora:"⟹"Tables now:"
+"Cerrando"⟹"Closing"
+"Fuera del bucle"⟹"Outside the loop"
+"salón"⟹"back room"
+# ── capítulo 6 ──
+cajas⟹sales
+[06] tarde⟹evening
+copia⟹backup
+otra⟹another
+media⟹average
+mejor⟹best
+invertir⟹reverse
+buenas⟹good
+mudanzas⟹moves
+tres⟹three
+reserva⟹reserved
+nada⟹nothing
+"en"⟹"from"
+# ── capítulo 7 ──
+primera⟹first
+partes⟹parts
+palindromo⟹palindrome
+pal⟹palindrome
+iniciales⟹initials
+[07] ini⟹initials
+"jamón con tomate"⟹"jamón with tomato"
+" y croquetas"⟹" and croquetas"
+"gambas 🍤"⟹"gambas 🍤"
+"reconocer"⟹"racecar"
+"patatas bravas con alioli"⟹"patatas bravas with aioli"
+"tres"⟹"three"
+# ── capítulo 8 ──
+hayTortilla⟹hasTortilla
+haySopa⟹hasSoup
+subir⟹raise
+[08] cuenta⟹count
+veces⟹times
+vistos⟹seen
+primero⟹first
+"una de bravas y una de croquetas"⟹"one of bravas and one of croquetas"
+// ejercicio 1: contar letras⟹// exercise 1: counting letters
+// ejercicio 3: invertir⟹// exercise 3: the other way around
+// ejercicio 4: el más pedido⟹// exercise 4: the most ordered
+// ejercicio 5: palabras⟹// exercise 5: words
+// ejercicio 6: carta ordenada⟹// exercise 6: the menu in order
+// ejercicio 7: conjunto⟹// exercise 7: a set
+// orden al azar: cuántas veces sale primero cada plato en 1000 recorridos⟹// random order: how many times each dish comes first in 1000 loops
+# ── capítulo 9 ──
+intercambiar⟹swap
+nuevaCaja⟹newRegister
+otro⟹other
+[09] nueva⟹newTables
+sumarUno⟹addOne
+incrementar⟹increment
+cambiarPuntero⟹changePointer
+# ── capítulo 10 ──
+vacio⟹empty
+Subir⟹Raise
+ParaCeliacos⟹GlutenFree
+DelDia⟹Special
+Dia⟹Day
+hoy⟹today
+Alergenos⟹Allergens
+Comensales⟹Diners
+Vaciar⟹Clear
+VaciarDeVerdad⟹ReallyClear
+Sentar⟹Seat
+Terraza⟹Patio
+Estufa⟹Heater
+mesa3⟹table3
+otras⟹others
+punteros⟹pointers
+Bebida⟹Drink
+"lentejas"⟹"lentils"
+"jueves"⟹"Thursday"
+"leche"⟹"milk"
+"agua"⟹"water"
+// ejercicio 5, y con receptor de puntero⟹// exercise 5, and with a pointer receiver
+// ejercicio 6, primera manera: sacar, cambiar y guardar⟹// exercise 6, first way: get it, change it and store it
+// ejercicio 6, segunda manera: guardar direcciones⟹// exercise 6, second way: store addresses
+// apartado 6, las dos maneras⟹// section 6, both ways
+# ── capítulo 11 ──
+Cobrable⟹Billable
+[11,12] cuenta⟹bill
+Menu⟹SetMenu
+describir⟹describe
+cosas⟹things
+Estado⟹State
+Pedido⟹Ordered
+EnCocina⟹InKitchen
+Servido⟹Served
+buscar⟹find
+buscarBien⟹findRight
+Postre⟹Dessert
+esBebida⟹isDrink
+"caña"⟹"beer"
+"plato: "⟹"dish: "
+"bebida grande: "⟹"large drink: "
+"bebida: "⟹"drink: "
+"otra cosa"⟹"something else"
+"pedido"⟹"ordered"
+"en cocina"⟹"in the kitchen"
+"Estado(%d)"⟹"State(%d)"
+"aceite"⟹"oil"
+" grande"⟹" (large)"
+$"go vet: nada"⟹"go vet: nothing"
+// ejercicio 6 (y apartado 4, arreglado)⟹// exercise 6 (and section 4, fixed)
+// apartado 6: llamar a Precio con un *Plato nil dentro⟹// section 6: calling Price with a nil *Dish inside
+// Capítulo 11, apartado 6: las opciones numeradas con iota. Un Estado sigue siendo un número: Estado(7)⟹// Chapter 11, section 6: options numbered with iota. A State is still a number: State(7)
+// compila, y el switch sin el caso Servido también. go vet no dice nada (en el .ordenes).⟹// compiles, and so does the switch without the Served case. go vet says nothing (in the .ordenes file).
+# ── capítulo 12 ──
+Agotado⟹SoldOut
+Quedan⟹Left
+quedan⟹left
+Pide⟹Wanted
+pide⟹wanted
+ErrNoHay⟹ErrNotOnMenu
+cobrar⟹charge
+mitad⟹half
+Cerrado⟹Closed
+Hora⟹Hour
+hora⟹hour
+abrir⟹open
+"no es un número:"⟹"not a number:"
+"no hay %s en la carta"⟹"no %s on the menu"
+"solo quedan "⟹"only "
+" de "⟹" left of "
+"no está en la carta"⟹"not on the menu"
+"dos"⟹"two"
+"salto"⟹"skipping"
+"mesa 4: %w"⟹"table 4: %w"
+"faltan"⟹"short by"
+"no se pudo cobrar: %v"⟹"couldn't charge: %v"
+"mesa 2: %w"⟹"table 2: %w"
+"mesa 2: %v"⟹"table 2: %v"
+"sábado: %w"⟹"Saturday: %w"
+"%d es impar"⟹"%d is odd"
+"cerrado desde las "⟹"closed since "
+// la tabla: Atoi escrito solo, sin recoger nada, compila⟹// the table: Atoi on its own, without keeping anything, compiles
+// apartado 4, con %v en lugar de %w⟹// section 4, with %v instead of %w
+# ── capítulo 13 ──
+aplicar⟹apply
+nuevos⟹updated
+doble⟹double
+dispensador⟹dispenser
+carne⟹meat
+pescado⟹fish
+[13] otra⟹other
+presupuesto⟹budget
+cabe⟹fits
+avisos⟹alerts
+avisa⟹alert
+cuentaAtras⟹countdown
+turnos⟹dispense
+desde⟹from
+[13] pares⟹evens
+"lista"⟹"ready"
+"¡servido!"⟹"served!"
+"sale el"⟹"dispensing"
+"el dispensador para"⟹"the dispenser stops"
+"atiendo al"⟹"now serving"
+// ejercicio 7: un iterador que no mira lo que devuelve yield⟹// exercise 7: an iterator that doesn't look at what yield returns
+// Antes de Go 1.22: una sola variable para todo el bucle. La línea de arriba pide las reglas de Go 1.21.⟹// Before Go 1.22: a single variable for the whole loop. The line above asks for the Go 1.21 rules.
+// Lo que Go pone en el montón: la n del dispensador y el presupuesto, que cambian después de⟹// What Go puts on the heap: the dispenser's n and the budget, which change after
+// guardarlos en una closure. La mesa de cada vuelta no: la closure se guarda su valor.⟹// being stored in a closure. Not the table of each pass: the closure keeps its value.
+# ── capítulo 14 ──
+[14] cuenta⟹count
+[14] platos⟹plates
+[14] cosas⟹items
+maximo⟹largest
+Pila⟹Stack
+Pon⟹Push
+Quita⟹Pop
+cero⟹zero
+vacia⟹empty
+transformar⟹transform
+Par⟹Pair
+Primero⟹First
+Segundo⟹Second
+"hondo"⟹"deep"
+"llano"⟹"flat"
+// ejercicio 3, con ~int64 añadido⟹// exercise 3, with ~int64 added
+// apartado 3: un Plato no se puede ordenar⟹// section 3: a Dish can't be ordered
+// ejercicio 3: int64 no está en Numero⟹// exercise 3: int64 isn't in Number
+// apartado 6 y ejercicio 7: cuántas copias de primero hay en el ejecutable⟹// section 6 and exercise 7: how many copies of first there are in the executable
+# ── capítulo 15 ──
+cocinar2⟹cook2
+"¡servicio cerrado!"⟹"we're closed!"
+"¡a la mesa!"⟹"dinner is served!"
+"en main, plato es"⟹"in main, dish is"
+"main recoge:"⟹"main recovers:"
+"cocinar recoge:"⟹"cook recovers:"
+"tarda"⟹"it takes"
+// Sin escribir: verduras y ensalada acaban a la vez, y su orden no está prometido.⟹// Without printing: the vegetables and the salad finish at the same time, and their order isn't guaranteed.
+// apartado 3 y ejercicio 1: con la ensalada, 4 en total, y tarda 3 segundos⟹// section 3 and exercise 1: with the salad, 4 in total, and it takes 3 seconds
+// ejercicio 3: el contador pasado sin puntero⟹// exercise 3: the counter passed without a pointer
+// ejercicio 6: un Done de más⟹// exercise 6: one Done too many
+// ejercicio 7: la función sin nombre lee plato mientras main la cambia.⟹// exercise 7: the anonymous function reads dish while main changes it.
+// La pausa hace que go run escriba siempre lo mismo; la carrera sigue ahí,⟹// The pause makes go run always print the same thing; the race is still there,
+// porque nada ordena la escritura de main y la lectura de la goroutine.⟹// because nothing orders main's write and the goroutine's read.
+// ejercicio 8: cada goroutine recoge su propio pánico⟹// exercise 8: each goroutine recovers from its own panic
+# ── capítulo 16 ──
+hecho⟹done
+hecho2⟹done2
+repisa⟹shelf
+pelar⟹peel
+entrada⟹in
+salida⟹out
+verduras⟹vegetables
+peladas⟹peeled
+"esperando el caldo…"⟹"waiting for the broth…"
+"cocina: el caldo está listo"⟹"kitchen: the broth is ready"
+"main: recojo el"⟹"main: I pick up the"
+"en la repisa:"⟹"on the shelf:"
+"de"⟹"of"
+"pelada: "⟹"peeled: "
+"patata"⟹"potato"
+"zanahoria"⟹"carrot"
+// ejercicio 4, con búfer⟹// exercise 4, with a buffer
+// ejercicio 4, con otra goroutine⟹// exercise 4, with another goroutine
+// ejercicio 3: el apartado 5 sin close⟹// exercise 3: section 5 without close
+// ejercicio 7: un canal nil⟹// exercise 7: a nil channel
+// apartado 8: cerrar dos veces⟹// section 8: closing twice
+# ── capítulo 17 ──
+ventanilla⟹window
+caliente⟹hot
+fria⟹cold
+mira⟹look
+limite⟹limit
+recoge⟹pickUp
+urgente⟹urgent
+postres⟹desserts
+todas⟹all
+"de la cocina caliente:"⟹"from the hot kitchen:"
+"de la cocina fría:"⟹"from the cold kitchen:"
+"el caldo tarda demasiado: sirvo pan"⟹"the broth is taking too long: I'll serve bread"
+"hay"⟹"there is"
+"nada todavía"⟹"nothing yet"
+"cocina cerrada"⟹"kitchen closed"
+"abro"⟹"opening"
+"en las repisas queda"⟹"left on the shelves:"
+"caliente:"⟹"hot:"
+"fría:"⟹"cold:"
+"las dos cocinas han acabado"⟹"both kitchens are done"
+"dejo"⟹"I leave"
+"la repisa está llena:"⟹"the shelf is full:"
+"espera"⟹"waits"
+"cocina: listo"⟹"kitchen: ready"
+// versión A⟹// version A
+"se acabó"⟹"it's over"
+"de postres:"⟹"from desserts:"
+// ejercicios 2 y 3: el caldo de 1 segundo, y con un hueco⟹// exercises 2 and 3: the 1-second broth, and with one slot
+// ejercicio 8: con los dos listos, siempre urgente⟹// exercise 8: with both ready, always urgent
+"urgente"⟹"urgent"
+"normal"⟹"normal"
+// apartado 6: con los dos listos, mil veces; cada uno sale más o menos la mitad⟹// section 6: with both ready, a thousand times; each one is chosen about half the time
+// ejercicio 7, en décimas de segundo: un plato cada décima, 5 platos; reloj de 2 décimas⟹// exercise 7, in tenths of a second: one dish every tenth, 5 dishes; a clock of 2 tenths
+# ── capítulo 18 ──
+vender⟹sell
+vender2⟹sell2
+llega⟹arrives
+Libreta⟹Notebook
+libreta⟹notebook
+Apunta⟹WriteDown
+servidas⟹served
+preparar⟹prepare
+cuchillo⟹knife
+tabla⟹board
+Cuantos⟹HowMany
+Contador⟹Counter
+Suma⟹AddOne
+reservar⟹reserve
+cortan⟹cutting
+vendidas⟹sold
+"vende croquetas"⟹"sells croquetas"
+"quedan:"⟹"left:"
+"no puede: ya no quedan"⟹"can't: none left"
+"servidas:"⟹"served:"
+"corta el pan"⟹"cuts the bread"
+"cerrado una vez"⟹"locked once"
+"cerrado dos veces"⟹"locked twice"
+// ejercicio 1: Luis llega a los 3 segundos⟹// exercise 1: Luis arrives after 3 seconds
+// ejercicio 2: el candado, con defer⟹// exercise 2: the lock, with defer
+// ejercicio 4, y lo mismo con atomic: 1000 goroutines⟹// exercise 4, and the same with atomic: 1000 goroutines
+// ejercicio 7: los dos, en el mismo orden⟹// exercise 7: both of them, in the same order
+"cortan el pan:"⟹"cutting the bread:"
+// ejercicio 8: quedan 3 raciones, piden 5⟹// exercise 8: 3 servings left, 5 wanted
+"vendidas:"⟹"sold:"
+// la libreta sin candado: tres goroutines escriben en el mismo mapa, una cada décima de segundo.⟹// the notebook without a lock: three goroutines write to the same map, one every tenth of a second.
+// Sin -race sale bien; con -race, aunque nunca escriban a la vez, se ve que nada las ordena⟹// Without -race it works; with -race, even though they never write at the same time, you can see that nothing orders them
+// ejercicio 5: la misma goroutine cierra dos veces el mismo candado⟹// exercise 5: the same goroutine locks the same lock twice
+// ejercicio 6: abrir un candado que está abierto⟹// exercise 6: unlocking a lock that isn't locked
+// ejercicio 1: Luis llega a los 3 segundos; sale bien, pero la carrera sigue ahí⟹// exercise 1: Luis arrives after 3 seconds; it works, but the race is still there
+[18e] "abro"⟹"I unlock it"
+# ── capítulo 19 ──
+cerrar⟹closeUp
+mesa4⟹table4
+mesa7⟹table7
+irse⟹leave
+irse7⟹leave7
+ErrSeVa⟹ErrLeft
+cocinarBien⟹cookRight
+padre⟹parent
+hijo⟹child
+listas⟹ready
+avisadas⟹told
+"cocina: deja el"⟹"kitchen: drops the"
+"la mesa 4 se va"⟹"table 4 leaves"
+"fin del servicio"⟹"end of service"
+"anulado:"⟹"canceled:"
+"lleva"⟹"brings"
+"camarero: se acabó el turno"⟹"waiter: my shift is over"
+"el cliente se ha ido"⟹"the customer has left"
+"recoger la mesa 4"⟹"clear table 4"
+"la mesa 4 pide la cuenta"⟹"table 4 asks for the bill"
+// ejercicio 1: el plazo, a 5 segundos⟹// exercise 1: the deadline, at 5 seconds
+// ejercicio 7: el padre a 2 segundos, el hijo a 5⟹// exercise 7: the parent at 2 seconds, the child at 5
+// ejercicio 4: el cancel, tirado⟹// exercise 4: the cancel, thrown away
+// un solo cancel avisa a mil goroutines a la vez⟹// a single cancel tells a thousand goroutines at once
+"avisadas:"⟹"told:"
+# ── capítulo 20 ──
+traer⟹bring
+[20,27] sale⟹out
+entra⟹in
+pelada⟹peeled
+cortar⟹chop
+cortada⟹chopped
+patatas⟹potatoes
+juntar⟹merge
+entradas⟹inputs
+hornos⟹ovens
+parar⟹stop
+lavar⟹wash
+lavada⟹washed
+rondas⟹rounds
+unidad⟹unit
+pelarTodas⟹peelAll
+hornear⟹bake
+etapa⟹stage
+cuesta⟹cost
+anade⟹add
+[20] que⟹what
+[20] salen⟹results
+[20] "caña"⟹"café"
+[20] "pan"⟹"pie"
+" pelada"⟹" peeled"
+" y cortada"⟹" and chopped"
+" lavada"⟹" washed"
+"patatas peladas"⟹"potatoes peeled"
+"al pase:"⟹"at the pass:"
+"4 pizzas horneadas"⟹"4 pizzas baked"
+"turno"⟹"number"
+"podrida"⟹"rotten"
+"había una patata podrida"⟹"there was a rotten potato"
+"buena"⟹"good"
+"parado:"⟹"stopped:"
+// cuántas unidades de tiempo tarda f, redondeado⟹// how many units of time f takes, rounded
+// apartado 2 y ejercicio 1: n patatas, k cocineros, una unidad por patata⟹// section 2 and exercise 1: n potatoes, k cooks, one unit per potato
+// apartado 4 y ejercicio 3: 4 pizzas, h hornos⟹// section 4 and exercise 3: 4 pizzas, h ovens
+// Cuentas: traer 1, pelar 3, cortar 2, diez patatas⟹// The math: bring 1, peel 3, chop 2, ten potatoes
+"6 patatas, 3 cocineros:"⟹"6 potatoes, 3 cooks:"
+"7 patatas, 3 cocineros:"⟹"7 potatoes, 3 cooks:"
+"6 patatas, 4 cocineros:"⟹"6 potatoes, 4 cooks:"
+"hornos:"⟹"ovens:"
+"struct{}{} ocupa"⟹"struct{}{} takes up"
+"cadena 1-3-2, 10 patatas:"⟹"chain 1-3-2, 10 potatoes:"
+// ejercicio 4: juntar espera y cierra ella misma⟹// exercise 4: merge does the waiting and the closing itself
+// ejercicio 5: sin cancel⟹// exercise 5: without cancel
+// ejercicio 7: dos peladores; el orden no está garantizado, así que se ordena⟹// exercise 7: two peelers; the order isn't guaranteed, so it's sorted
+// apartado 2: cocinero intenta recoger de un canal en el que solo se entrega⟹// section 2: cook tries to receive from a channel that is only for sending
+// apartado 6, con el detector de carreras⟹// section 6, with the race detector
+# ── capítulo 21 ──
+remover⟹stir
+vuelta⟹turn
+[21] vueltas⟹turns
+fregar⟹wash
+batir⟹beat
+limpiar⟹clean
+espera⟹wait
+porCada⟹each
+diario⟹journal
+[21] vacia⟹flush
+titulo⟹title
+giro⟹spin
+"platos fregados"⟹"dishes washed"
+"todo listo"⟹"all done"
+"cortado"⟹"chopped"
+"batido:"⟹"beaten:"
+"cocino"⟹"cooking"
+"cocino "⟹"cooking "
+"barra limpia"⟹"bar clean"
+"pedido entregado"⟹"order delivered"
+"listo: "⟹"ready: "
+"postre"⟹"dessert"
+// cuánto ocupa una goroutine: 100 000 esperando en un canal⟹// how much a goroutine takes up: 100,000 waiting on a channel
+"pila de cada una, entre 2 y 3 KB:"⟹"stack of each one, between 2 and 3 KB:"
+// ejercicio 3: con un solo fogón, 1000 goroutines que duermen 1 s (aquí, 100 ms)⟹// exercise 3: with a single burner, 1000 goroutines that sleep for 1 s (here, 100 ms)
+"con 1000 a la vez dentro:"⟹"with 1000 inside at once:"
+"1000 esperas de una unidad duran:"⟹"1000 waits of one unit last:"
+"unidad"⟹"unit"
+// GOMAXPROCS, por defecto, es el número de núcleos (si no hay un límite de CPU en el contenedor)⟹// GOMAXPROCS, by default, is the number of cores (if there is no CPU limit in the container)
+"tantos fogones como núcleos:"⟹"as many burners as cores:"
+// un bucle sin llamadas a funciones: desde Go 1.14, Go se lo quita del fogón a los 10 ms⟹// a loop without function calls: since Go 1.14, Go takes it off the burner after 10 ms
+"main sigue"⟹"main goes on"
+$"código: $?"⟹"code: $?"
+// lo que pasa se apunta en un canal (sin escribir en la terminal, que es una llamada al sistema⟹// what happens is written down in a channel (without printing to the terminal, which is a system call
+// y puede ceder el fogón), y main lo escribe al final⟹// and can give up the burner), and main prints it at the end
+// justo después de cambiar GOMAXPROCS, muy de vez en cuando, main cede el fogón una vez: así lo⟹// right after changing GOMAXPROCS, once in a blue moon, main gives up the burner once: this way it
+// cede ya, con la cola vacía, y lo que viene después sale siempre en el mismo orden⟹// gives it up now, with the queue empty, and what comes next is always in the same order
+"ejercicio 1: cuatro comandas"⟹"exercise 1: four tickets"
+"ejercicio 2: sin Gosched"⟹"exercise 2: without Gosched"
+"ejercicio 7: el canal con un hueco"⟹"exercise 7: the channel with one slot"
+# ── capítulo 22 ──
+enLaPila⟹onTheStack
+enLaCamara⟹inTheFridge
+[22] nueva⟹newTicket
+recogidas⟹collected
+recogido⟹collected
+avisar⟹notify
+Junto⟹Beside
+segunda⟹second
+pequeno⟹small
+primeros⟹firstOnes
+seRecoge⟹isCollected
+corto⟹short
+guardo⟹kept
+"nadie apunta a la comanda de la mesa 4"⟹"nobody points to the ticket for table 4"
+"recogida la comanda de la mesa"⟹"collected the ticket for table"
+"recogidas las mesas"⟹"collected tables"
+"y"⟹"and"
+"recogido un array de"⟹"collected an array of"
+"y queda"⟹"and what's left is"
+// ¿se recoge en menos de un segundo?⟹// is it collected in less than a second?
+// ejercicio 5: una copia con append también suelta el array grande⟹// exercise 5: a copy with append also lets go of the big array
+"ejercicio 5, recogido:"⟹"exercise 5, collected:"
+// el mismo, pero recortando: el array sigue vivo⟹// the same one, but trimming: the array is still alive
+"recortando, recogido:"⟹"trimming, collected:"
+// ejercicio 7: un puntero débil no retiene⟹// exercise 7: a weak pointer doesn't hold on to anything
+"con p:"⟹"with p:"
+"sin p, tras el recolector:"⟹"without p, after the collector:"
+// ejercicio 4: la limpieza recibe la misma comanda que vigila⟹// exercise 4: the cleanup receives the same ticket it watches
+// ejercicio 8: reservar 200 MB, de 1 MB en 1 MB, sin guardar casi nada⟹// exercise 8: allocating 200 MB, 1 MB at a time, keeping almost nothing
+"ha pasado el recolector:"⟹"the collector has been by:"
+# ── capítulo 23 ──
+servidos⟹served
+Servidos⟹Served
+restaurante⟹restaurant
+ejemplo⟹example
+Preparar⟹Prepare
+punto⟹doneness
+receta⟹recipe
+Sal⟹Salt
+alfa⟹alpha
+ciclo⟹cycle
+futuro⟹future
+[23] Pide⟹Order
+[23] cafe⟹cafe
+molinillo⟹grinder
+Moler⟹Grind
+molido⟹ground
+barra⟹bar
+Cobra⟹Charge
+Nueva⟹New
+notas⟹notes
+codigo⟹code
+escribe⟹write
+archivos⟹files
+ruta⟹path
+orden⟹command
+muestra⟹show
+ejercicio1⟹exercise1
+ejercicio2⟹exercise2
+ejercicio3⟹exercise3
+ejercicio4⟹exercise4
+"init: la carta tiene"⟹"init: the menu has"
+"platos"⟹"dishes"
+"main: platos vale"⟹"main: dishes is"
+"servidos:"⟹"served:"
+"init 1: monto"⟹"init 1: setting up"
+"init 2: ahora hay"⟹"init 2: now there are"
+"main: abro con"⟹"main: opening with"
+"cargo la carta"⟹"loading the menu"
+"abre la cocina"⟹"the kitchen opens"
+"contar: precio ya vale"⟹"count: price is already"
+// Capítulo 23. Monta módulos de verdad en una carpeta aparte y ejecuta en ellos las órdenes del⟹// Chapter 23. It sets up real modules in a separate folder and runs in them the commands from the
+// capítulo. Todo sin red (GOPROXY=off): solo se usan los paquetes de la biblioteca estándar.⟹// chapter. All of it offline (GOPROXY=off): only packages from the standard library are used.
+"$ (en %s) %s\n"⟹"$ (in %s) %s\n"
+"(falla:"⟹"(it fails:"
+"modulos"⟹"modules"
+"restaurante"⟹"restaurant"
+// 2. dos paquetes⟹// 2. two packages
+// 3. lo que empieza con minúscula no se ve desde fuera⟹// 3. what starts with a lowercase letter can't be seen from outside
+"una pizca"⟹"a pinch"
+"otro"⟹"other"
+// 5. un ciclo de importaciones⟹// 5. an import cycle
+"caldo para "⟹"broth for "
+"la 4"⟹"table 4"
+"ciclo"⟹"cycle"
+// 6. dos archivos del mismo paquete: el orden de sus init⟹// 6. two files in the same package: the order of their init functions
+"module orden\n\ngo 1.27\n"⟹"module order\n\ngo 1.27\n"
+"orden/go.mod"⟹"order/go.mod"
+"orden/zeta.go"⟹"order/zeta.go"
+"orden/alfa.go"⟹"order/alpha.go"
+"orden"⟹"order"
+"init de zeta.go"⟹"init from zeta.go"
+"init de alfa.go"⟹"init from alpha.go"
+// 7. un go.mod que pide un Go más nuevo⟹// 7. a go.mod that asks for a newer Go
+"futuro"⟹"future"
+"$ (en futuro) GOTOOLCHAIN=local go build .\n%s\n"⟹"$ (in future) GOTOOLCHAIN=local go build .\n%s\n"
+// Capítulo 23, los ejercicios. Cada programa va en su propio módulo, en una carpeta aparte, porque⟹// Chapter 23, the exercises. Each program goes in its own module, in a separate folder, because
+// varios llevan sus propias func init() y sus variables del paquete. Sin red (GOPROXY=off).⟹// several have their own func init() and their package variables. Offline (GOPROXY=off).
+// programa monta un módulo de un solo archivo y lo ejecuta⟹// program sets up a module with a single file and runs it
+"ejercicios"⟹"exercises"
+"ejercicio1"⟹"exercise1"
+"ejercicio2"⟹"exercise2"
+"ejercicio3"⟹"exercise3"
+"ejercicio4"⟹"exercise4"
+"ejercicio5"⟹"exercise5"
+"ejercicio6"⟹"exercise6"
+"ejercicio7"⟹"exercise7"
+"ejercicio8"⟹"exercise8"
+// ejercicio 3: un tipo en minúscula que sale de una función en mayúscula⟹// exercise 3: a lowercase type that comes out of an uppercase function
+// ejercicio 5: la ruta de cada paquete, y quién puede importar internal⟹// exercise 5: the path of each package, and who can import internal
+// Capítulo 23: dos cosas que no compilan. init no se puede llamar, y una variable del paquete que⟹// Chapter 23: two things that don't compile. init can't be called, and a package variable that
+// depende de sí misma (a través de una función) es un ciclo.⟹// depends on itself (through a function) is a cycle.
+"preparo"⟹"getting ready"
+# ── capítulo 24 ──
+[24,25] cuenta⟹bill
+Propina⟹Tip
+TestPropina⟹TestTip
+casos⟹cases
+quiero⟹want
+con_picos⟹uneven_bill
+TestMesa⟹TestTable
+cocina_test⟹kitchen_test
+fuera_test⟹outside_test
+ayuda_test⟹helper_test
+ejemplo_test⟹example_test
+propina_test⟹tip_test
+ticket_test⟹receipt_test
+redondea⟹round
+ExamplePropina⟹ExampleTip
+ExampleAbrevia⟹ExampleShorten
+Abrevia⟹Shorten
+FuzzAbrevia⟹FuzzShorten
+TestRecoger⟹TestCleanUp
+TestAbrevia⟹TestShorten
+TestAyuda⟹TestHelper
+TestFuera⟹TestOutside
+TestGrande⟹TestBig
+tiempos⟹times
+borra⟹remove
+pruebas⟹tests
+ayuda⟹help
+comprueba⟹check
+modulo⟹module
+"Propina(80) = %d; quiero 8"⟹"Tip(80) = %d; want 8"
+"Propina(95) = %d; quiero 10"⟹"Tip(95) = %d; want 10"
+"Propina(0) = %d; quiero 0"⟹"Tip(0) = %d; want 0"
+"redonda"⟹"round"
+"con picos"⟹"uneven bill"
+"cero"⟹"zero"
+"Propina(%d) = %d; quiero %d"⟹"Tip(%d) = %d; want %d"
+"recojo la mesa"⟹"I clear the table"
+"Mesa(%q): %v"⟹"Table(%q): %v"
+"Mesa(%q) = %d; quiero 4"⟹"Table(%q) = %d; want 4"
+"ocho"⟹"eight"
+"Abrevia(%q) = %q, que no es UTF-8"⟹"Shorten(%q) = %q, which isn't UTF-8"
+"1: friego"⟹"1: I wash the dishes"
+"2: apago el fuego"⟹"2: I turn off the heat"
+"3: recojo la mesa"⟹"3: I clear the table"
+"se ha quemado"⟹"it's burned"
+"4: emplato"⟹"4: I plate it"
+"Abrevia(%q) = %q; quiero %q"⟹"Shorten(%q) = %q; want %q"
+[24] "pan"⟹"egg"
+[24] pan⟹egg
+[24] // pan⟹// egg
+// Capítulo 24. Monta un módulo de verdad, «cocina», con su código y sus pruebas, y ejecuta las⟹// Chapter 24. It sets up a real module, “kitchen”, with its code and its tests, and runs the
+// órdenes de go test del capítulo. Sin red (GOPROXY=off) y sin caché (-count=1 donde hace falta).⟹// go test commands from the chapter. Offline (GOPROXY=off) and without a cache (-count=1 where needed).
+// Lo que tarda cada cosa cambia de una vez a otra: se escribe «…».⟹// How long each thing takes changes from one run to the next: “…” is written instead.
+// una caché propia y vacía: así la primera vez nunca sale «(cached)»⟹// a cache of its own, empty: that way the first run never says “(cached)”
+// Propina devuelve el 10 % de la cuenta, redondeado.⟹// Tip returns 10% of the bill, rounded.
+// redondea divide a entre b, redondeando al más cercano.⟹// round divides a by b, rounding to the nearest.
+// Abrevia deja las tres primeras letras de un plato, para el ticket.⟹// Shorten keeps the first three letters of a dish, for the receipt.
+"pruebas"⟹"tests"
+// 1. sin -v (en la carpeta, y con ./..., que guarda el resultado), con -v, y solo una subprueba⟹// 1. without -v (in the folder, and with ./..., which saves the result), with -v, and just one subtest
+"cocina"⟹"kitchen"
+"TestPropina/con_picos"⟹"TestTip/uneven_bill"
+"TestPropina/c"⟹"TestTip/e"
+$TestPropina/c)⟹TestTip/e)
+// 2. cobertura: Abrevia no la prueba nadie⟹// 2. coverage: nobody tests Shorten
+// 3. go vet dentro de go test⟹// 3. go vet inside go test
+"Propina(80) = %d"⟹"Tip(80) = %d"
+// 4. t.Helper: la línea que se escribe⟹// 4. t.Helper: the line that is printed
+"TestAyuda"⟹"TestHelper"
+// 5. un ejemplo que se comprueba, y uno que falla⟹// 5. an example that is checked, and one that fails
+// 6. por fuera: package cocina_test solo ve lo que empieza con mayúscula⟹// 6. from outside: package kitchen_test only sees what starts with a capital letter
+"mal"⟹"wrong"
+// 7. fuzzing: lo que encontró el fuzzer al escribir el capítulo, guardado en testdata, falla⟹// 7. fuzzing: what the fuzzer found when the chapter was written, saved in testdata, fails
+//    siempre igual con un go test normal⟹//    the same way every time with a normal go test
+"FuzzAbrevia"⟹"FuzzShorten"
+// Capítulo 24, los ejercicios. Cada uno, en su propio módulo, con go test de verdad. Sin red, con⟹// Chapter 24, the exercises. Each one in its own module, with the real go test. Offline, with
+// una caché propia, y lo que tarda cada cosa cambiado por «…».⟹// a cache of its own, and with how long each thing takes replaced by “…”.
+// modulo monta un módulo «cocina» con el código y las pruebas que se le dan⟹// module sets up a “kitchen” module with the code and the tests it is given
+// 1. Errorf dos veces, y Fatalf⟹// 1. Errorf twice, and Fatalf
+"Propina(80) = %d; quiero 9"⟹"Tip(80) = %d; want 9"
+"Propina(95) = %d; quiero 11"⟹"Tip(95) = %d; want 11"
+// 2 y 4. una tabla para Abrevia, y la cobertura⟹// 2 and 4. a table for Shorten, and the coverage
+"Propina(95)"⟹"Tip(95)"
+// 3. qué subpruebas elige -run⟹// 3. which subtests -run chooses
+// 6. un ejemplo para Abrevia⟹// 6. an example for Shorten
+// 7. la cuenta más grande⟹// 7. the biggest bill
+"Propina(%d) = %d"⟹"Tip(%d) = %d"
+// 8. defer y t.Cleanup, cuando la prueba se corta⟹// 8. defer and t.Cleanup, when the test is cut short
+# ── capítulo 25 ──
+BenchmarkPropina⟹BenchmarkTip
+AbreviaLetras⟹ShortenLetters
+BenchmarkAbrevia⟹BenchmarkShorten
+BenchmarkAbreviaLetras⟹BenchmarkShortenLetters
+SinSitio⟹WithoutRoom
+ConSitio⟹WithRoom
+BenchmarkSinSitio⟹BenchmarkWithoutRoom
+BenchmarkConSitio⟹BenchmarkWithRoom
+Ticket⟹Receipt
+ticket⟹receipt
+TicketBuilder⟹ReceiptBuilder
+BenchmarkTicket⟹BenchmarkReceipt
+BenchmarkTicketBuilder⟹BenchmarkReceiptBuilder
+BenchmarkTicketReset⟹BenchmarkReceiptReset
+BenchmarkTicketLoop⟹BenchmarkReceiptLoop
+BenchmarkAbreviaPiña⟹BenchmarkShortenPiña
+BenchmarkAbreviaLetrasPiña⟹BenchmarkShortenLettersPiña
+BenchmarkPropinaLoop⟹BenchmarkTipLoop
+BenchmarkPropinaN⟹BenchmarkTipN
+viejo⟹old
+nuevo⟹new
+ejecuta⟹run
+medida⟹measurement
+reserv⟹allocs
+linea⟹line
+mide⟹measure
+medidas⟹benchmarks
+sumidero⟹sink
+TestReservas⟹TestAllocs
+perfil⟹profile
+prepLoop⟹setupLoop
+llamLoop⟹callsLoop
+prepN⟹setupN
+llamN⟹callsN
+ejercicios35⟹exercises35
+ej1_test⟹ex1_test
+ej35_test⟹ex35_test
+llena⟹fill
+llenar⟹filling
+cambios⟹changes
+ultima⟹last
+guarda⟹keep
+[25] sin⟹without
+copiado⟹copied
+conGrow⟹withGrow
+[25] programa⟹program
+paquete⟹pkg
+aduana⟹customs
+aduana_test⟹customs_test
+PropinaSinMeter⟹TipNotInlined
+PropinaC⟹TipC
+LetrasC⟹LettersC
+GoSinMeter⟹GoNotInlined
+CTexto⟹CText
+BenchmarkGoSinMeter⟹BenchmarkGoNotInlined
+BenchmarkCTexto⟹BenchmarkCText
+dinamico⟹dynamic
+// "plato 0" … "plato 99": la despensa, no cuenta⟹// "dish 0" … "dish 99": the pantry, it doesn't count
+//go:noinline: una llamada de verdad)⟹//go:noinline: a real call)
+// Capítulo 25. Monta el paquete «cocina» del capítulo con sus funciones de rendimiento y comprueba⟹// Chapter 25. It sets up the chapter's “kitchen” package with its benchmarks and checks
+// lo que el texto dice de las medidas. Los tiempos cambian de una máquina a otra y de una vez a⟹// what the text says about the measurements. Times change from one machine to another and from one run
+// otra: no se escriben. Se comprueba lo que no cambia (reservas y bytes por vuelta, lo que dice el⟹// to the next: they aren't printed. What is checked is what doesn't change (allocations and bytes per pass, what the
+// compilador) y las comparaciones que ganan por mucho («más de 10 veces»).⟹// compiler says) and the comparisons that win by a lot (“more than 10 times”).
+"(falla %s: %v)\n%s\n"⟹"(%s fails: %v)\n%s\n"
+// Abrevia, la de bytes (capítulo 24).⟹// Shorten, the one with bytes (chapter 24).
+// AbreviaLetras, la de letras (capítulo 24).⟹// ShortenLetters, the one with letters (chapter 24).
+// SinSitio copia los platos en un slice vacío.⟹// WithoutRoom copies the dishes into an empty slice.
+// ConSitio reserva antes el sitio que va a hacer falta.⟹// WithRoom allocates in advance the room it is going to need.
+// Ticket escribe los platos, uno por línea, sumando textos.⟹// Receipt writes the dishes, one per line, by adding strings.
+// TicketBuilder hace lo mismo con strings.Builder.⟹// ReceiptBuilder does the same with strings.Builder.
+// Propina, la de siempre.⟹// Tip, the usual one.
+// TestReservas: cuántas reservas hace cada versión, con testing.AllocsPerRun (sin cronómetro)⟹// TestAllocs: how many allocations each version makes, with testing.AllocsPerRun (without a stopwatch)
+"ConSitio %v, Ticket %v, TicketBuilder %v"⟹"WithRoom %v, Receipt %v, ReceiptBuilder %v"
+"medir"⟹"measure"
+// 1. Reservas y bytes por vuelta (apartados 5 y 6): con un número fijo de vueltas⟹// 1. Allocations and bytes per pass (sections 5 and 6): with a fixed number of passes
+"Reservas y bytes por vuelta (go test -bench . -benchmem):"⟹"Allocations and bytes per pass (go test -bench . -benchmem):"
+"Abrevia"⟹"Shorten"
+"AbreviaLetras"⟹"ShortenLetters"
+"ConSitio"⟹"WithRoom"
+"Ticket"⟹"Receipt"
+"TicketBuilder"⟹"ReceiptBuilder"
+// SinSitio: la capacidad se dobla hasta 128 (8 reservas), pero según cómo se compile las⟹// WithoutRoom: the capacity doubles up to 128 (8 allocations), but depending on how it is compiled the
+// primeras caben en un hueco de la pila (capítulo 6) y la media sale un poco por debajo⟹// first ones fit in a gap on the stack (chapter 6) and the average is a little lower
+"SinSitio"⟹"WithoutRoom"
+"  SinSitio hace entre 6 y 8 reservas por vuelta:"⟹"  WithoutRoom makes between 6 and 8 allocations per pass:"
+"  SinSitio pide más del doble de bytes que ConSitio:"⟹"  WithoutRoom asks for more than twice as many bytes as WithRoom:"
+`ConSitio .*`⟹`WithRoom .*`
+"-run=TestReservas"⟹"-run=TestAllocs"
+"\nReservas con testing.AllocsPerRun(100, …):\n "⟹"\nAllocations with testing.AllocsPerRun(100, …):\n "
+// 2. Quién gana, y por mucho: con el tiempo de verdad (medio segundo cada una)⟹// 2. Who wins, and by a lot: with real time (half a second each)
+"Abrevia|Sitio|Ticket"⟹"Shorten|Room|Receipt"
+"\nComparaciones (lo que cambia de una máquina a otra no se escribe):"⟹"\nComparisons (what changes from one machine to another isn't printed):"
+"  AbreviaLetras tarda más de 10 veces lo que Abrevia:"⟹"  ShortenLetters takes more than 10 times as long as Shorten:"
+"  SinSitio tarda más de 1,5 veces lo que ConSitio:"⟹"  WithoutRoom takes more than 1.5 times as long as WithRoom:"
+"  Ticket con += tarda más de 5 veces lo que TicketBuilder:"⟹"  Receipt with += takes more than 5 times as long as ReceiptBuilder:"
+// 3. El compilador mete Propina en los dos bucles (apartado 8)⟹// 3. The compiler puts Tip inside both loops (section 8)
+"Propina"⟹"Tip"
+"\ngo test -gcflags=-m (solo las líneas de Propina en las funciones de rendimiento):"⟹"\ngo test -gcflags=-m (only the lines about Tip in the benchmarks):"
+"letras"⟹"letters"
+// 4. El perfil del Ticket con += (apartado 7): casi todo es runtime.concatstrings⟹// 4. The profile of the Receipt with += (section 7): almost all of it is runtime.concatstrings
+"^BenchmarkTicket$"⟹"^BenchmarkReceipt$"
+"\nPerfil del Ticket con +=:"⟹"\nProfile of the Receipt with +=:"
+"  runtime.concatstrings está en más del 90 % de las muestras (cum):"⟹"  runtime.concatstrings is in more than 90% of the samples (cum):"
+"  aparece el recolector entre las 40 primeras:"⟹"  the collector appears among the top 40:"
+"\nPerfil: no sale runtime.concatstrings\n"⟹"\nProfile: runtime.concatstrings doesn't appear\n"
+// Capítulo 25, ejercicios. Cuentas que no dependen del reloj: cuántas veces se ejecuta cada línea,⟹// Chapter 25, exercises. Counts that don't depend on the clock: how many times each line runs,
+// cuántas reservas se hacen y cuántos bytes se copian. Lo que tarda cada cosa no se escribe.⟹// how many allocations are made and how many bytes are copied. How long each thing takes isn't printed.
+"(falla: %v)\n"⟹"(it fails: %v)\n"
+// solo las líneas que no cambian: las de las funciones de rendimiento, sin el tiempo, y lo que⟹// only the lines that don't change: the ones from the benchmarks, without the time, and what
+// escriben las pruebas⟹// the tests print
+"llamadas"⟹"calls"
+" 0 veces"⟹" 0 times"
+"falla"⟹"it fails"
+// Ejercicio 1: contadores en cada línea, y TestMain para escribirlos al acabar⟹// Exercise 1: counters on each line, and TestMain to print them at the end
+"llamadas: b.Loop, cuenta := 95 %d veces y Propina %d; b.N, cuenta := 95 %d veces y Propina %d\n"⟹"calls: b.Loop, bill := 95 %d times and Tip %d; b.N, bill := 95 %d times and Tip %d\n"
+// Ejercicios 3 y 5⟹// Exercises 3 and 5
+// Ejercicio 2: cuántas veces cambia de array el slice (cada cambio, un array nuevo), sin⟹// Exercise 2: how many times the slice changes arrays (each change, a new array), without
+// optimizar (como el visualizador) y compilado como siempre (AllocsPerRun)⟹// optimizing (like the viewer) and compiled as usual (AllocsPerRun)
+"arrays distintos:"⟹"different arrays:"
+"capacidad final:"⟹"final capacity:"
+"reservas en el montón (AllocsPerRun):"⟹"allocations on the heap (AllocsPerRun):"
+"Ejercicio 1"⟹"Exercise 1"
+"\nEjercicio 2"⟹"\nExercise 2"
+"llenar"⟹"filling"
+"\nEjercicio 3"⟹"\nExercise 3"
+"  Abrevia(%q) = %q; AbreviaLetras(%q) = %q\n"⟹"  Shorten(%q) = %q; ShortenLetters(%q) = %q\n"
+"  la de letras tarda más de 10 veces lo que la de bytes:"⟹"  the one with letters takes more than 10 times as long as the one with bytes:"
+"AbreviaLetrasPiña"⟹"ShortenLettersPiña"
+"AbreviaPiña"⟹"ShortenPiña"
+"\nEjercicio 4"⟹"\nExercise 4"
+"  el ticket final ocupa"⟹"  the final receipt takes up"
+"bytes; con += se copian"⟹"bytes; with +=,"
+"en total, unas"⟹"are copied in all, about"
+"veces el ticket"⟹"times the receipt"
+"^BenchmarkTicketLoop$"⟹"^BenchmarkReceiptLoop$"
+"\nEjercicio 5 (las dos versiones arregladas, con tres vueltas)"⟹"\nExercise 5 (the two fixed versions, with three passes)"
+"^BenchmarkTicket(Reset|Loop)$"⟹"^BenchmarkReceipt(Reset|Loop)$"
+"\nEjercicio 6"⟹"\nExercise 6"
+"reservas; con t.Grow(1000):"⟹"allocations; with t.Grow(1000):"
+"\nEjercicio 8"⟹"\nExercise 8"
+"  con un umbral de 0,05, de cada 100 comparaciones de versiones iguales dan «diferencia», de media:"⟹"  with a threshold of 0.05, out of every 100 comparisons of identical versions, the ones that show a “difference” are, on average:"
+// Capítulo 25, apartado 9 (A fondo): cgo. Monta en una carpeta temporal el programa del apartado y un⟹// Chapter 25, section 9 (In depth): cgo. It sets up in a temporary folder the program from the section and a
+// paquete con funciones de rendimiento, y comprueba lo que dice el texto: la salida, que sin cgo no se⟹// package with benchmarks, and checks what the text says: the output, that without cgo it doesn't
+// compila, que el ejecutable queda enlazado con la biblioteca de C, y el precio de cruzar (solo las⟹// compile, that the executable is linked with the C library, and the price of crossing (only the
+// comparaciones que ganan por mucho; los tiempos cambian de una máquina a otra).⟹// comparisons that win by a lot; times change from one machine to another).
+"aduana"⟹"customs"
+"programa"⟹"program"
+"Con cgo, go run escribe: %q (error: %v)\n"⟹"With cgo, go run prints: %q (error: %v)\n"
+"Sin cgo:"⟹"Without cgo:"
+"El ejecutable se enlaza de forma dinámica:"⟹"The executable is linked dynamically:"
+"; con libc:"⟹"; with libc:"
+"\nEl precio de cruzar (lo que cambia de una máquina a otra no se escribe):"⟹"\nThe price of crossing (what changes from one machine to another isn't printed):"
+"  llamar a C tarda más de 10 veces lo que una llamada de Go:"⟹"  calling C takes more than 10 times as long as a Go call:"
+"GoSinMeter"⟹"GoNotInlined"
+"  con un texto (CString y free) tarda más que sin él:"⟹"  with a string (CString and free) it takes longer than without it:"
+"CTexto"⟹"CText"
+"  -benchmem no ve la memoria de C:"⟹"  -benchmem doesn't see C's memory:"
+# ── capítulo 26 ──
+[26] contar⟹countWords
+[26] cuenta⟹counts
+[26] pares⟹pairs
+palabras⟹words
+distintas⟹different
+noLetra⟹notLetter
+frase⟹phrase
+minusculas⟹lower
+Palabra⟹Word
+Veces⟹Times
+ordenar⟹sortWords
+libro⟹book
+Lista⟹List
+Iterador⟹Iterator
+Candado⟹Locked
+Pliegos⟹Sheets
+oficial⟹typesetter
+pliego⟹sheet
+pliegos⟹sheets
+parte⟹part
+contarEn⟹countIn
+[26] ini⟹start
+fin⟹end
+corte⟹cut
+trozo⟹piece
+contarLista⟹countList
+contarCandado⟹countLocked
+resumen⟹summary
+iguales⟹same
+uno⟹one
+malo⟹bad
+unaVez⟹once
+larga⟹longest
+sinRuneStart⟹withoutRuneStart
+seis⟹six
+lista⟹list
+dos⟹two
+cand⟹locked
+"la venta y la sierra y la mancha"⟹"the inn and the hills and the plain"
+"%d palabras, %d distintas\n"⟹"%d words, %d different\n"
+"%d palabras, %d distintas"⟹"%d words, %d different"
+"palabras,"⟹"words,"
+"distintas"⟹"different"
+$"Go y Python escriben lo mismo"⟹"Go and Python print the same thing"
+// las dos goroutines a la vez⟹// both goroutines at once
+// Contar las palabras del Quijote: el programa del apartado 4, tal cual.⟹// Counting the words in Don Quixote: the program from section 4, as it is.
+// Capítulo 26: el contador con iterador y con pliegos (apartados 5 a 9) sobre el libro entero, los⟹// Chapter 26: the counter with an iterator and with sheets (sections 5 to 9) over the whole book, the
+// datos de los ejercicios y las medidas. Los tiempos cambian de una máquina a otra: solo se escriben⟹// data for the exercises and the measurements. Times change from one machine to another: only the
+// las comparaciones que ganan por mucho.⟹// comparisons that win by a lot are printed.
+// la versión del apartado 4, con la lista entera⟹// the version from section 4, with the whole list
+// la del apartado 5, con el iterador⟹// the one from section 5, with the iterator
+// apartado 8: dónde se puede cortar sin partir una letra ni una palabra⟹// section 8: where you can cut without splitting a letter or a word
+// apartado 6: k pliegos, cada uno en su goroutine⟹// section 6: k sheets, each one in its own goroutine
+// apartado 9 (A fondo): un solo mapa para todos, con candado⟹// section 9 (In depth): a single map for everyone, with a lock
+"Con la lista:"⟹"With the list:"
+"Con el iterador, lo mismo:"⟹"With the iterator, the same:"
+"Con %d pliegos, lo mismo: %v\n"⟹"With %d sheets, the same: %v\n"
+"Con un mapa y candado, lo mismo:"⟹"With one map and a lock, the same:"
+// apartado 8: la mitad justa y el corte bueno⟹// section 8: the exact middle and the good cut
+"\nEl libro:"⟹"\nThe book:"
+"bytes; la mitad,"⟹"bytes; the middle,"
+"; el corte bueno,"⟹"; the good cut,"
+"Alrededor de la mitad: %q | %q\n"⟹"Around the middle: %q | %q\n"
+"Cortando en la mitad justa:"⟹"Cutting at the exact middle:"
+"de más, aber:"⟹"extra, aber:"
+"de más"⟹"extra"
+"Con 3 pliegos: un tercio,"⟹"With 3 sheets: one third,"
+"→ corte en"⟹"→ cut at"
+"; dos tercios,"⟹"; two thirds,"
+"\nEjercicio 2:"⟹"\nExercise 2:"
+"Ejercicio 3: salen una vez"⟹"Exercise 3: they appear once,"
+"; la más larga"⟹"; the longest one,"
+"letras,"⟹"letters,"
+"Ejercicio 5 (Zipf), puesto × veces:"⟹"Exercise 5 (Zipf), place × times:"
+"Ejercicio 6: sin RuneStart, el corte de %q en 4 cae en %d: %q | %q, y se cuenta %v\n"⟹"Exercise 6: without RuneStart, the cut of %q at 4 lands on %d: %q | %q, and what is counted is %v\n"
+// medidas (lo que tarda de verdad cambia; se comparan solo las que ganan por mucho)⟹// measurements (how long it really takes changes; only the ones that win by a lot are compared)
+"\nMedidas:"⟹"\nMeasurements:"
+"  la lista pide más de 5 veces la memoria del iterador:"⟹"  the list asks for more than 5 times as much memory as the iterator:"
+"  la lista pide más de 20 MB por vuelta:"⟹"  the list asks for more than 20 MB per pass:"
+"  el iterador tarda menos que la lista:"⟹"  the iterator takes less time than the list:"
+"  dos pliegos tardan menos que uno:"⟹"  two sheets take less time than one:"
+"  un mapa con candado y dos goroutines tarda más que dos pliegos:"⟹"  one map with a lock and two goroutines takes longer than two sheets:"
+// el corte del ejercicio 6, sin el primer bucle⟹// the cut from exercise 6, without the first loop
+// Capítulo 26, apartado 9 (A fondo): dos goroutines que escriben en el mismo mapa sin candado. Lo que⟹// Chapter 26, section 9 (In depth): two goroutines that write to the same map without a lock. What
+// sale no es siempre igual (a veces lo para Go, a veces lo ve antes -race), así que solo se escribe si⟹// you get isn't always the same (sometimes Go stops it, sometimes -race sees it first), so all that is printed is whether
+// se ha roto, y cómo puede romperse.⟹// it crashed, and how it can crash.
+// sin candado⟹// without a lock
+"carrera"⟹"race"
+"module carrera\n\ngo 1.27\n"⟹"module race\n\ngo 1.27\n"
+"  acaba mal:"⟹"  it ends badly:"
+"  se rompe por la carrera (WARNING: DATA RACE o concurrent map writes):"⟹"  it crashes because of the race (WARNING: DATA RACE or concurrent map writes):"
+"  go vet no dice nada:"⟹"  go vet says nothing:"
+# ── capítulo 27 ──
+[27] sala⟹room
+Mensaje⟹Message
+[27] De⟹From
+Texto⟹Text
+entran⟹joining
+salen⟹leaving
+mensajes⟹messages
+clientes⟹clients
+cliente⟹client
+pantalla⟹screen
+escribir⟹write
+atender⟹serve
+lector⟹reader
+servidor⟹server
+respuesta⟹reply
+quien⟹who
+puerta⟹door
+dormido⟹asleep
+lee⟹reader
+leido⟹got
+conecta⟹connect
+lee1⟹readOne
+dice⟹say
+sala1⟹room1
+sala2⟹room2
+cierra⟹closes
+CIERRA⟹CLOSES
+eco⟹echo
+ecoPlano⟹plainEcho
+sorda⟹deafRoom
+BUFER⟹BUFFER
+LINEAS⟹LINES
+muchas⟹many
+corre⟹run
+fuente⟹source
+"¿quedan croquetas?"⟹"any croquetas left?"
+"] (fuera)"⟹"] (gone)"
+"Ana: ¿quedan croquetas?"⟹"Ana: any croquetas left?"
+"eco: "⟹"echo: "
+"hola"⟹"hello"
+"¿Cómo te llamas?"⟹"What's your name?"
+" ha entrado"⟹" has joined"
+" se ha ido"⟹" has left"
+"Ana: hola"⟹"Ana: hello"
+"Ana: ¿hay alguien?"⟹"Ana: anyone there?"
+"enviado"⟹"sent"
+// su búfer está lleno: para ella, esta línea se pierde⟹// their buffer is full: for them, this line is lost
+// Capítulo 27: el chat del apartado 4, tal cual, en 127.0.0.1 y en un puerto libre, con tres⟹// Chapter 27: the chat from section 4, as it is, on 127.0.0.1 and on a free port, with three
+// personas que se conectan por la red de verdad. Cada una lee exactamente las líneas que espera, para⟹// people who connect over the real network. Each one reads exactly the lines they expect, so
+// que el orden sea siempre el mismo, y al final se escribe lo que ha leído cada una.⟹// that the order is always the same, and at the end what each one has read is printed.
+// una persona: se conecta y lee y escribe en el orden de la conversación⟹// a person: they connect, and read and write in the order of the conversation
+"(se acabó)"⟹"(it's over)"
+// ¿Cómo te llamas?⟹// What's your name?
+// Ana ha entrado⟹// Ana has joined
+// Luis ha entrado⟹// Luis has joined
+// Luis se ha ido⟹// Luis has left
+// Capítulo 27, ejercicios y A fondo: cada variante es un programa aparte que se ejecuta con go run,⟹// Chapter 27, exercises and In depth: each variant is a separate program that is run with go run,
+// con un solo fogón, como en el visualizador.⟹// with a single burner, as in the viewer.
+"el dormido tiene"⟹"the one asleep has"
+"en su canal:"⟹"in their channel:"
+"cada una ocupa entre 2 y 3 KB:"⟹"each one takes up between 2 and 3 KB:"
+"Ejercicio 1: Luis entra después de la pregunta de Ana"⟹"Exercise 1: Luis joins after Ana's question"
+"uno"⟹"one"
+"\nEjercicio 2: Luis sale después de la pregunta de Ana"⟹"\nExercise 2: Luis leaves after Ana's question"
+"CIERRA"⟹"CLOSES"
+"\nApartado 3: el eco con net.Pipe"⟹"\nSection 3: the echo with net.Pipe"
+"\nEjercicio 4: el eco en mayúsculas"⟹"\nExercise 4: the echo in capital letters"
+"\nEjercicio 6: la sala no cierra el canal de Luis"⟹"\nExercise 6: the room doesn't close Luis's channel"
+"seis"⟹"six"
+"\nApartado 5: búfer de 1, dos líneas"⟹"\nSection 5: a buffer of 1, two lines"
+"cinco"⟹"five"
+"BUFER"⟹"BUFFER"
+"LINEAS"⟹"LINES"
+"mensajes <- \"Ana: hola\"\n\tmensajes <- \"Ana: ¿hay alguien?\""⟹"messages <- \"Ana: hello\"\n\tmessages <- \"Ana: anyone there?\""
+"\nEjercicio 7: búfer de 2, tres líneas"⟹"\nExercise 7: a buffer of 2, three lines"
+"siete"⟹"seven"
+"mensajes <- \"Ana: uno\"\n\tmensajes <- \"Ana: dos\"\n\tmensajes <- \"Ana: tres\""⟹"messages <- \"Ana: one\"\n\tmessages <- \"Ana: two\"\n\tmessages <- \"Ana: three\""
+"\nEjercicio 8: cien mil goroutines esperando"⟹"\nExercise 8: a hundred thousand goroutines waiting"
