@@ -507,7 +507,7 @@ Splitting the program into packages gives you something else: a package that onl
 
 5. `example.com/cafe/grinder`, `example.com/cafe/bar` and `example.com/cafe/internal/prices`. `bar` can import `prices`: it's inside `cafe`, the folder that contains `internal`. `example.com/other` can't: `use of internal package … not allowed`.
 
-6. v1.5.0: the highest of the minimums (1.2.0 and 1.5.0). Nobody asks for v1.8.0. Writing v1.3.0 by hand changes nothing: B still asks for v1.5.0, and `go mod tidy` puts v1.5.0 back on the line. (`go get A@v1.3.0` does manage it, but at a price: it takes B down to a version that is happy with v1.3.0 or, if there isn't one, it takes B out of `go.mod`.)
+6. v1.5.0: the highest of the minimums (1.2.0 and 1.5.0). Nobody asks for v1.8.0. Writing v1.3.0 by hand changes nothing: B still asks for v1.5.0, and `go mod tidy` writes v1.5.0 on the line. (`go get A@v1.3.0` does manage it, but at a price: it takes B down to a version that is happy with v1.3.0 or, if there isn't one, it takes B out of `go.mod`.)
 
 7. It doesn't compile: `initialization cycle for total`. To work out `total` you have to call `count`, and `count` uses `total`: it depends on itself. Go doesn't look at which branch it's used in: if the function names it, that's enough.
 

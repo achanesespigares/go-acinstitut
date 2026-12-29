@@ -399,7 +399,7 @@ In chapter 8, `map[[]string]int` didn't compile: a slice can't be compared, so i
 
 That's the price of `any`: what the compiler used to check is now checked at runtime. That's why it's better to use interfaces with methods, which say something, and leave `any` for when anything really will do, as in `fmt.Println`.
 
-**Checking that a type satisfies an interface.** Since a type never declares that it satisfies an interface, a change to one of its methods can make it stop satisfying it, and nobody notices until the type is used. To have the compiler watch over it from the start, you write a line that does nothing else: `var _ Billable = Dish{}`.
+**Checking that a type satisfies an interface.** Since a type never declares that it satisfies an interface, it can stop doing so when one of its methods changes, and nobody notices until the type is used. To have the compiler watch over it from the start, you write a line that does nothing else: `var _ Billable = Dish{}`.
 ::::
 
 :::{admonition} The same idea in three languages
@@ -419,7 +419,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. In Python, a chair on the bill 
 ## Connections
 
 - **History.** In 2015, Rob Pike summed up the Go way of programming in a few [proverbs](https://go-proverbs.github.io/). Two of them belong to this chapter: “the bigger the interface, the weaker the abstraction” and “`interface{}` says nothing”. Many interfaces in Go's library have a single method, such as `fmt.Stringer`, with `String`, or `io.Writer`, with `Write`.
-- **On the inside.** Russ Cox, from the Go team, explained in 2009 [how those 16 bytes work](https://research.swtch.com/interfaces). The first half points to a table with the type and the methods that the interface asks for. Go doesn't work them all out when it compiles: it makes some of them the first time it needs them, and keeps them.
+- **On the inside.** Russ Cox, from the Go team, explained in 2009 [how those 16 bytes work](https://research.swtch.com/interfaces). The first half points to a table with the type and the methods that the interface asks for. Go doesn't make all of these tables at compile time: it makes some of them the first time it needs them, and keeps them.
 - **Math.** A set is a vector space if it has an addition and a multiplication by numbers that follow certain rules, without anyone declaring it. A Go interface works the same way: it's what it can do. But the compiler only checks that the methods are there, not that they follow the rules: a `Price` that returns a negative number will do too.
 
 ```{anywidget} ../widgets/hilo.mjs

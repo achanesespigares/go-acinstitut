@@ -19,7 +19,7 @@ But before compiling it, the lab puts a **notice** in front of each statement, o
 
 In the browser, Go doesn't run on Linux but on WebAssembly. The lab changes three things so that it behaves as it does on your computer and in the book:
 
-- A **make-believe clock**, the same one as in the book: a `time.Sleep(3 * time.Second)` doesn't wait three seconds: the clock jumps. That's why the times come out exact and the program finishes right away.
+- A **make-believe clock**, the same one as in the book: a `time.Sleep(3 * time.Second)` doesn't wait three seconds; the clock jumps. That's why the times come out exact and the program finishes right away.
 - **A single burner** (`runtime.GOMAXPROCS(1)`, chapter 21): one goroutine running at a time, as in the chapters. In WebAssembly there's no other option.
 - The **turns**, as on Linux: the goroutine that has just been started cuts in line (the one in `runnext`, chapter 21), and printing on the screen doesn't hand the turn to another one.
 

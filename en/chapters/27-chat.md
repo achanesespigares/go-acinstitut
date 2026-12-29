@@ -9,7 +9,7 @@ subtitle: The expediter at the pass
 
 ## Starting point
 
-In a big kitchen, in the middle of service, nobody talks from station to station. There's someone at the **pass**, the expediter, who receives the tickets from the dining room and **calls them out**: “Two bravas and one croquetas!” All the stations hear it at once, and each one answers “Heard!”. If the grill has something to say, it tells the expediter, and the expediter calls it out for everybody. Whoever comes in halfway through service starts hearing from that moment on; whoever leaves stops hearing.
+In a big kitchen, in the middle of service, nobody talks from station to station. There's someone at the **pass**, the expediter, who receives the tickets from the dining room and **calls them out**: “Two bravas and one croquetas!” All the stations hear it at once, and each one answers “Heard!” If the grill has something to say, it tells the expediter, and the expediter calls it out for everybody. Whoever comes in halfway through service starts hearing from that moment on; whoever leaves stops hearing.
 
 That's what a **chat** is. Each person connects from their own computer, and what one of them writes, everybody reads. Nobody talks to anybody directly: it all goes through a goroutine in the middle, the **room**, which repeats it. And there's a problem that any expediter knows: if a station never answers, does the expediter stand there waiting for it, with the whole kitchen at a standstill?
 

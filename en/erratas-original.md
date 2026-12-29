@@ -6,7 +6,7 @@ En inglés están ya corregidas (ver `en/diferencias.txt`), salvo las que dicen 
 ## Las que más importan
 
 - `capitulos/23-paquetes.md`, ejercicio 6 y su solución. «Con `go get A@v1.3.0` no cambia nada… Go no puede bajar de ahí». Sí puede: escribe `downgraded a v1.5.0 => v1.3.0` y, para lograrlo, baja también B o, si no hay una versión de B a la que le valga, la quita de `go.mod` (`removed b v1.0.0`), y el programa deja de compilar. Lo que no cambia nada es escribir v1.3.0 a mano en `go.mod` y pasar `go mod tidy`. Comprobado con un proxy local.
-- `capitulos/15-goroutines.md`, solución del ejercicio 6. «Pánico… El tercer `Done` deja el contador en −1». No siempre: con `wg.Add(2)`, `main` deja de esperar al segundo `Done` y, si acaba antes, no hay pánico y se pierde un plato. Con el programa del apartado 3 no lo hay nunca; con tres `go wg.Done()` a pelo, en unas 60 de cada 200 ejecuciones. La comprobación no lo ve porque hace los tres `Done` en `main`.
+- `capitulos/15-goroutines.md`, solución del ejercicio 6. «Pánico… El tercer `Done` deja el contador en −1». No siempre: con `wg.Add(2)`, `main` deja de esperar al segundo `Done` y, si acaba antes, no hay pánico y se pierde un plato. Con el programa del apartado 3 no lo hay nunca; con tres `go wg.Done()` a pelo, unas veces sí y otras no (entre 4 y 65 de cada 200 ejecuciones, según la prueba). La comprobación no lo ve porque hace los tres `Done` en `main`.
 - `capitulos/25-medir.md`, apartado 8. «Por eso con `b.Loop` sale medio nanosegundo: el tiempo de hacer de verdad la cuenta». El desensamblado (`go tool objdump -s 'BenchmarkPropina$'`) enseña que cada vuelta solo guarda un 10: la cuenta la trae hecha el compilador. `b.Loop` conserva el resultado, no la operación. Las «40 veces» del apartado 5 y el «medio centenar» del 9 comparan con ese bucle casi vacío.
 - `capitulos/24-pruebas.md`, apartado 7. Con la propiedad «nunca negativa», el fuzzing falla enseguida, porque también prueba cuentas negativas (`Propina(-71) = -6`). Hay que saltárselas («si la cuenta no es negativa…»). Entonces hay 2^63 cuentas, y son más de 4 millones de años, no 8. El ejercicio 7 tendría que decir «de 0 en adelante».
 - `capitulos/14-genericos.md`, apartado 6. La **forma** no es «cuánto ocupa y dónde lleva punteros»: así, `int` y `float64` compartirían copia, y no la comparten (`go tool nm` lo enseña, y la solución del ejercicio 7 cuenta bien: cuatro). Dos tipos tienen la misma forma si están hechos del mismo tipo de base, o si los dos son punteros.
@@ -24,11 +24,11 @@ En inglés están ya corregidas (ver `en/diferencias.txt`), salvo las que dicen 
 - `capitulos/09-punteros.md`, solución 5. «Hay que guardarlo antes en una variable»: desde Go 1.26 también vale `new(5)`.
 - `capitulos/09-punteros.md`, apartado 5. `go build -gcflags=-m` escribe otras tres líneas antes de las que se enseñan; «la primera línea» no es la primera que ve el lector.
 - `capitulos/10-struct.md`, apartado 1. «Go hace que cada ficha mida un múltiplo de 8»: solo las que tienen campos de 8 bytes. Una con dos `bool` mide 2.
-- `capitulos/12-errores.md`, apartado 1. «Con un error, `n` vale `0`»: si el número no cabe, `Atoi` devuelve el mayor `int`.
+- `capitulos/12-errores.md`, apartado 1. «Con un error, `n` vale `0`»: si el número no cabe, `Atoi` devuelve el mayor `int`. Lo mismo en `capitulos/24-pruebas.md`, apartado 4: «con un error, `n` vale 0».
 - `capitulos/18-carreras.md`, apartado 7. «Con esta pieza se construyen… y también `Add`»: `Add` es otra instrucción (`LOCK XADDQ`), como dice el apartado 5.
 - `capitulos/22-recolector.md`, solución 7. `w.Value() != nil` da `false`, no `nil`. Apartado 3: `avisar` no «deja» el 4 en el canal, lo entrega: no tiene búfer.
 - `capitulos/24-pruebas.md`, apartado 6. `go doc` no enseña los ejemplos (con `-ex`, solo su nombre); `pkg.go.dev`, sí.
-- `capitulos/25-medir.md`, tabla. «Python no borra nada»: las cuentas con constantes, sí.
+- `capitulos/25-medir.md`, tabla. «Python no borra nada»: las cuentas con constantes, sí. «`b.Loop` mantiene llamadas y resultados»: mantiene argumentos y resultados, no la llamada. Apartado 5: 1792 no es «el tamaño de táper más cercano» a 1600 (es 1536), sino el siguiente.
 - `capitulos/26-palabras.md`, apartado 7. El blanco está en el byte 8, no en el 7 (el visualizador lo dice), y en el 1 084 148 hay un blanco, no un salto de línea. Solución 1: falta la `Y` entre las letras que pasan a minúsculas.
 
 ## Capítulos y pasos mal citados
@@ -40,16 +40,23 @@ En inglés están ya corregidas (ver `en/diferencias.txt`), salvo las que dicen 
 - `capitulos/17-select.md`, solución 4: solo hay un `case`; lo que cabe y no cabe son los platos.
 - `capitulos/18-carreras.md`, apartado 5: el ejercicio 4 no comprueba `atomic`, usa un candado.
 - `capitulos/21-planificador.md`, apartado 4: `cortar` está lista del paso 7 al 16, no al 17.
-- `capitulos/23-paquetes.md`, La idea: `go get golang.org/x/sync`, `sync.OnceValue` y el ciclo no están en `23-paquetes-a`.
+- `capitulos/23-paquetes.md`, La idea: `go get golang.org/x/sync`, `sync.OnceValue`, `undefined: init` y el ciclo de inicialización no están en `23-paquetes-a` (el ciclo de `import`, sí).
 - `capitulos/25-medir.md`, apartado 9: los textos de C son el capítulo 8 del libro de C, no el 7.
 - `capitulos/27-chat.md`: el lema de La idea es del capítulo 16, no del 20; `ReadMemStats` sale en el 22, no en el 21.
-- `datos/coleccion.json` y `index.md`: el libro de C++ sale como no publicado, y ya lo está.
+- `datos/coleccion.json`: el libro de C++ sale como no publicado, y ya lo está. Y `index.md` no lo nombra entre los de la colección (en inglés, igual).
 
 ## Visualizadores (en inglés, igual: el código es el mismo)
 
 - `widgets/traza-go.mjs`, línea 945: con `nuevos[i] = f(p)` dice «Y también cambia `nuevos`, porque mira el mismo array», y nadie más ha cambiado nada (capítulo 13, visualizador 1; capítulo 14, visualizador 1). En inglés se ha escrito de forma que no sea falso.
 - `widgets/traza-go.mjs`, línea 572: corta las expresiones con un paréntesis dentro: enseña `time.After(time.Duration(segundos)` sin el final (19-context-3 y 19-context-4). Serviría `(?:\((?:[^()]|\([^()]*\))*\))?`.
 - `widgets/traza-go.mjs`: cuando una closure se lleva varias variables, la frase se enreda («`quedan`: la variable misma, no una copia y `wg`: …»). En inglés va entre paréntesis.
+
+## Laboratorio y web (en inglés, igual, salvo la cabecera)
+
+- `lab/instrumenta`: si una función sin nombre va en una sola línea, como `wg.Go(func() { cocinar(i) })`, el laboratorio no sabe ponerle los avisos: escribe `func() { _lab_P(); cocinar(i) _lab_P(); }`, sin el punto y coma, y no hay pasos, solo la salida. Repartida en tres líneas, funciona.
+- `lab/instrumenta` y `widgets/laboratorio.mjs`: el límite son 3000 avisos, no 3000 pasos: un bucle de 5000 vueltas se corta en el paso 2001, y el mensaje dice «se dibujan los 3000 primeros».
+- Cabecera de la web en español: se sale entre 1 y 173 px con ventanas de 640 a 840 px, y 7 px a 320 (medido con Chromium). En inglés no se sale.
+- `.github/workflows/publicar.yml`: no tiene el paso «Mapa del sitio», y `sitemap.xml` y `robots.txt` llevan `http://pre.render` en lugar de la dirección de la web.
 
 ## De matiz (en inglés, igual)
 

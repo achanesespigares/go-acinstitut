@@ -215,7 +215,7 @@ ok  	kitchen	4.177s
 
 The answer from chapter 24: the `Shorten` with letters takes about **40 times** as long as the one with bytes. The one with bytes does almost nothing: `dish[:3]` is a piece of the same string, without copying or going over anything. The one with letters has to read the whole string and decode the UTF-8 to know where each letter starts (chapter 7). Neither of them goes to the fridge: the compiler was able to leave the `[]rune` on the counter. Even so, it's 23 nanoseconds: it takes more than 40 million dishes to lose one second. If the menu has the word `piña` in it, the fast one is **wrong**, and then it doesn't matter how long it takes.
 
-With the menu, `WithRoom` makes **one** allocation per pass: 100 strings of 16 bytes, 1600, which the fridge rounds up to 1792, the nearest lunch box size. `WithoutRoom` makes 8 (the capacity keeps doubling: 1, 2, 4… up to 128), asks for more than twice as many bytes and takes almost three times as long.
+With the menu, `WithRoom` makes **one** allocation per pass: 100 strings of 16 bytes, 1600, which the fridge rounds up to 1792, the next lunch box size. `WithoutRoom` makes 8 (the capacity keeps doubling: 1, 2, 4… up to 128), asks for more than twice as many bytes and takes almost three times as long.
 
 Look at what we **haven't** done: compare two numbers on their own. A measurement of 1641 against 623 could be a coincidence (another program using the processor at that moment). How do you know that the difference is real?
 
@@ -299,7 +299,7 @@ BenchmarkTip-2   	1000000000	         0.1336 ns/op    (with b.N)
 
 0.13 nanoseconds is less than a processor cycle lasts (at 2.3 GHz, a cycle is 0.43 ns): nothing is being calculated there. The compiler **puts** `Tip` inside the loop (`go test -gcflags=-m` says so: `inlining call to Tip`), sees that `(95 + 5) / 10` always gives 10 and that nobody uses the result, and deletes the calculation. What you measure with `b.N` is an empty `for`.
 
-Before `b.Loop`, to avoid this, people stored the result in a package variable, a “sink” that the compiler can't throw away. `b.Loop` does it on its own: in a `for b.Loop()`, the compiler **keeps** the arguments and the results of the calls, even if nobody uses them. That's why with `b.Loop` you get half a nanosecond: the loop isn't empty anymore. But it's almost empty: the compiler already knows that it always gives 10, and all each pass does is store that 10.
+Before `b.Loop`, to avoid this, people stored the result in a package variable, a “sink” that the compiler can't throw away. `b.Loop` does it on its own: in a `for b.Loop()`, the compiler **keeps** the arguments and the results of the calls, even if nobody uses them. That's why with `b.Loop` you get half a nanosecond: the loop isn't empty anymore. But it's almost empty: the compiler already knows that the calculation always gives 10, and all each pass does is store that 10.
 
 The lesson holds for any language with an optimizer (in the C book, chapter 21): a measurement that is too good to be true is usually a measurement of nothing.
 ::::
@@ -366,7 +366,7 @@ That's why cgo is worth it for doing **a lot** of work in C at one time (a libra
 |---|---|---|---|
 | Measuring | `BenchmarkX(b *testing.B)` and `go test -bench`, built in | the `timeit` module: `python -m timeit 'code'` | `#[bench]` only in *nightly*; in stable, a third-party package, such as `criterion` |
 | How many passes | `testing` decides, until they fill a second | so does `timeit`: until they fill about 0.2 seconds, and it repeats 5 times | so does `criterion`, with statistics |
-| Keeping the calculation from being deleted | `b.Loop` keeps calls and results | not needed: Python hardly deletes anything | `std::hint::black_box(x)` |
+| Keeping the calculation from being deleted | `b.Loop` keeps arguments and results | not needed: Python hardly deletes anything | `std::hint::black_box(x)` |
 | Allocations | `-benchmem` | `tracemalloc` | nothing built in: a counter or a tool |
 | Comparing | `-count=10` and `benchstat` | by hand | `criterion` compares with the previous measurement |
 | Where the time goes | `-cpuprofile` and `go tool pprof` | `cProfile` | `perf`, `valgrind`… third-party tools |
@@ -450,7 +450,7 @@ Now you know how to measure a function and find out where its time goes. But eve
 
    It still wins by a lot (on this computer, 0.54 ns against 30.6: about 50 times), but now the one that wins is the one that is wrong: `Shorten("piña colada")` gives `"pi\xc3"`, half an ñ. First it has to be right; then, fast.
 
-4. The final receipt: $10 \cdot 8 + 90 \cdot 9 = 890$ bytes. What gets copied is the sum of the sizes of the receipt after each pass: $8 + 16 + \dots + 80 = 440$ for the first ten, and $80 \cdot 90 + 9 \cdot (1 + 2 + \dots + 90) = 7200 + 36{,}855$ for the rest. In total, **44,495 bytes**: 50 times the receipt. `-benchmem` says 46,848 because each string is allocated in the nearest lunch box size, a bit bigger.
+4. The final receipt: $10 \cdot 8 + 90 \cdot 9 = 890$ bytes. What gets copied is the sum of the sizes of the receipt after each pass: $8 + 16 + \dots + 80 = 440$ for the first ten, and $80 \cdot 90 + 9 \cdot (1 + 2 + \dots + 90) = 7200 + 36{,}855$ for the rest. In total, **44,495 bytes**: 50 times the receipt. `-benchmem` says 46,848 because each string goes into the next lunch box size up, a bit bigger.
 
 5. With `b.ResetTimer`, the stopwatch is set to zero after the setup:
 

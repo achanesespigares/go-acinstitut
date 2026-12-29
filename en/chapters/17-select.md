@@ -194,7 +194,7 @@ func main() {
 
 `for { select { … } }` is the way to see to several channels again and again. `main` receives the broth and the bread through `dishes`, and finishes when `kitchen` closes `closing`: picking up from a closed channel doesn't wait (chapter 16), so that case becomes ready, `main` prints `kitchen closed` and leaves with `return`.
 
-Notice that nothing is handed over through `closing`: **it gets closed**. A value that is handed over is picked up by a single goroutine; when a channel is closed, all the goroutines waiting on it see it, at the same time. That's why closing a channel is the way to tell many goroutines that it's over.
+Notice that nothing is handed over through `closing`: **it gets closed**. A value that is handed over is picked up by a single goroutine; when a channel is closed, all the goroutines waiting on it find out at the same time. That's why closing a channel is the way to tell many goroutines that it's over.
 
 ### 5 · An empty `select`
 

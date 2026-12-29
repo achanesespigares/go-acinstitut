@@ -110,7 +110,7 @@ func main() {
 {"archivo":"datos/trazas/22-recolector-2.json","config":{"etiqueta":"garbage","idea":"Two arrows, and then none.","titulo":"Nothing leads there anymore","camara":true}}
 ```
 
-With `p = nil` (step 6), the ticket is still alive: `q` points to it. It becomes garbage with `q = nil` (step 8), when you **can't get to it** from any variable anymore. But it doesn't disappear at that moment: it's still in the fridge until the collector goes by. And in this program it never does, because the program asks for so little that there's no need. When the program ends, all of its memory goes back to the system all at once.
+With `p = nil` (step 6), the ticket is still alive: `q` points to it. It becomes garbage with `q = nil` (step 8), when you **can't get to it** from any variable anymore. But it doesn't disappear at that moment: it's still in the fridge until the collector goes by. And in this program it never does, because the program asks for so little that there's no need. When the program ends, all of its memory goes back to the system at once.
 
 In Go you don't say “I don't want this anymore”. It's enough to stop pointing to it.
 

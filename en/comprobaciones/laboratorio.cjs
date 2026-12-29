@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 const TODOS = process.argv.includes('--todos');
 const BASE = process.argv.slice(2).find(a => a.startsWith('http')) || 'http://localhost:8123/en';
 const ES = /[¿¡]|[áéíóú]|\b(línea|paso|pasos|montón|pila|aviso|función|ejecuta|del|los|las|una|que|con|para|sin|compila|programa|código|pánico|limpiezas|espera)\b/i;
-const DEJADO = /En un lugar|señor|Él|él|sí|SÍ|ñ|café|puré|flambé|"(que|de|y|la)"|que: |que:\d/i;
+const DEJADO = /jamón|\bó\b|\d ó|En un lugar|señor|Él|él|sí|SÍ|ñ|café|puré|flambé|"(que|de|y|la)"|que: |que:\d/i;
 const M = 'package main\n\nimport "fmt"\n\nfunc main() {\n';
 const PROPIOS = {
   'changed': M + '\trows := 3 + 2\n\tfmt.Println(rows)\n}\n',

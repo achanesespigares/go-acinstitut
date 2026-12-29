@@ -428,7 +428,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97.
 
 ## What is still missing
 
-In this part there have been up to six goroutines at once, and a real server has thousands. But the computer only has a few cores. Who decides which goroutine works at any given moment, and on which core? Why does a goroutine cost so little and a system thread so much? It's Go's **scheduler**, and with it begins the last part of the book: on the inside, and like a professional.
+In this part there have been up to six goroutines at once, and a real server has thousands. But the computer only has a few cores. Who decides which goroutine works at any given moment, and on which core? Why does a goroutine cost so little and a system thread so much? It's Go's **scheduler**, and with it begins the last part of the book, “On the inside, and like a professional”.
 
 ## Exercises
 

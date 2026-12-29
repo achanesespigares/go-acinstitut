@@ -21,7 +21,7 @@ How many words does *Don Quixote* have, and which ones come up the most? And if 
 
 | | In the printing house | In Go |
 |---|---|---|
-| **the original** | the whole book, on the table | `os.ReadFile("quijote.txt")`: all of its bytes, all at once |
+| **the original** | the whole book, on the table | `os.ReadFile("quijote.txt")`: all of its bytes at once |
 | **the words** | whatever is between blanks and punctuation | `strings.FieldsFunc`, cutting where there's no letter (`unicode.IsLetter`), and in lowercase |
 | **the count** | a tally mark per word, in a table | a `map[string]int` (chapter 8) |
 | **the final list** | from the most repeated to the least | `slices.SortFunc` |
@@ -363,7 +363,7 @@ With two sheets, **16.7 ms**: 1.4 times faster than the iterator without gorouti
 
 Why isn't it half? `Sheets/1` tells you part of it: with a single sheet, the same work takes 2.5 ms more than the iterator, which is what it costs to **put together** the counts in `total`, something `main` does on its own, at the end. That part isn't split up. And the two typesetters share the memory, the cache and the collector. It's Amdahl's law from chapter 21: whatever isn't split up sets the limit.
 
-All in all, counting all of *Don Quixote*, from one end to the other, takes less than 17 thousandths of a second on this computer. The reference program in Python, the one from the specification, takes about 0.2 seconds.
+All in all, counting the whole book, from one end to the other, takes less than 17 thousandths of a second on this computer. The reference program in Python, the one from the specification, takes about 0.2 seconds.
 
 ::::{div}
 :class: afondo

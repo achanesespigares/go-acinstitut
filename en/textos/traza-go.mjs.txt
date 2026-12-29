@@ -247,7 +247,7 @@ cod("sync.Mutex") + ")" + (varias ? " en "⟹cod("sync.Mutex") + ")" + (varias ?
 " sigue apuntando al mismo sitio, pero ahí ya no está " + cod(en(da, v).nombre) + ": es una casilla que se ha quedado atrás."⟹" still points to the same place, but " + cod(en(da, v).nombre) + " isn't there anymore: it's a box that has been left behind."
 " pasa a apuntar a " + cod(descObj(e.dentro)) : " pasa a valer " + cod(texto(e))⟹" now points to " + cod(descObj(e.dentro)) : " is now " + cod(texto(e))
 "Cambia el " + cod(v.tipo.replace(/^\*/, "")) + " sin nombre al que apunta " + cod(v.nombre) + ": ahora vale "⟹"The nameless " + cod(v.tipo.replace(/^\*/, "")) + " that " + cod(v.nombre) + " points to has changed: now it's "
-" pasa a valer nil: ya no es ningún canal."⟹" is now nil: it isn't a channel anymore."
+" pasa a valer nil: ya no es ningún canal."⟹" is now nil: there's no channel in it anymore."
 " En un " + cod("select") + ", su caso no estará nunca listo: queda apagado."⟹" In a " + cod("select") + ", its case will never be ready: it's switched off."
 ": se ha acabado su plazo" : pa && ctxDichos.has(v.padre) ? ", porque se ha anulado su padre, " + cod(pa) : /^\w+\(.*\)$/.test(l) ? ": lo anula " + cod(l) : ""⟹": its time has run out" : pa && ctxDichos.has(v.padre) ? ", because its parent, " + cod(pa) + ", has been canceled" : /^\w+\(.*\)$/.test(l) ? ": " + cod(l) + " cancels it" : ""
 /padre/.test(porque)⟹/parent/.test(porque)

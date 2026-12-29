@@ -9,7 +9,7 @@ subtitle: The tasting, card in hand
 
 ## Starting point
 
-Every dish on the menu has its **spec card**: a croqueta weighs 30 grams, and it comes out golden and at 70 degrees Celsius on the inside. As long as nobody touches the recipe, you can take it on faith. But the day the oil changes, or the flour, or the cook, the head chef holds a **tasting**: she prepares each dish, weighs it, sticks the thermometer in and compares it with its card. Whatever doesn't match, she writes down, and moves on to the next dish. If a dish comes out raw, there's no point in weighing it any further: she sets it aside and goes to the next one.
+Every dish on the menu has its **spec card**: a croqueta weighs 30 grams, and it comes out golden and at 70 degrees Celsius on the inside. As long as nobody touches the recipe, you can take it on faith. But the day the oil changes, or the flour, or the cook, the head chef holds a **tasting**: she prepares each dish, weighs it, sticks the thermometer in and compares it with its card. Whatever doesn't match, she writes down, and moves on to the next dish. If a dish comes out raw, there's no point in checking it any further: she sets it aside and goes on to the next one.
 
 She doesn't hold the tasting because she distrusts anybody, but because it's the only way to know, after a change, that everything is still as it was. And she doesn't do it by heart: the card says what has to come out.
 
@@ -208,7 +208,7 @@ func TestTable(t *testing.T) {
 
 It doesn't get to compare `n`. `t.Fatalf` writes down the failure, prints the message and **cuts the test short**: it calls `runtime.Goexit`, which ends the test's goroutine right there (step 7). But it isn't a panic, or a `return` halfway through: before it goes, the goroutine does its `defer`s, and that's why `I clear the table` is printed after the failure. Then `testing` moves on to the next test, if there is one.
 
-Comparing `n` after the error would make no sense: with an error, `n` is 0, and the second failure would only be misleading. The rule of thumb: **`Fatalf` when what comes next depends on this** (the file couldn't be opened, it couldn't be read), and `Errorf` for everything else.
+Comparing `n` after the error would make no sense: with this error, `n` is 0, and the second failure would only be misleading. The rule of thumb: **`Fatalf` when what comes next depends on this** (the file couldn't be opened, it couldn't be read), and `Errorf` for everything else.
 
 A warning from the `testing` documentation: `t.Fatalf` (and `t.FailNow`, which does the same without a message) has to be called from the test's goroutine, never from another one that the test has started. `runtime.Goexit` ends the goroutine **it's called from**: from another one, it would end that one, and the test would go on as if nothing had happened.
 

@@ -252,7 +252,7 @@ func main() {
 
 Two. `int` and `Euros` share `first[go.shape.int]`: internally they're the same, eight bytes with an integer. And all pointers, whatever they point to, share `first[go.shape.*uint8]`: a pointer takes up eight bytes with an address, whether it points to a string or to a number.
 
-That's how Go has compiled generics since version 1.18. For each **shape** of data it makes one copy of the function. Two types have the same shape if they're made from the same basic type, such as `int` and `Euros`, or if both of them are pointers. Whatever changes between types of the same shape, such as which method to call, it looks up at runtime in a **dictionary** that it passes behind the scenes. Rust makes one copy for each type, and Python makes none.
+That's how Go has compiled generics since version 1.18. For each **shape** of data it makes one copy of the function. Two types have the same shape if they're the same type underneath, such as `int` and `Euros`, or if both of them are pointers. Whatever changes between types of the same shape, such as which method to call, it looks up at runtime in a **dictionary** that it passes behind the scenes. Rust makes one copy for each type, and Python makes none.
 
 ### 7 · When Go can't guess
 
