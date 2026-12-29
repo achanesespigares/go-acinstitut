@@ -107,7 +107,25 @@ def traduce(t, capitulo=None, avisa=None):
     if re.search(r"^package ", antes, re.M) and gofmt(antes) == antes:      # si el español está como lo deja gofmt, el inglés también
         sangria = nuevo[:len(nuevo) - len(nuevo.lstrip("\n"))]
         return sangria + (gofmt(nuevo.lstrip("\n")) or nuevo.lstrip("\n"))
-    return alinea(t, nuevo)
+    return fragmento(t, nuevo) or alinea(t, nuevo)
+
+
+def fragmento(es, en):
+    """Un trozo de programa, sin package y quizá dentro de una lista: gofmt también los sabe leer."""
+    if not re.search(r"^ *(?:type|const|var|func|\w+ :?= )", es, re.M):
+        return None
+    lineas = [x for x in es.split("\n") if x.strip()]
+    margen = min(len(x) - len(x.lstrip(" ")) for x in lineas)
+    espacios = not any(x.startswith("\t") for x in lineas)
+
+    def tabuladores(t):
+        t = "\n".join(x[margen:] for x in t.split("\n"))
+        return re.sub(r"^(?: {4})+", lambda m: "\t" * (len(m[0]) // 4), t, flags=re.M) if espacios else t
+    if gofmt(tabuladores(es)) != tabuladores(es) or not (nuevo := gofmt(tabuladores(en))):
+        return None
+    if espacios:
+        nuevo = re.sub(r"^\t+", lambda m: "    " * len(m[0]), nuevo, flags=re.M)
+    return "\n".join(" " * margen + x if x else x for x in nuevo.split("\n"))
 
 
 def palabras(s, tab):
