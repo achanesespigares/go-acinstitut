@@ -1,0 +1,4 @@
+$ go run program.go
+# command-line-arguments
+./program.go:7:22: invalid operation: division by zero
+(code 1)

@@ -1,0 +1,4 @@
+$ go run program.go
+# command-line-arguments
+./program.go:10:7: assignment mismatch: 1 variable but split returns 2 values
+(code 1)

@@ -1,0 +1,8 @@
+# lab/traza.mjs · una frase por línea: español⟹inglés. Las claves (estado, clase, creador…) son internas y no se tocan.
+"$1./programa.go:"⟹"$1./program.go:"
+orden: "go run programa.go"⟹orden: "go run program.go"
+base.set(g.id, "limpiezas")⟹base.set(g.id, "cleanups")
+if (b === "limpiezas")⟹if (b === "cleanups")
+"/tmp/programa.go:"⟹"/tmp/program.go:"
+"programa.go:"⟹"program.go:"
+/^\.\/programa\.go:(\d+)⟹/^\.\/program\.go:(\d+)

@@ -1,0 +1,16 @@
+$ go run program.go
+-- exercise 1: four tickets
+ready: dessert
+ready: broth
+ready: stew
+ready: bread
+-- exercise 2: without Gosched
+stew 1
+stew 2
+broth 1
+broth 2
+-- exercise 7: the channel with one slot
+order delivered
+bar clean
+cooking broth
+(code 0)

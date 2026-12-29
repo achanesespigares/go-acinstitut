@@ -1,0 +1,3 @@
+$ go run program.go
+1
+(code 0)

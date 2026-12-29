@@ -1,0 +1,9 @@
+$ go run program.go
+Left over: 2
+out with 1 2
+the loop goes on 0
+the loop goes on 1
+the loop goes on 2
+1000
+To a table
+(code 0)

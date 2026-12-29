@@ -1,0 +1,15 @@
+$ go run program.go
+6 potatoes, 3 cooks: 2
+7 potatoes, 3 cooks: 3
+6 potatoes, 4 cooks: 2
+4 pizzas, 2 ovens: 2
+4 pizzas, 1 ovens: 4
+4 pizzas, 4 ovens: 1
+struct{}{} takes up 0 bytes
+chain 1-3-2, 10 potatoes: 33
+potato washed peeled and chopped
+carrot washed peeled and chopped
+[4 3 2]
+[5 3 3]
+--- goroutines alive: 1
+(code 0)

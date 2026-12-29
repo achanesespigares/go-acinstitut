@@ -1,0 +1,32 @@
+# widgets/laboratorio.mjs · una frase por línea: español⟹inglés
+const LAB = "/lab/";⟹const LAB = "/en/lab/";
+fmt.Println("Hola, laboratorio")⟹fmt.Println("Hello, lab")
+"el laboratorio no ha podido arrancar"⟹"the lab couldn't start"
+<span>Tu programa · Go</span><select aria-label="Ejemplos del libro">⟹<span>Your program · Go</span><select aria-label="Examples from the book">
+aria-label="Programa de Go"⟹aria-label="Go program"
+<button class="pri ejecuta">Ejecutar ▶</button><button class="formatea">Formatear</button><button class="vuelve">Volver al ejemplo</button>⟹<button class="pri ejecuta">Run ▶</button><button class="formatea">Format</button><button class="vuelve">Back to the example</button>
+>Ábrelo en el Go Playground</a>⟹>Open it in the Go Playground</a>
+<option value="">Un programa nuevo</option>⟹<option value="">A new program</option>
+"Ejemplo " + (i + 1)⟹"Example " + (i + 1)
+" (no compila)"⟹" (doesn't compile)"
+"Comprobado con los " + conf.programas + " programas del libro que el laboratorio puede ejecutar: de los " + conf.ejecutan +⟹"Checked with the " + conf.programas + " programs in the book that the lab can run: of the " + conf.ejecutan +
+" que compilan, la salida, cómo acaban y el reloj salen igual que en los capítulos en " +⟹" that compile, the output, the ending and the clock come out as in the chapters in " +
+", y los pasos, idénticos en " + conf.pasosIguales + " (en los demás, sobre todo, las goroutines se turnan en otro orden; el capítulo 21 cuenta por qué). De los " +⟹", and the steps are identical in " + conf.pasosIguales + " (in the others, it's mostly that the goroutines take turns in a different order; chapter 21 tells you why). Of the " +
+" que no compilan, los errores salen igual en "⟹" that don't compile, the errors come out the same in "
+"lab-go-codigo"⟹"lab-go-codigo-en"
+"lab-go-ejemplo"⟹"lab-go-ejemplo-en"
+.toFixed(n < 10485760 ? 1 : 0).replace(".", ",")⟹.toFixed(n < 10485760 ? 1 : 0)
+compilando: "Compilando…", enlazando: "Enlazando…", ejecutando: "Ejecutando…", preparando: "Preparando el compilador…"⟹compilando: "Compiling…", enlazando: "Linking…", ejecutando: "Running…", preparando: "Getting the compiler ready…"
+"Descargando Go a tu navegador (" + MB(Math.min(m.cargado, total)) + " de " + MB(total) + " MB). Solo la primera vez…"⟹"Downloading Go to your browser (" + MB(Math.min(m.cargado, total)) + " of " + MB(total) + " MB). Only the first time…"
+" · en tu navegador"⟹" · in your browser"
+"Preparando…"⟹"Getting ready…"
+"Tu programa", etiqueta⟹"Your program", etiqueta
+"El laboratorio no ha sabido ponerle los avisos a este programa, así que no hay pasos. Esto es lo que escribe:"⟹"The lab wasn't able to put its notices in this program, so there are no steps. This is what it prints:"
+"Tiene más de 3000 pasos: se dibujan los 3000 primeros, y la salida entera." : res.Cortada ? "Escribe demasiado: se ha guardado el primer par de megas."⟹"It has more than 3000 steps: the first 3000 are drawn, along with the whole output." : res.Cortada ? "It prints too much: only the first couple of megabytes have been kept."
+"Lo he parado: llevaba más de " + LIMITE / 1000 + " segundos de verdad sin acabar. ¿Hay un bucle que no termina? Los avisos del laboratorio también lo hacen más lento: prueba con menos vueltas."⟹"The lab has stopped it: after more than " + LIMITE / 1000 + " real seconds it still hadn't finished. Is there a loop that never ends? The lab's notices slow it down too: try with fewer passes."
+"El laboratorio no ha podido ejecutarlo (" + e.message + "). Prueba a recargar la página, o ábrelo en el Go Playground con el enlace."⟹"The lab couldn't run it (" + e.message + "). Try reloading the page, or open it in the Go Playground with the link."
+"Formateando…"⟹"Formatting…"
+"No se puede formatear: " + r.error.replace(/^(\d+):(\d+):/, "línea $1, columna $2:")⟹"It can't be formatted: " + r.error.replace(/^(\d+):(\d+):/, "line $1, column $2:")
+"Formateado, como lo deja gofmt."⟹"Formatted, the way gofmt leaves it."
+"No se ha podido formatear ("⟹"It couldn't be formatted ("
+"No se ha podido abrir en el Go Playground ("⟹"It couldn't be opened in the Go Playground ("

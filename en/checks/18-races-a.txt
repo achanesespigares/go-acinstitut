@@ -1,0 +1,12 @@
+$ go run program.go
+Ana sells croquetas
+left: 0
+Ana sells croquetas
+Luis can't: none left
+Marta can't: none left
+left: 0
+2 0
+1000 1000
+cutting the bread: 2
+sold: 3 left: 0
+(code 0)

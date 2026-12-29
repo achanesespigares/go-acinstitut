@@ -258,7 +258,7 @@ Only 40%: in `tip.go` there's also a function `Shorten`, and no test calls it (e
 $ go test -count=1
 # kitchen
 # [kitchen]
-./vet_test.go:6:26: (*testing.common).Errorf format %d has arg "eight" of wrong type string
+./vet_test.go:6:22:  (*testing.common).Errorf format %d has arg "eight" of wrong type string
 FAIL	kitchen [build failed]
 ```
 
@@ -266,7 +266,7 @@ FAIL	kitchen [build failed]
 
 ```text
 # kitchen_test [kitchen.test]
-./outside_test.go:13:13: name round not exported by package kitchen
+./outside_test.go:13:14:  name round not exported by package kitchen
 FAIL	kitchen [build failed]
 ```
 

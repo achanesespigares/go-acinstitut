@@ -1,0 +1,8 @@
+$ go run program.go
+broth stew
+(code 0)
+$ go build -gcflags=-m -o /dev/null program.go 2>&1 | grep "&Ticket"
+./program.go:15:9: &Ticket{...} escapes to heap
+./program.go:20:18: &Ticket{...} does not escape
+$ go build -gcflags="-m -l" -o /dev/null program.go 2>&1 | grep "&Ticket"
+./program.go:15:9: &Ticket{...} escapes to heap

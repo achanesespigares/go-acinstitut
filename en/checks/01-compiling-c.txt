@@ -1,0 +1,4 @@
+$ go run program.go
+# command-line-arguments
+./program.go:4:2: undefined: fmt
+(code 1)

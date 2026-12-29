@@ -119,7 +119,7 @@ func main() {
 
 They take turns: stew 1, broth 1, stew 2 and broth 2. `runtime.Gosched()` gives up the burner without waiting for anything: the goroutine is still ready, but it goes to the end of a queue. And not the burner's, but the **global** one, for the whole kitchen (step 11). At step 15 the burner's queue is empty, and the burner goes to look for work in the global one: it takes `stew` and, while it's at it, it also brings `broth` over to its own queue.
 
-A burner looks at the global queue when its own is empty, and also every 61 turns even if it has work, so that no goroutine stays there forever. In a real program you almost never need `Gosched`: the scheduler already shares out the burner on its own.
+A burner looks at the global queue when its own is empty, and also every 61 turns even if it has work, so that no goroutine stays there forever. In a real program you almost never need `Gosched`: the scheduler already splits up the burner on its own.
 
 ### 3 · Waiting doesn't take up the burner
 

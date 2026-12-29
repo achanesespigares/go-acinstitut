@@ -1,0 +1,87 @@
+$ go run program.go
+$ (in kitchen) go test
+PASS
+ok  	kitchen	…
+
+$ (in kitchen) go test ./...
+ok  	kitchen	…
+
+$ (in kitchen) go test ./...
+ok  	kitchen	(cached)
+
+$ (in kitchen) go test -count=1 -v -run TestTip/uneven_bill
+=== RUN   TestTip
+=== RUN   TestTip/uneven_bill
+--- PASS: TestTip (0.00s)
+    --- PASS: TestTip/uneven_bill (0.00s)
+PASS
+ok  	kitchen	…
+
+$ (in kitchen) go test -count=1 -cover
+PASS
+coverage: 40.0% of statements
+ok  	kitchen	…
+
+$ (in kitchen) go test -count=1
+# kitchen
+# [kitchen]
+./vet_test.go:6:22: (*testing.common).Errorf format %d has arg "eight" of wrong type string
+FAIL	kitchen [build failed]
+(it fails: exit status 1 )
+
+$ (in kitchen) go test -count=1 -run TestHelper
+--- FAIL: TestHelper (0.00s)
+    helper_test.go:7: Tip(94) = 9; want 10
+FAIL
+exit status 1
+FAIL	kitchen	…
+(it fails: exit status 1 )
+
+$ (in kitchen) go test -count=1 -run TestHelper
+--- FAIL: TestHelper (0.00s)
+    helper_test.go:14: Tip(94) = 9; want 10
+FAIL
+exit status 1
+FAIL	kitchen	…
+(it fails: exit status 1 )
+
+$ (in kitchen) go test -count=1 -run Example -v
+=== RUN   ExampleTip
+--- PASS: ExampleTip (0.00s)
+=== RUN   ExampleShorten
+--- FAIL: ExampleShorten (0.00s)
+got:
+cro
+want:
+croq
+FAIL
+exit status 1
+FAIL	kitchen	…
+(it fails: exit status 1 )
+
+$ (in kitchen) go test -count=1
+# kitchen_test [kitchen.test]
+./outside_test.go:13:14: name round not exported by package kitchen
+FAIL	kitchen [build failed]
+(it fails: exit status 1 )
+
+$ (in kitchen) go test -count=1 -run FuzzShorten -v
+=== RUN   FuzzShorten
+=== RUN   FuzzShorten/seed#0
+=== RUN   FuzzShorten/seed#1
+--- PASS: FuzzShorten (0.00s)
+    --- PASS: FuzzShorten/seed#0 (0.00s)
+    --- PASS: FuzzShorten/seed#1 (0.00s)
+PASS
+ok  	kitchen	…
+
+$ (in kitchen) go test -count=1 -run FuzzShorten
+--- FAIL: FuzzShorten (0.00s)
+    --- FAIL: FuzzShorten/22ebf1f77441e4ec (0.00s)
+        fuzz_test.go:16: Shorten("00ŋ") = "00\xc5", which isn't UTF-8
+FAIL
+exit status 1
+FAIL	kitchen	…
+(it fails: exit status 1 )
+
+(code 0)

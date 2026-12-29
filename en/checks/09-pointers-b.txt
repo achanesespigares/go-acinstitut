@@ -1,0 +1,4 @@
+$ go run program.go
+# command-line-arguments
+./program.go:6:8: invalid operation: cannot take address of 5 (untyped int constant)
+(code 1)

@@ -1,0 +1,28 @@
+$ go run program.go
+Allocations and bytes per pass (go test -bench . -benchmem):
+  Shorten             0 B/op     0 allocs/op
+  ShortenLetters      0 B/op     0 allocs/op
+  WithRoom         1792 B/op     1 allocs/op
+  Receipt         46848 B/op   100 allocs/op
+  ReceiptBuilder   1912 B/op     8 allocs/op
+  WithoutRoom makes between 6 and 8 allocations per pass: true
+  WithoutRoom asks for more than twice as many bytes as WithRoom: true
+
+Allocations with testing.AllocsPerRun(100, …):
+  WithRoom 1, Receipt 100, ReceiptBuilder 8
+
+Comparisons (what changes from one machine to another isn't printed):
+  ShortenLetters takes more than 10 times as long as Shorten: true
+  WithoutRoom takes more than 1.5 times as long as WithRoom: true
+  Receipt with += takes more than 5 times as long as ReceiptBuilder: true
+
+go test -gcflags=-m (only the lines about Tip in the benchmarks):
+  ./kitchen_test.go:71:6: inlining call to Tip
+  ./kitchen_test.go:78:6: inlining call to Tip
+  ./kitchen.go:15:20: ([]rune)(dish) does not escape
+  ./kitchen.go:19:23: string(letters[:3]) escapes to heap
+
+Profile of the Receipt with +=:
+  runtime.concatstrings is in more than 90% of the samples (cum): true
+  the collector appears among the top 40: true
+(code 0)

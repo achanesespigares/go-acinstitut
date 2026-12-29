@@ -1,0 +1,1 @@
+{"codigo":"package main\n\nimport \"fmt\"\n\nfunc main()\n{\n\tfmt.Println(\"Hello, world\")\n}\n","compilacion":{"orden":"go run program.go","mensajes":"# command-line-arguments\n./program.go:6:1: syntax error: unexpected semicolon or newline before {\n","piezas":[{"linea":6,"col":1,"mensaje":"syntax error: unexpected semicolon or newline before {"}],"ok":false}}

@@ -1,0 +1,5 @@
+$ go run program.go
+# command-line-arguments
+./program.go:8:2: declared and not used: tip
+./program.go:9:11: invalid operation: tables * price (mismatched types int and float64)
+(code 1)

@@ -1,0 +1,8 @@
+$ go run program.go
+it takes 3s
+ready: vegetables
+ready: bread
+ready: broth
+it takes 3s
+it takes 5s
+(code 0)

@@ -1,0 +1,5 @@
+$ go run program.go
+fatal error: all goroutines are asleep - deadlock!
+[…the stack trace, cut short…]
+exit status 2
+(code 1)

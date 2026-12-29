@@ -1,0 +1,38 @@
+$ go run program.go
+Exercise 1: Luis joins after Ana's question
+[Ana] Ana: any croquetas left?
+[Ana] Luis: two
+[Luis] Luis: two
+
+Exercise 2: Luis leaves after Ana's question
+[Ana] Ana: any croquetas left?
+[Luis] Ana: any croquetas left?
+[Luis] (gone)
+goroutines alive: 3
+
+Section 3: the echo with net.Pipe
+echo: hello
+
+Exercise 4: the echo in capital letters
+ECHO: HELLO
+
+Exercise 6: the room doesn't close Luis's channel
+[Ana] Ana: any croquetas left?
+[Luis] Ana: any croquetas left?
+goroutines alive: 4
+
+Section 5: a buffer of 1, two lines
+sent
+the one asleep has 1 in their channel:
+  Ana: hello
+
+Exercise 7: a buffer of 2, three lines
+sent
+the one asleep has 2 in their channel:
+  Ana: one
+  Ana: two
+
+Exercise 8: a hundred thousand goroutines waiting
+goroutines: 100001
+each one takes up between 2 and 3 KB: true
+(code 0)

@@ -1,0 +1,4 @@
+$ go run program.go
+# command-line-arguments
+./program.go:13:8: invalid operation: cannot take address of menu["bravas"] (map index expression of struct type Dish)
+(code 1)

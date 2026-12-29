@@ -1,0 +1,5 @@
+$ go run program.go
+12 soup
+2 3 1
+Total: 50
+(code 0)

@@ -1,0 +1,7 @@
+$ go run program.go
+0 0
+3 1
+0 0
+back room
+10
+(code 0)

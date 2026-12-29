@@ -630,6 +630,7 @@ ciclo⟹cycle
 futuro⟹future
 [23] Pide⟹Order
 [23] cafe⟹cafe
+[23] sal⟹salt
 molinillo⟹grinder
 Moler⟹Grind
 molido⟹ground

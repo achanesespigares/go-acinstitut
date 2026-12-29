@@ -1,0 +1,5 @@
+$ go run program.go
+as many burners as cores: true
+(code 0)
+$ GOMAXPROCS=1 go run program.go
+as many burners as cores: false

@@ -1,0 +1,2 @@
+go build -gcflags=-m -o /dev/null program.go 2>&1 | grep "&Ticket"
+go build -gcflags="-m -l" -o /dev/null program.go 2>&1 | grep "&Ticket"

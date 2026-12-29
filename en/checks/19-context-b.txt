@@ -1,0 +1,5 @@
+$ go run program.go
+<nil>
+(code 0)
+$ go vet program.go
+program.go:11:7: the cancel function returned by context.WithTimeout should be called, not discarded, to avoid a context leak

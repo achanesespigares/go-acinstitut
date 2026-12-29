@@ -1,0 +1,5 @@
+# lab/navegador/obrador.mjs · una frase por línea: español⟹inglés. Los nombres de las fases («compilando»…) son claves internas.
+"falta wasm_exec.js"⟹"wasm_exec.js is missing"
+" (no está en el laboratorio: pruébalo en el Go Playground)"⟹" (it isn't in the lab: try it in the Go Playground)"
+"el compilador ha fallado"⟹"the compiler has failed"
+"el enlazador ha fallado"⟹"the linker has failed"

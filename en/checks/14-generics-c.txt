@@ -1,0 +1,4 @@
+$ go run program.go
+# command-line-arguments
+./program.go:19:17: int64 does not satisfy Number (int64 missing in ~int | ~float64)
+(code 1)

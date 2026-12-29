@@ -1,0 +1,11 @@
+go build program.go
+./program
+ls -l program | awk '{printf "%.1f MB\n", $5 / 1e6}'
+ldd program
+GOOS=windows go build program.go && ls program.exe
+GOOS=darwin GOARCH=arm64 go build -o for-mac program.go && ls for-mac
+go tool dist list | wc -l
+go list -deps program.go | wc -l
+go tool nm program | grep -c ' T main\.'
+go tool nm program | grep -ci ' t runtime\.'
+go mod init hello && cat go.mod && go run .

@@ -1,0 +1,7 @@
+$ go run program.go
+exercise 5, collected: true 3
+trimming, collected: false 2
+[4 7]
+with p: true
+without p, after the collector: true
+(code 0)

@@ -1,0 +1,6 @@
+$ go run program.go
+goroutines alive: 100001
+stack of each one, between 2 and 3 KB: true
+with 1000 inside at once: 1001
+1000 waits of one unit last: 1 unit
+(code 0)

@@ -1,0 +1,5 @@
+$ go run program.go
+Ana:   What's your name? | Ana has joined | Luis has joined | Ana: any croquetas left? | Luis: two | Luis has left
+Luis:  What's your name? | Luis has joined | Ana: any croquetas left? | Luis: two
+Marta: What's your name?
+(code 0)

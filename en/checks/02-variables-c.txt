@@ -1,0 +1,4 @@
+$ go run program.go
+# command-line-arguments
+./program.go:7:8: no new variables on left side of :=
+(code 1)

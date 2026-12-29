@@ -1,0 +1,10 @@
+$ go run program.go
+from the cold kitchen: salad
+from the hot kitchen: broth
+from desserts: flan
+serving broth
+putting down broth
+the shelf is full: bread waits
+3
+true
+(code 0)

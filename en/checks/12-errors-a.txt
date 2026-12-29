@@ -1,0 +1,11 @@
+$ go run program.go
+4 <nil>
+0 7 is odd
+12 <nil>
+false
+0 strconv.Atoi: parsing "three": invalid syntax
+5 <nil>
+true false
+table 2: not on the menu | table 2: not on the menu
+<nil> closed since 23
+(code 0)

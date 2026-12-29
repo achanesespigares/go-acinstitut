@@ -1,0 +1,12 @@
+$ go run program.go
+panic: runtime error: range function continued iteration after function for loop body returned false
+
+goroutine 1 [running]:
+main.main-range1(...)
+	/tmp/look-and-see-go/program.go:15
+main.three.func1(...)
+	/tmp/look-and-see-go/program.go:10
+main.main()
+	/tmp/look-and-see-go/program.go:15 +0x17
+exit status 2
+(code 1)

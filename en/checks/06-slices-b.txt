@@ -1,0 +1,4 @@
+$ go run program.go
+# command-line-arguments
+./program.go:7:20: invalid argument: index 4 out of bounds [0:4]
+(code 1)

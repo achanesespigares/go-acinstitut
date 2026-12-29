@@ -1,0 +1,4 @@
+$ go run program.go
+# command-line-arguments
+./program.go:17:14: undefined: n
+(code 1)

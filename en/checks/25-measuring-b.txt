@@ -1,0 +1,39 @@
+$ go run program.go
+Exercise 1
+$ (in kitchen) go test -run=^$ -bench ^Benchmark(Loop|N)$ -benchtime=5x -cpu=1
+  BenchmarkLoop 	       5	… ns/op
+  BenchmarkN    	       5	… ns/op
+  calls: b.Loop, bill := 95 1 times and Tip 5; b.N, bill := 95 2 times and Tip 6
+
+Exercise 2
+$ (in filling) go run -gcflags=-N -l .
+different arrays: 6 final capacity: 32
+allocations on the heap (AllocsPerRun): 6
+$ (in filling) go run .
+different arrays: 5 final capacity: 32
+allocations on the heap (AllocsPerRun): 4
+
+Exercise 3
+  Shorten("piña colada") = "pi\xc3"; ShortenLetters("piña colada") = "piñ"
+$ (in kitchen) go test -run=^$ -bench Piña -benchmem -cpu=1 -benchtime=1000x
+  BenchmarkShortenPiña         	    1000	… ns/op	       0 B/op	       0 allocs/op
+  BenchmarkShortenLettersPiña  	    1000	… ns/op	       0 B/op	       0 allocs/op
+$ (in kitchen) go test -run=^$ -bench Piña -cpu=1 -benchtime=0.5s
+  the one with letters takes more than 10 times as long as the one with bytes: true
+
+Exercise 4
+  the final receipt takes up 890 bytes; with +=, 44495 are copied in all, about 50 times the receipt
+$ (in kitchen) go test -run=^$ -bench ^BenchmarkReceiptLoop$ -benchmem -cpu=1 -benchtime=1000x
+  BenchmarkReceiptLoop 	    1000	… ns/op	   46848 B/op	     100 allocs/op
+
+Exercise 5 (the two fixed versions, with three passes)
+$ (in kitchen) go test -run=^$ -bench ^BenchmarkReceipt(Reset|Loop)$ -benchtime=3x -cpu=1
+  BenchmarkReceiptReset 	       3	… ns/op
+  BenchmarkReceiptLoop  	       3	… ns/op
+
+Exercise 6
+  strings.Builder: 8 allocations; with t.Grow(1000): 1
+
+Exercise 8
+  with a threshold of 0.05, out of every 100 comparisons of identical versions, the ones that show a “difference” are, on average: 5
+(code 0)

@@ -1,0 +1,4 @@
+$ go run program.go
+# command-line-arguments
+./program.go:8:14: invalid operation: p + 1 (mismatched types *int and untyped int)
+(code 1)

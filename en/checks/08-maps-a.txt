@@ -1,0 +1,11 @@
+$ go run program.go
+3 2 4
+map[bread:2 wine:-1] 2
+map[5:soup 6:bravas]
+bravas 3
+map[and:1 bravas:1 croquetas:1 of:2 one:2]
+bravas 6
+soup 5
+2 true false
+3
+(code 0)

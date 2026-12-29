@@ -1,0 +1,50 @@
+$ go run program.go
+$ (in restaurant) go mod init example.com/restaurant
+go: creating new go.mod: module example.com/restaurant
+
+--- restaurant/go.mod ---
+module example.com/restaurant
+
+go 1.27.5
+
+$ (in restaurant) go run .
+risotto 2
+
+$ (in restaurant) go list ./...
+example.com/restaurant
+example.com/restaurant/kitchen
+
+$ (in restaurant) go build .
+# example.com/restaurant
+./main.go:11:16: p.doneness undefined (cannot refer to unexported field doneness)
+./main.go:12:22: name served not exported by package kitchen
+(it fails: exit status 1 )
+
+$ (in restaurant) go run .
+a pinch
+
+$ (in other) go build -mod=mod .
+package example.com/other
+	main.go:6:2: use of internal package example.com/restaurant/internal/recipe not allowed
+(it fails: exit status 1 )
+
+$ (in cycle) go build .
+package cycle
+	imports cycle/dining from main.go
+	imports cycle/kitchen from dining.go
+	imports cycle/dining from kitchen.go: import cycle not allowed
+(it fails: exit status 1 )
+
+$ (in order) go run .
+init from alpha.go
+init from zeta.go
+main
+
+$ (in future) GOTOOLCHAIN=local go build .
+go: go.mod requires go >= 1.99 (running go 1.27.5; GOTOOLCHAIN=local)
+
+(code 0)
+$ go list std | wc -l
+384
+$ go list std | grep -c internal
+186

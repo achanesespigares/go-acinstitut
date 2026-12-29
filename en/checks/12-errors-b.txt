@@ -1,0 +1,5 @@
+$ go run program.go
+true Saturday: table 4: we only have 3 croquetas
+40 <nil>
+octopus: not on the menu false
+(code 0)

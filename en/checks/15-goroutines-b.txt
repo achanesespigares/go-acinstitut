@@ -1,0 +1,9 @@
+$ go run program.go
+ready: broth
+fatal error: all goroutines are asleep - deadlock!
+[…the stack trace, cut short…]
+exit status 2
+(code 1)
+$ go vet program.go
+program.go:9:27: cook passes lock by value: sync.WaitGroup contains sync.noCopy
+program.go:17:19: call of cook copies lock value: sync.WaitGroup contains sync.noCopy

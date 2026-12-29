@@ -1,0 +1,9 @@
+$ go run program.go
+0 ordered
+1 in the kitchen
+2 State(2)
+7 State(7)
+main.State true 3
+(code 0)
+$ go vet program.go && echo "go vet: nothing"
+go vet: nothing

@@ -1,0 +1,4 @@
+$ go run program.go
+# command-line-arguments
+./program.go:8:4: invalid operation: cannot receive from send-only channel chan<- int peeled (variable of type chan<- int)
+(code 1)

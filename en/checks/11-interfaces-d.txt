@@ -1,0 +1,8 @@
+$ go run program.go
+panic: interface conversion: interface {} is main.Dish, not main.Drink
+
+goroutine 1 [running]:
+main.main()
+	/tmp/look-and-see-go/program.go:17 +0xdc
+exit status 2
+(code 1)

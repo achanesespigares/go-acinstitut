@@ -1,0 +1,4 @@
+$ go run program.go
+# command-line-arguments
+./program.go:6:2: declared and not used: table
+(code 1)

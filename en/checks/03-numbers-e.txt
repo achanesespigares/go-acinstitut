@@ -1,0 +1,5 @@
+$ go run program.go
+-3 21 4 -3
+44 true
+mistakes by the detective: 0
+(code 0)

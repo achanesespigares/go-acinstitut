@@ -1,0 +1,27 @@
+$ go run program.go
+With the list: 383633 words, 22943 different
+With the iterator, the same: true
+With 1 sheets, the same: true
+With 2 sheets, the same: true
+With 3 sheets, the same: true
+With 4 sheets, the same: true
+With 8 sheets, the same: true
+With one map and a lock, the same: true
+
+The book: 2168288 bytes; the middle, 1084144 ; the good cut, 1084148
+Around the middle: "ue puede c" | "aber en\npe"
+Cutting at the exact middle: 383634 words, 22944 different ; c: 1 extra, aber: 1 extra
+With 3 sheets: one third, 722762 → cut at 722766 ; two thirds, 1445525 → cut at 1445530
+
+Exercise 2: 2241 2174 286 207 0
+Exercise 3: they appear once, 11151 ; the longest one, bienintencionadamente 21 letters, 21 bytes
+Exercise 5 (Zipf), place × times: 1·20769(que)=20769 2·18410(de)=36820 10·4752(se)=47520 100·388(mis)=38800 1000·36(obligado)=36000
+Exercise 6: without RuneStart, the cut of "la ñora cabe" at 4 lands on 4: "la \xc3" | "\xb1ora cabe", and what is counted is map[cabe:1 la:1 ora:1]
+
+Measurements:
+  the list asks for more than 5 times as much memory as the iterator: true
+  the list asks for more than 20 MB per pass: true
+  the iterator takes less time than the list: true
+  two sheets take less time than one: true
+  one map with a lock and two goroutines takes longer than two sheets: true
+(code 0)

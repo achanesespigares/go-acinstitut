@@ -1,0 +1,6 @@
+$ go run program.go
+table 7 ready
+table 7 ready
+table 7 ready
+9 9 9
+(code 0)

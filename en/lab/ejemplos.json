@@ -1,0 +1,1213 @@
+{
+ "capitulos": [
+  {
+   "capitulo": "00",
+   "titulo": "How to read this book",
+   "ejemplos": [
+    {
+     "id": "00-como-leer-1",
+     "titulo": "The kitchen and the dining room",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc kitchen(dishes chan string) {\n\tfor _, p := range []string{\"soup\", \"pasta\", \"fruit\"} {\n\t\ttime.Sleep(time.Second)\n\t\tdishes <- p\n\t}\n\tclose(dishes)\n}\n\nfunc main() {\n\tdishes := make(chan string)\n\tgo kitchen(dishes)\n\tfor p := range dishes {\n\t\tfmt.Println(\"serving\", p)\n\t}\n}\n"
+    },
+    {
+     "id": "00-como-leer-2",
+     "titulo": "What the compiler sees",
+     "compila": false,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"os\"\n)\n\nfunc main() {\n\tfmt.Println(\"Hello, world\")\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "01",
+   "titulo": "Compiling and running",
+   "ejemplos": [
+    {
+     "id": "01-compilar-1",
+     "titulo": "Hello, world",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"Hello, world\")\n}\n"
+    },
+    {
+     "id": "01-compilar-2",
+     "titulo": "Text and math",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(2, \"+\", 3, \"=\", 2+3)\n\tfmt.Println(\"7 / 2 =\", 7/2)\n\tfmt.Println(\"7.0 / 2.0 =\", 7.0/2.0)\n}\n"
+    },
+    {
+     "id": "01-compilar-3",
+     "titulo": "Something left over",
+     "compila": false,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"os\"\n)\n\nfunc main() {\n\tfmt.Println(\"Hello, world\")\n}\n"
+    },
+    {
+     "id": "01-compilar-4",
+     "titulo": "The brace that moves down a line",
+     "compila": false,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main()\n{\n\tfmt.Println(\"Hello, world\")\n}\n"
+    },
+    {
+     "id": "01-compilar-5",
+     "titulo": "The panic",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"We're open\")\n\tpanic(\"out of gas\")\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "02",
+   "titulo": "Variables and types",
+   "ejemplos": [
+    {
+     "id": "02-variables-1",
+     "titulo": "Four clean bowls",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar diners int\n\tvar price float64\n\tvar open bool\n\tvar dish string\n\tfmt.Println(diners, price, open, dish)\n}\n"
+    },
+    {
+     "id": "02-variables-2",
+     "titulo": "Creating and changing",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tdiners := 4\n\tfmt.Println(diners)\n\tdiners = 6\n\tfmt.Println(diners)\n}\n"
+    },
+    {
+     "id": "02-variables-3",
+     "titulo": "The register",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar register float64\n\tregister = register + 12.5\n\tregister = register + 9\n\tfmt.Println(\"In the register:\", register)\n}\n"
+    },
+    {
+     "id": "02-variables-4",
+     "titulo": "Three different sevens",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttable := 7\n\tprice := 7.0\n\tsign := \"7\"\n\tfmt.Println(table, price, sign)\n\tfmt.Printf(\"%T %T %T\\n\", table, price, sign)\n}\n"
+    },
+    {
+     "id": "02-variables-5",
+     "titulo": "Two bowls that don't mix",
+     "compila": false,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tdiners := 4\n\tprice := 12.5\n\tfmt.Println(\"Total:\", diners*price)\n}\n"
+    },
+    {
+     "id": "02-variables-6",
+     "titulo": "The shift change",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tkitchen, dining := \"Ana\", \"Luis\"\n\tkitchen, dining = dining, kitchen\n\tfmt.Println(\"Kitchen:\", kitchen)\n\tfmt.Println(\"Dining room:\", dining)\n}\n"
+    },
+    {
+     "id": "02-variables-7",
+     "titulo": "One table too many",
+     "compila": false,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tconst tables = 10\n\ttables = 12\n\tfmt.Println(tables)\n}\n"
+    },
+    {
+     "id": "02-variables-8",
+     "titulo": "The bowl that covers another one",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttotal := 10\n\t{\n\t\ttotal := 5\n\t\ttotal = total + 1\n\t\tfmt.Println(\"inside:\", total)\n\t}\n\tfmt.Println(\"outside:\", total)\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "03",
+   "titulo": "Numbers and conversions",
+   "ejemplos": [
+    {
+     "id": "03-numeros-1",
+     "titulo": "The croquetas",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcroquetas := 17\n\tplates := 5\n\tfmt.Println(\"On each plate:\", croquetas/plates)\n\tfmt.Println(\"Left over:\", croquetas%plates)\n}\n"
+    },
+    {
+     "id": "03-numeros-2",
+     "titulo": "Arriving late",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\teuros := 10\n\tpeople := 4\n\tlate := float64(euros / people)\n\tearly := float64(euros) / float64(people)\n\tfmt.Println(late, early)\n}\n"
+    },
+    {
+     "id": "03-numeros-3",
+     "titulo": "255 + 1",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar order uint8 = 254\n\torder++\n\tfmt.Println(\"Order\", order)\n\torder++\n\tfmt.Println(\"Order\", order)\n}\n"
+    },
+    {
+     "id": "03-numeros-4",
+     "titulo": "The largest integer and one more",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbig := 9223372036854775807\n\tfmt.Println(big)\n\tbig++\n\tfmt.Println(big)\n}\n"
+    },
+    {
+     "id": "03-numeros-5",
+     "titulo": "A 300 that doesn't fit",
+     "compila": false,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar order uint8 = 300\n\tfmt.Println(order)\n}\n"
+    },
+    {
+     "id": "03-numeros-6",
+     "titulo": "From eight bytes to one",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttotal := 300\n\torder := uint8(total)\n\tfmt.Println(order)\n}\n"
+    },
+    {
+     "id": "03-numeros-7",
+     "titulo": "Thirty cents and a bit",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tcoffee := 0.1\n\tpastry := 0.2\n\ttotal := coffee + pastry\n\tfmt.Println(total)\n\tfmt.Println(total == 0.3)\n}\n"
+    },
+    {
+     "id": "03-numeros-8",
+     "titulo": "A Sunday without tables",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tsales := 100\n\ttables := 0\n\tfmt.Println(\"Per table:\", sales/tables)\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "04",
+   "titulo": "Deciding and repeating",
+   "ejemplos": [
+    {
+     "id": "04-decidir-1",
+     "titulo": "The Sunday, fixed",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tsales := 100\n\ttables := 0\n\tif tables > 0 {\n\t\tfmt.Println(\"Per table:\", sales/tables)\n\t} else {\n\t\tfmt.Println(\"Nobody came\")\n\t}\n}\n"
+    },
+    {
+     "id": "04-decidir-2",
+     "titulo": "At the door",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tpeople := 2\n\tif people <= 2 {\n\t\tfmt.Println(\"To the bar\")\n\t} else if people <= 6 {\n\t\tfmt.Println(\"To a table\")\n\t} else {\n\t\tfmt.Println(\"To the back room\")\n\t}\n}\n"
+    },
+    {
+     "id": "04-decidir-3",
+     "titulo": "One equals sign too few",
+     "compila": false,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttables := 4\n\tif tables = 0 {\n\t\tfmt.Println(\"Nobody came\")\n\t}\n}\n"
+    },
+    {
+     "id": "04-decidir-4",
+     "titulo": "Depending on the day",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tday := 3\n\tswitch day {\n\tcase 1:\n\t\tfmt.Println(\"Monday: closed\")\n\tcase 2, 3, 4:\n\t\tfmt.Println(\"Set menu\")\n\tdefault:\n\t\tfmt.Println(\"Full menu\")\n\t}\n}\n"
+    },
+    {
+     "id": "04-decidir-5",
+     "titulo": "Taking orders",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor table := 1; table <= 3; table++ {\n\t\tfmt.Println(\"Table\", table)\n\t}\n\tfmt.Println(\"That's all of them\")\n}\n"
+    },
+    {
+     "id": "04-decidir-6",
+     "titulo": "The pot of soup",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tservings := 10\n\ttables := 0\n\tfor servings >= 3 {\n\t\tservings -= 3\n\t\ttables++\n\t}\n\tfmt.Println(tables, \"tables; left over:\", servings)\n}\n"
+    },
+    {
+     "id": "04-decidir-7",
+     "titulo": "Doubling until it bursts",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar orders uint8 = 16\n\tfor {\n\t\torders *= 2\n\t\tif orders == 0 {\n\t\t\tbreak\n\t\t}\n\t\tfmt.Println(orders)\n\t}\n\tfmt.Println(\"It has wrapped around\")\n}\n"
+    },
+    {
+     "id": "04-decidir-8",
+     "titulo": "The greatest common divisor",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ta, b := 48, 36\n\tfor b != 0 {\n\t\ta, b = b, a%b\n\t}\n\tfmt.Println(\"Trays:\", a)\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "05",
+   "titulo": "Functions",
+   "ejemplos": [
+    {
+     "id": "05-funciones-1",
+     "titulo": "Euclid, with a name",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc gcd(a, b int) int {\n\tfor b != 0 {\n\t\ta, b = b, a%b\n\t}\n\treturn a\n}\n\nfunc main() {\n\tx := gcd(48, 36)\n\tfmt.Println(x)\n\tfmt.Println(gcd(100, 75))\n}\n"
+    },
+    {
+     "id": "05-funciones-2",
+     "titulo": "Double doesn't double",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc double(servings int) {\n\tservings = servings * 2\n}\n\nfunc main() {\n\tservings := 5\n\tdouble(servings)\n\tfmt.Println(servings)\n}\n"
+    },
+    {
+     "id": "05-funciones-3",
+     "titulo": "Quotient and remainder",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc split(servings, perTable int) (int, int) {\n\treturn servings / perTable, servings % perTable\n}\n\nfunc main() {\n\ttables, leftOver := split(10, 3)\n\tfmt.Println(tables, leftOver)\n\t_, remainder := split(17, 5)\n\tfmt.Println(remainder)\n}\n"
+    },
+    {
+     "id": "05-funciones-4",
+     "titulo": "A dead end",
+     "compila": false,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc seat(people int) string {\n\tif people <= 2 {\n\t\treturn \"bar\"\n\t} else if people <= 6 {\n\t\treturn \"table\"\n\t}\n}\n\nfunc main() {\n\tfmt.Println(seat(9))\n}\n"
+    },
+    {
+     "id": "05-funciones-5",
+     "titulo": "Closing the restaurant",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc service() {\n\tfmt.Println(\"Open\")\n\tdefer fmt.Println(\"Lock the door\")\n\tdefer fmt.Println(\"Turn off the burners\")\n\tfmt.Println(\"Serve\")\n}\n\nfunc main() {\n\tservice()\n\tfmt.Println(\"The end\")\n}\n"
+    },
+    {
+     "id": "05-funciones-6",
+     "titulo": "Closing even if it crashes",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc perTable(sales, tables int) int {\n\tdefer fmt.Println(\"Register closed\")\n\treturn sales / tables\n}\n\nfunc main() {\n\tfmt.Println(perTable(100, 0))\n}\n"
+    },
+    {
+     "id": "05-funciones-7",
+     "titulo": "Euclid, again",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc gcd(a, b int) int {\n\tif b == 0 {\n\t\treturn a\n\t}\n\treturn gcd(b, a%b)\n}\n\nfunc main() {\n\tfmt.Println(gcd(48, 36))\n}\n"
+    },
+    {
+     "id": "05-funciones-8",
+     "titulo": "A photo from opening time",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttables := 3\n\tdefer fmt.Println(\"Tables at opening:\", tables)\n\ttables = 8\n\tfmt.Println(\"Tables now:\", tables)\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "06",
+   "titulo": "Slices",
+   "ejemplos": [
+    {
+     "id": "06-slices-1",
+     "titulo": "Four values in a row",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar sales [4]int\n\tsales[0] = 120\n\tsales[3] = 80\n\tbackup := sales\n\tbackup[0] = 1\n\tfmt.Println(sales, backup, len(sales))\n}\n"
+    },
+    {
+     "id": "06-slices-2",
+     "titulo": "The table that doesn't exist",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tsales := [4]int{120, 95, 80, 60}\n\ttotal := 0\n\tfor i := 0; i <= 4; i++ {\n\t\ttotal += sales[i]\n\t}\n\tfmt.Println(total)\n}\n"
+    },
+    {
+     "id": "06-slices-3",
+     "titulo": "The sales of each table",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tsales := []int{120, 95, 80}\n\ttotal := 0\n\tfor i, c := range sales {\n\t\tfmt.Println(\"Table\", i, \":\", c)\n\t\ttotal += c\n\t}\n\tfmt.Println(\"Total:\", total, \"from\", len(sales), \"tables\")\n}\n"
+    },
+    {
+     "id": "06-slices-4",
+     "titulo": "A longer rail",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tsales := []int{120, 95, 80}\n\tsales = append(sales, 60)\n\tsales = append(sales, 40)\n\tfmt.Println(sales, len(sales), cap(sales))\n}\n"
+    },
+    {
+     "id": "06-slices-5",
+     "titulo": "The evening shift",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tsales := []int{120, 95, 80, 60, 40}\n\tevening := sales[1:3]\n\tevening[0] = 99\n\tfmt.Println(sales)\n\tfmt.Println(evening, len(evening), cap(evening))\n}\n"
+    },
+    {
+     "id": "06-slices-6",
+     "titulo": "The tip",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc tip(sales []int) {\n\tfor i := range sales {\n\t\tsales[i] += 5\n\t}\n}\n\nfunc main() {\n\tsales := []int{120, 95, 80}\n\ttip(sales)\n\tfmt.Println(sales)\n}\n"
+    },
+    {
+     "id": "06-slices-7",
+     "titulo": "Tickets, one at a time",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar tickets []int\n\tfor i := range 5 {\n\t\ttickets = append(tickets, i)\n\t}\n\tfmt.Println(len(tickets), cap(tickets))\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "07",
+   "titulo": "Strings",
+   "ejemplos": [
+    {
+     "id": "07-textos-1",
+     "titulo": "Eight letters, eight bytes",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tdish := \"croqueta\"\n\tn := len(dish)\n\tfirst := dish[0]\n\tfmt.Println(n, first, string(first))\n}\n"
+    },
+    {
+     "id": "07-textos-2",
+     "titulo": "The mystery of the jamón",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tdish := \"jamón\"\n\tn := len(dish)\n\tb := dish[3]\n\tfmt.Println(n, b)\n}\n"
+    },
+    {
+     "id": "07-textos-3",
+     "titulo": "Five passes for six bytes",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tdish := \"jamón\"\n\tfor i, r := range dish {\n\t\tfmt.Println(i, string(r))\n\t}\n}\n"
+    },
+    {
+     "id": "07-textos-4",
+     "titulo": "The capital letter that won't go in",
+     "compila": false,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tdish := \"jamón\"\n\tdish[0] = 'J'\n\tfmt.Println(dish)\n}\n"
+    },
+    {
+     "id": "07-textos-5",
+     "titulo": "Jamón, with a capital letter",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tdish := \"jamón\"\n\tletters := []rune(dish)\n\tletters[0] = 'J'\n\tdish = string(letters)\n\tfmt.Println(dish, len(letters), len(dish))\n}\n"
+    },
+    {
+     "id": "07-textos-6",
+     "titulo": "The order that grows",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\torder := \"jamón with tomato\"\n\tdish := order[:6]\n\torder += \" and croquetas\"\n\tfmt.Println(dish)\n\tfmt.Println(order)\n}\n"
+    },
+    {
+     "id": "07-textos-7",
+     "titulo": "A double serving",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n\t\"strings\"\n)\n\nfunc main() {\n\tticket := \"3 croquetas\"\n\tparts := strings.Fields(ticket)\n\tn, _ := strconv.Atoi(parts[0])\n\tdish := strings.ToUpper(parts[1])\n\tfmt.Println(n*2, dish)\n}\n"
+    },
+    {
+     "id": "07-textos-8",
+     "titulo": "A four-byte tapa",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"unicode/utf8\"\n)\n\nfunc main() {\n\ttapa := \"gambas 🍤\"\n\tfmt.Println(len(tapa), utf8.RuneCountInString(tapa))\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "08",
+   "titulo": "Maps",
+   "ejemplos": [
+    {
+     "id": "08-mapas-1",
+     "titulo": "The notebook of orders",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttickets := []string{\"bravas\", \"croquetas\", \"bravas\", \"soup\", \"bravas\"}\n\torders := map[string]int{}\n\tfor _, c := range tickets {\n\t\torders[c]++\n\t}\n\tfmt.Println(orders)\n}\n"
+    },
+    {
+     "id": "08-mapas-2",
+     "titulo": "Zero soups or no soup",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\torders := map[string]int{\"bravas\": 3, \"soup\": 0}\n\tn := orders[\"tortilla\"]\n\tt, hasTortilla := orders[\"tortilla\"]\n\ts, hasSoup := orders[\"soup\"]\n\tfmt.Println(n, t, hasTortilla, s, hasSoup)\n}\n"
+    },
+    {
+     "id": "08-mapas-3",
+     "titulo": "Changing the menu",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tmenu := map[string]int{\"bravas\": 6, \"soup\": 5, \"flan\": 4}\n\tmenu[\"soup\"] = 6\n\tdelete(menu, \"flan\")\n\tfmt.Println(len(menu), menu)\n}\n"
+    },
+    {
+     "id": "08-mapas-4",
+     "titulo": "The notebook that doesn't exist",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar prices map[string]int\n\tfmt.Println(prices[\"bravas\"], len(prices))\n\tprices[\"bravas\"] = 6\n\tfmt.Println(prices)\n}\n"
+    },
+    {
+     "id": "08-mapas-5",
+     "titulo": "One euro more",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc raise(prices map[string]int) {\n\tfor dish := range prices {\n\t\tprices[dish]++\n\t}\n}\n\nfunc main() {\n\tprices := map[string]int{\"bravas\": 6, \"soup\": 5}\n\traise(prices)\n\tfmt.Println(prices)\n}\n"
+    },
+    {
+     "id": "08-mapas-6",
+     "titulo": "The menu, in order",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"maps\"\n\t\"slices\"\n)\n\nfunc main() {\n\torders := map[string]int{\"soup\": 1, \"bravas\": 3, \"croquetas\": 2}\n\tfor _, dish := range slices.Sorted(maps.Keys(orders)) {\n\t\tfmt.Println(dish, orders[dish])\n\t}\n}\n"
+    },
+    {
+     "id": "08-mapas-7",
+     "titulo": "A key that won't do",
+     "compila": false,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tprices := map[[]string]int{}\n\tfmt.Println(prices)\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "09",
+   "titulo": "Pointers",
+   "ejemplos": [
+    {
+     "id": "09-punteros-1",
+     "titulo": "For table seven",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tservings := 5\n\tp := &servings\n\t*p = 8\n\tfmt.Println(servings, *p)\n}\n"
+    },
+    {
+     "id": "09-punteros-2",
+     "titulo": "Double, this time for real",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc double(p *int) {\n\t*p = *p * 2\n}\n\nfunc main() {\n\tservings := 5\n\tdouble(&servings)\n\tfmt.Println(servings)\n}\n"
+    },
+    {
+     "id": "09-punteros-3",
+     "titulo": "Shift change",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc swap(a, b *int) {\n\t*a, *b = *b, *a\n}\n\nfunc main() {\n\tkitchen, dining := 3, 5\n\tswap(&kitchen, &dining)\n\tfmt.Println(kitchen, dining)\n}\n"
+    },
+    {
+     "id": "09-punteros-4",
+     "titulo": "The table that doesn't exist",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar p *int\n\tfmt.Println(p == nil)\n\t*p = 1\n\tfmt.Println(*p)\n}\n"
+    },
+    {
+     "id": "09-punteros-5",
+     "titulo": "The sauce for the whole night",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc newRegister() *int {\n\tregister := 100\n\treturn &register\n}\n\nfunc main() {\n\tp := newRegister()\n\t*p += 20\n\tfmt.Println(*p)\n}\n"
+    },
+    {
+     "id": "09-punteros-6",
+     "titulo": "The ticket on the old rail",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tsales := []int{120, 95, 80}\n\tp := &sales[0]\n\tsales = append(sales, 60)\n\t*p = 1\n\tfmt.Println(sales[0], *p)\n}\n"
+    },
+    {
+     "id": "09-punteros-7",
+     "titulo": "The table next door",
+     "compila": false,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tx := 5\n\tp := &x\n\tfmt.Println(p + 1)\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "10",
+   "titulo": "struct and methods",
+   "ejemplos": [
+    {
+     "id": "10-struct-1",
+     "titulo": "The piece of cardboard",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\ntype Dish struct {\n\tName   string\n\tPrice  int\n\tGluten bool\n}\n\nfunc main() {\n\ttortilla := Dish{Name: \"tortilla\", Price: 8}\n\tvar empty Dish\n\tfmt.Println(tortilla)\n\tfmt.Println(empty)\n}\n"
+    },
+    {
+     "id": "10-struct-2",
+     "titulo": "Another piece of cardboard",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\ntype Dish struct {\n\tName   string\n\tPrice  int\n\tGluten bool\n}\n\nfunc main() {\n\ttortilla := Dish{Name: \"tortilla\", Price: 8}\n\tbackup := tortilla\n\tbackup.Price = 9\n\tfmt.Println(tortilla.Price, backup.Price)\n}\n"
+    },
+    {
+     "id": "10-struct-3",
+     "titulo": "For the tortilla's card",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\ntype Dish struct {\n\tName   string\n\tPrice  int\n\tGluten bool\n}\n\nfunc raise(p *Dish, n int) {\n\tp.Price += n\n}\n\nfunc main() {\n\ttortilla := Dish{Name: \"tortilla\", Price: 8}\n\traise(&tortilla, 2)\n\tfmt.Println(tortilla.Price)\n}\n"
+    },
+    {
+     "id": "10-struct-4",
+     "titulo": "What you do with the dish",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\ntype Dish struct {\n\tName   string\n\tPrice  int\n\tGluten bool\n}\n\nfunc (p *Dish) Raise(n int) {\n\tp.Price += n\n}\n\nfunc (p Dish) GlutenFree() bool {\n\treturn !p.Gluten\n}\n\nfunc main() {\n\ttortilla := Dish{Name: \"tortilla\", Price: 8}\n\ttortilla.Raise(2)\n\tfmt.Println(tortilla.Price, tortilla.GlutenFree())\n}\n"
+    },
+    {
+     "id": "10-struct-5",
+     "titulo": "The whole menu",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\ntype Dish struct {\n\tName   string\n\tPrice  int\n\tGluten bool\n}\n\nfunc main() {\n\tmenu := []Dish{\n\t\t{\"tortilla\", 8, false},\n\t\t{\"croquetas\", 9, true},\n\t}\n\tfor _, p := range menu {\n\t\tp.Price++\n\t\tfmt.Println(p.Name, p.Price)\n\t}\n\tfmt.Println(menu)\n\tfor i := range menu {\n\t\tmenu[i].Price++\n\t}\n\tfmt.Println(menu)\n}\n"
+    },
+    {
+     "id": "10-struct-6",
+     "titulo": "The card at the coat check",
+     "compila": false,
+     "codigo": "package main\n\nimport \"fmt\"\n\ntype Dish struct {\n\tName   string\n\tPrice  int\n\tGluten bool\n}\n\nfunc main() {\n\tmenu := map[string]Dish{\n\t\t\"bravas\": {\"bravas\", 6, false},\n\t}\n\tmenu[\"bravas\"].Price = 7\n\tfmt.Println(menu)\n}\n"
+    },
+    {
+     "id": "10-struct-7",
+     "titulo": "The dish of the day",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\ntype Dish struct {\n\tName   string\n\tPrice  int\n\tGluten bool\n}\n\nfunc (p *Dish) Raise(n int) {\n\tp.Price += n\n}\n\ntype Special struct {\n\tDish\n\tDay string\n}\n\nfunc main() {\n\ttoday := Special{Dish{\"lentils\", 9, false}, \"Thursday\"}\n\ttoday.Raise(1)\n\tfmt.Println(today.Name, today.Price, today.Day)\n}\n"
+    },
+    {
+     "id": "10-struct-8",
+     "titulo": "Are they the same card?",
+     "compila": false,
+     "codigo": "package main\n\nimport \"fmt\"\n\ntype Dish struct {\n\tName      string\n\tPrice     int\n\tAllergens []string\n}\n\nfunc main() {\n\ta := Dish{\"croquetas\", 9, []string{\"gluten\", \"milk\"}}\n\tb := a\n\tfmt.Println(a == b)\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "11",
+   "titulo": "Interfaces",
+   "ejemplos": [
+    {
+     "id": "11-interfaces-1",
+     "titulo": "The register",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\ntype Billable interface {\n\tPrice() int\n}\n\ntype Dish struct {\n\tName  string\n\tEuros int\n}\n\nfunc (p Dish) Price() int {\n\treturn p.Euros\n}\n\ntype Drink struct {\n\tName  string\n\tEuros int\n\tLarge bool\n}\n\nfunc (b Drink) Price() int {\n\tif b.Large {\n\t\treturn b.Euros + 1\n\t}\n\treturn b.Euros\n}\n\nfunc total(bill []Billable) int {\n\tsum := 0\n\tfor _, c := range bill {\n\t\tsum += c.Price()\n\t}\n\treturn sum\n}\n\nfunc main() {\n\tbill := []Billable{Dish{\"tortilla\", 8}, Drink{\"beer\", 2, true}}\n\tfmt.Println(total(bill))\n}\n"
+    },
+    {
+     "id": "11-interfaces-2",
+     "titulo": "What the register carries",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\ntype Billable interface {\n\tPrice() int\n}\n\ntype Dish struct {\n\tName  string\n\tEuros int\n}\n\nfunc (p Dish) Price() int {\n\treturn p.Euros\n}\n\ntype Drink struct {\n\tName  string\n\tEuros int\n\tLarge bool\n}\n\nfunc (b Drink) Price() int {\n\tif b.Large {\n\t\treturn b.Euros + 1\n\t}\n\treturn b.Euros\n}\n\nfunc main() {\n\tvar c Billable\n\tfmt.Println(c == nil)\n\tc = Dish{\"tortilla\", 8}\n\tfmt.Println(c.Price())\n\tc = Drink{\"beer\", 2, true}\n\tfmt.Println(c.Price())\n}\n"
+    },
+    {
+     "id": "11-interfaces-3",
+     "titulo": "The receipt",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n)\n\ntype Dish struct {\n\tName  string\n\tEuros int\n}\n\nfunc (p Dish) String() string {\n\treturn p.Name + \", \" + strconv.Itoa(p.Euros) + \" €\"\n}\n\nfunc main() {\n\ttortilla := Dish{\"tortilla\", 8}\n\tfmt.Println(tortilla)\n}\n"
+    },
+    {
+     "id": "11-interfaces-4",
+     "titulo": "The menu without an address",
+     "compila": false,
+     "codigo": "package main\n\nimport \"fmt\"\n\ntype Billable interface {\n\tPrice() int\n}\n\ntype SetMenu struct {\n\tEuros int\n}\n\nfunc (m *SetMenu) Price() int {\n\treturn m.Euros\n}\n\nfunc main() {\n\tvar c Billable = SetMenu{12}\n\tfmt.Println(c.Price())\n}\n"
+    },
+    {
+     "id": "11-interfaces-5",
+     "titulo": "What is each thing?",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\ntype Dish struct {\n\tName  string\n\tEuros int\n}\n\ntype Drink struct {\n\tName  string\n\tLarge bool\n}\n\nfunc describe(x any) string {\n\tswitch v := x.(type) {\n\tcase Dish:\n\t\treturn \"dish: \" + v.Name\n\tcase Drink:\n\t\tif v.Large {\n\t\t\treturn \"large drink: \" + v.Name\n\t\t}\n\t\treturn \"drink: \" + v.Name\n\tdefault:\n\t\treturn \"something else\"\n\t}\n}\n\nfunc main() {\n\tthings := []any{Dish{\"tortilla\", 8}, Drink{\"beer\", true}, 7}\n\tfor _, x := range things {\n\t\tfmt.Println(describe(x))\n\t}\n\tb, ok := things[0].(Drink)\n\tfmt.Println(b, ok)\n}\n"
+    },
+    {
+     "id": "11-interfaces-6",
+     "titulo": "Where is the order?",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\ntype State int\n\nconst (\n\tOrdered State = iota\n\tInKitchen\n\tServed\n)\n\nfunc (e State) String() string {\n\tswitch e {\n\tcase Ordered:\n\t\treturn \"ordered\"\n\tcase InKitchen:\n\t\treturn \"in the kitchen\"\n\t}\n\treturn fmt.Sprintf(\"State(%d)\", int(e))\n}\n\nfunc main() {\n\tfor _, e := range []State{Ordered, InKitchen, Served} {\n\t\tfmt.Println(int(e), e)\n\t}\n}\n"
+    },
+    {
+     "id": "11-interfaces-7",
+     "titulo": "The octopus that isn't there",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\ntype Billable interface {\n\tPrice() int\n}\n\ntype Dish struct {\n\tName  string\n\tEuros int\n}\n\nfunc (p *Dish) Price() int {\n\treturn p.Euros\n}\n\nfunc find(name string) *Dish {\n\treturn nil\n}\n\nfunc main() {\n\tp := find(\"octopus\")\n\tvar c Billable = p\n\tfmt.Println(p == nil, c == nil)\n}\n"
+    },
+    {
+     "id": "11-interfaces-8",
+     "titulo": "The order that doesn't fit in the notebook",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\torders := map[any]int{}\n\torders[\"tortilla\"]++\n\torders[[]string{\"bread\", \"oil\"}]++\n\tfmt.Println(orders)\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "12",
+   "titulo": "Errors",
+   "ejemplos": [
+    {
+     "id": "12-errores-1",
+     "titulo": "The ticket that comes back",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n)\n\nfunc main() {\n\tn, err := strconv.Atoi(\"4z\")\n\tif err != nil {\n\t\tfmt.Println(\"not a number:\", err)\n\t\treturn\n\t}\n\tfmt.Println(n * 2)\n}\n"
+    },
+    {
+     "id": "12-errores-2",
+     "titulo": "No octopus left",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc price(menu map[string]int, dish string) (int, error) {\n\tp, ok := menu[dish]\n\tif !ok {\n\t\treturn 0, fmt.Errorf(\"no %s on the menu\", dish)\n\t}\n\treturn p, nil\n}\n\nfunc main() {\n\tmenu := map[string]int{\"tortilla\": 8, \"bravas\": 6}\n\tfor _, dish := range []string{\"bravas\", \"octopus\"} {\n\t\tp, err := price(menu, dish)\n\t\tif err != nil {\n\t\t\tfmt.Println(\"error:\", err)\n\t\t\tcontinue\n\t\t}\n\t\tfmt.Println(dish, p)\n\t}\n}\n"
+    },
+    {
+     "id": "12-errores-3",
+     "titulo": "Only three left",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n)\n\ntype SoldOut struct {\n\tDish   string\n\tLeft   int\n\tWanted int\n}\n\nfunc (e *SoldOut) Error() string {\n\treturn \"we only have \" + strconv.Itoa(e.Left) + \" \" + e.Dish\n}\n\nfunc serve(dish string, left, wanted int) error {\n\tif wanted > left {\n\t\treturn &SoldOut{dish, left, wanted}\n\t}\n\treturn nil\n}\n\nfunc main() {\n\terr := serve(\"croquetas\", 3, 5)\n\tfmt.Println(err)\n}\n"
+    },
+    {
+     "id": "12-errores-4",
+     "titulo": "From the kitchen to the dining room",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrNotOnMenu = errors.New(\"not on the menu\")\n\nfunc price(menu map[string]int, dish string) (int, error) {\n\tp, ok := menu[dish]\n\tif !ok {\n\t\treturn 0, ErrNotOnMenu\n\t}\n\treturn p, nil\n}\n\nfunc bill(menu map[string]int, order []string) (int, error) {\n\ttotal := 0\n\tfor _, dish := range order {\n\t\tp, err := price(menu, dish)\n\t\tif err != nil {\n\t\t\treturn 0, fmt.Errorf(\"%s: %w\", dish, err)\n\t\t}\n\t\ttotal += p\n\t}\n\treturn total, nil\n}\n\nfunc main() {\n\tmenu := map[string]int{\"tortilla\": 8, \"bravas\": 6}\n\t_, err := bill(menu, []string{\"bravas\", \"octopus\"})\n\tfmt.Println(err)\n\tfmt.Println(errors.Is(err, ErrNotOnMenu))\n}\n"
+    },
+    {
+     "id": "12-errores-5",
+     "titulo": "Handwritten tickets",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n)\n\nfunc main() {\n\torder := []string{\"2\", \"two\", \"3\"}\n\ttotal := 0\n\tfor _, s := range order {\n\t\tif n, err := strconv.Atoi(s); err != nil {\n\t\t\tfmt.Println(\"skipping\", s)\n\t\t} else {\n\t\t\ttotal += n\n\t\t}\n\t}\n\tfmt.Println(total)\n}\n"
+    },
+    {
+     "id": "12-errores-6",
+     "titulo": "What the note says",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\t\"strconv\"\n)\n\ntype SoldOut struct {\n\tDish   string\n\tLeft   int\n\tWanted int\n}\n\nfunc (e *SoldOut) Error() string {\n\treturn \"we only have \" + strconv.Itoa(e.Left) + \" \" + e.Dish\n}\n\nfunc main() {\n\terr := fmt.Errorf(\"table 4: %w\", &SoldOut{\"croquetas\", 3, 5})\n\tvar so *SoldOut\n\tif errors.As(err, &so) {\n\t\tfmt.Println(\"short by\", so.Wanted-so.Left, so.Dish)\n\t}\n}\n"
+    },
+    {
+     "id": "12-errores-7",
+     "titulo": "The register that doesn't go down",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc charge(tables []int, i int) (total int, err error) {\n\tdefer func() {\n\t\tif r := recover(); r != nil {\n\t\t\terr = fmt.Errorf(\"couldn't charge: %v\", r)\n\t\t}\n\t}()\n\treturn tables[i] * 2, nil\n}\n\nfunc main() {\n\tfmt.Println(charge([]int{10, 20}, 5))\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "13",
+   "titulo": "Closures and iterators",
+   "ejemplos": [
+    {
+     "id": "13-closures-1",
+     "titulo": "The menu, doubled and halved",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc apply(prices []int, f func(int) int) []int {\n\tupdated := make([]int, len(prices))\n\tfor i, p := range prices {\n\t\tupdated[i] = f(p)\n\t}\n\treturn updated\n}\n\nfunc double(x int) int {\n\treturn x * 2\n}\n\nfunc main() {\n\tmenu := []int{8, 6, 12}\n\tfmt.Println(apply(menu, double))\n\thalf := func(x int) int {\n\t\treturn x / 2\n\t}\n\tfmt.Println(apply(menu, half))\n}\n"
+    },
+    {
+     "id": "13-closures-2",
+     "titulo": "The next number",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc dispenser() func() int {\n\tn := 0\n\treturn func() int {\n\t\tn++\n\t\treturn n\n\t}\n}\n\nfunc main() {\n\tmeat := dispenser()\n\tfish := dispenser()\n\tfmt.Println(meat(), meat(), meat())\n\tfmt.Println(fish())\n}\n"
+    },
+    {
+     "id": "13-closures-3",
+     "titulo": "What your pocket can take",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbudget := 10\n\tfits := func(p int) bool {\n\t\treturn p <= budget\n\t}\n\tfmt.Println(fits(8), fits(12))\n\tbudget = 15\n\tfmt.Println(fits(12))\n}\n"
+    },
+    {
+     "id": "13-closures-4",
+     "titulo": "Three alerts for the kitchen",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar alerts []func()\n\tfor _, table := range []int{3, 5, 7} {\n\t\talerts = append(alerts, func() {\n\t\t\tfmt.Println(\"table\", table, \"ready\")\n\t\t})\n\t}\n\tfor _, alert := range alerts {\n\t\talert()\n\t}\n}\n"
+    },
+    {
+     "id": "13-closures-5",
+     "titulo": "Three, two, one",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"iter\"\n)\n\nfunc countdown(n int) iter.Seq[int] {\n\treturn func(yield func(int) bool) {\n\t\tfor i := n; i > 0; i-- {\n\t\t\tif !yield(i) {\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t}\n}\n\nfunc main() {\n\tfor i := range countdown(3) {\n\t\tfmt.Println(i)\n\t}\n\tfmt.Println(\"served!\")\n}\n"
+    },
+    {
+     "id": "13-closures-6",
+     "titulo": "Up to the third one",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"iter\"\n)\n\nfunc dispense() iter.Seq[int] {\n\treturn func(yield func(int) bool) {\n\t\tfor n := 1; ; n++ {\n\t\t\tfmt.Println(\"dispensing\", n)\n\t\t\tif !yield(n) {\n\t\t\t\tfmt.Println(\"the dispenser stops\")\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t}\n}\n\nfunc main() {\n\tfor n := range dispense() {\n\t\tif n == 3 {\n\t\t\tbreak\n\t\t}\n\t\tfmt.Println(\"now serving\", n)\n\t}\n}\n"
+    },
+    {
+     "id": "13-closures-7",
+     "titulo": "The menu, in order",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"maps\"\n\t\"slices\"\n)\n\nfunc main() {\n\tmenu := map[string]int{\"tortilla\": 8, \"bravas\": 6, \"octopus\": 14}\n\tfor _, dish := range slices.Sorted(maps.Keys(menu)) {\n\t\tfmt.Println(dish, menu[dish])\n\t}\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "14",
+   "titulo": "Generics",
+   "ejemplos": [
+    {
+     "id": "14-genericos-1",
+     "titulo": "One recipe for everything",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc apply[T any](xs []T, f func(T) T) []T {\n\tupdated := make([]T, len(xs))\n\tfor i, x := range xs {\n\t\tupdated[i] = f(x)\n\t}\n\treturn updated\n}\n\nfunc double(x int) int {\n\treturn x * 2\n}\n\nfunc main() {\n\tfmt.Println(apply([]int{8, 6, 12}, double))\n\tfmt.Println(apply([]string{\"bread\", \"wine\"}, strings.ToUpper))\n}\n"
+    },
+    {
+     "id": "14-genericos-2",
+     "titulo": "Which is the most expensive?",
+     "compila": false,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc largest[T any](xs []T) T {\n\tm := xs[0]\n\tfor _, x := range xs[1:] {\n\t\tif x > m {\n\t\t\tm = x\n\t\t}\n\t}\n\treturn m\n}\n\nfunc main() {\n\tfmt.Println(largest([]int{8, 6, 12}))\n}\n"
+    },
+    {
+     "id": "14-genericos-3",
+     "titulo": "The most expensive and the last one on the menu",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"cmp\"\n\t\"fmt\"\n)\n\nfunc largest[T cmp.Ordered](xs []T) T {\n\tm := xs[0]\n\tfor _, x := range xs[1:] {\n\t\tif x > m {\n\t\t\tm = x\n\t\t}\n\t}\n\treturn m\n}\n\nfunc main() {\n\tfmt.Println(largest([]int{8, 6, 12}))\n\tfmt.Println(largest([]string{\"octopus\", \"bravas\", \"tortilla\"}))\n}\n"
+    },
+    {
+     "id": "14-genericos-4",
+     "titulo": "The bill, in whatever you like",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\ntype Euros int\n\ntype Number interface {\n\t~int | ~float64\n}\n\nfunc sum[T Number](xs []T) T {\n\tvar total T\n\tfor _, x := range xs {\n\t\ttotal += x\n\t}\n\treturn total\n}\n\nfunc main() {\n\tfmt.Println(sum([]float64{2.5, 1.25}))\n\tfmt.Println(sum([]Euros{8, 6, 12}))\n}\n"
+    },
+    {
+     "id": "14-genericos-5",
+     "titulo": "The stack of plates",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\ntype Stack[T any] struct {\n\titems []T\n}\n\nfunc (p *Stack[T]) Push(x T) {\n\tp.items = append(p.items, x)\n}\n\nfunc (p *Stack[T]) Pop() (T, bool) {\n\tvar zero T\n\tif len(p.items) == 0 {\n\t\treturn zero, false\n\t}\n\tx := p.items[len(p.items)-1]\n\tp.items = p.items[:len(p.items)-1]\n\treturn x, true\n}\n\nfunc main() {\n\tvar plates Stack[string]\n\tplates.Push(\"deep\")\n\tplates.Push(\"flat\")\n\tfmt.Println(plates.Pop())\n\tfmt.Println(plates.Pop())\n\tfmt.Println(plates.Pop())\n}\n"
+    },
+    {
+     "id": "14-genericos-6",
+     "titulo": "Molds",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\ntype Euros int\n\nfunc first[T any](xs []T) T {\n\treturn xs[0]\n}\n\nfunc main() {\n\ta, b := \"bread\", 8\n\tfmt.Println(first([]int{8, 6}))\n\tfmt.Println(first([]Euros{3, 4}))\n\tfmt.Println(*first([]*string{&a}))\n\tfmt.Println(*first([]*int{&b}))\n}\n"
+    },
+    {
+     "id": "14-genericos-7",
+     "titulo": "The lunch box without a label",
+     "compila": false,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc empty[T any]() []T {\n\treturn nil\n}\n\nfunc main() {\n\torders := empty()\n\tfmt.Println(len(orders))\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "15",
+   "titulo": "Goroutines",
+   "ejemplos": [
+    {
+     "id": "15-goroutines-1",
+     "titulo": "Fire the broth!",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc cook(dish string) {\n\ttime.Sleep(2 * time.Second)\n\tfmt.Println(\"ready:\", dish)\n}\n\nfunc main() {\n\tgo cook(\"broth\")\n\tfmt.Println(\"we're closed!\")\n}\n"
+    },
+    {
+     "id": "15-goroutines-2",
+     "titulo": "By guesswork",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc cook(dish string) {\n\ttime.Sleep(2 * time.Second)\n\tfmt.Println(\"ready:\", dish)\n}\n\nfunc main() {\n\tgo cook(\"broth\")\n\ttime.Sleep(3 * time.Second)\n\tfmt.Println(\"we're closed!\")\n}\n"
+    },
+    {
+     "id": "15-goroutines-3",
+     "titulo": "The whole ticket",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n\t\"time\"\n)\n\nfunc cook(dish string, seconds int, wg *sync.WaitGroup) {\n\tdefer wg.Done()\n\ttime.Sleep(time.Duration(seconds) * time.Second)\n\tfmt.Println(\"ready:\", dish)\n}\n\nfunc main() {\n\tvar wg sync.WaitGroup\n\twg.Add(3)\n\tgo cook(\"broth\", 3, &wg)\n\tgo cook(\"vegetables\", 1, &wg)\n\tgo cook(\"bread\", 2, &wg)\n\twg.Wait()\n\tfmt.Println(\"dinner is served!\")\n}\n"
+    },
+    {
+     "id": "15-goroutines-4",
+     "titulo": "Three tickets, one loop",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n\t\"time\"\n)\n\ntype Ticket struct {\n\tDish    string\n\tSeconds int\n}\n\nfunc main() {\n\ttickets := []Ticket{{\"broth\", 3}, {\"vegetables\", 1}, {\"bread\", 2}}\n\tvar wg sync.WaitGroup\n\tfor _, c := range tickets {\n\t\twg.Go(func() {\n\t\t\ttime.Sleep(time.Duration(c.Seconds) * time.Second)\n\t\t\tfmt.Println(\"ready:\", c.Dish)\n\t\t})\n\t}\n\twg.Wait()\n\tfmt.Println(\"dinner is served!\")\n}\n"
+    },
+    {
+     "id": "15-goroutines-5",
+     "titulo": "The missing dish",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n\t\"time\"\n)\n\nfunc cook(dish string, seconds int, wg *sync.WaitGroup) {\n\tdefer wg.Done()\n\ttime.Sleep(time.Duration(seconds) * time.Second)\n\tfmt.Println(\"ready:\", dish)\n}\n\nfunc main() {\n\tvar wg sync.WaitGroup\n\twg.Add(3)\n\tgo cook(\"broth\", 2, &wg)\n\tgo cook(\"bread\", 1, &wg)\n\twg.Wait()\n\tfmt.Println(\"dinner is served!\")\n}\n"
+    },
+    {
+     "id": "15-goroutines-6",
+     "titulo": "The written ticket",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc cook(dish string, wg *sync.WaitGroup) {\n\tdefer wg.Done()\n\tfmt.Println(\"ready:\", dish)\n}\n\nfunc main() {\n\tvar wg sync.WaitGroup\n\tdish := \"broth\"\n\twg.Add(1)\n\tgo cook(dish, &wg)\n\tdish = \"bread\"\n\twg.Wait()\n\tfmt.Println(\"in main, dish is\", dish)\n}\n"
+    },
+    {
+     "id": "15-goroutines-7",
+     "titulo": "The cook who goes down",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\nfunc cook(dishes []string, i int, wg *sync.WaitGroup) {\n\tfmt.Println(\"ready:\", dishes[i])\n\twg.Done()\n}\n\nfunc main() {\n\tdefer func() {\n\t\tfmt.Println(\"main recovers:\", recover())\n\t}()\n\tvar wg sync.WaitGroup\n\twg.Add(1)\n\tgo cook([]string{\"broth\", \"bread\"}, 5, &wg)\n\twg.Wait()\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "16",
+   "titulo": "Channels",
+   "ejemplos": [
+    {
+     "id": "16-canales-1",
+     "titulo": "The first pass",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc cook(dish string, done chan string) {\n\ttime.Sleep(2 * time.Second)\n\tdone <- dish\n}\n\nfunc main() {\n\tdone := make(chan string)\n\tgo cook(\"broth\", done)\n\tfmt.Println(\"waiting for the broth…\")\n\tp := <-done\n\tfmt.Println(\"ready:\", p)\n}\n"
+    },
+    {
+     "id": "16-canales-2",
+     "titulo": "The cook with the plate in his hand",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc cook(done chan string) {\n\ttime.Sleep(1 * time.Second)\n\tfmt.Println(\"kitchen: the broth is ready\")\n\tdone <- \"broth\"\n}\n\nfunc main() {\n\tdone := make(chan string)\n\tgo cook(done)\n\ttime.Sleep(3 * time.Second)\n\tp := <-done\n\tfmt.Println(\"main: I pick up the\", p)\n}\n"
+    },
+    {
+     "id": "16-canales-3",
+     "titulo": "The complete order",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc cook(dish string, seconds int, done chan string) {\n\ttime.Sleep(time.Duration(seconds) * time.Second)\n\tdone <- dish\n}\n\nfunc main() {\n\tdone := make(chan string)\n\tgo cook(\"broth\", 3, done)\n\tgo cook(\"vegetables\", 1, done)\n\tgo cook(\"bread\", 2, done)\n\tfor range 3 {\n\t\tp := <-done\n\t\tfmt.Println(\"serving\", p)\n\t}\n}\n"
+    },
+    {
+     "id": "16-canales-4",
+     "titulo": "A pass without a waiter",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tdone := make(chan string)\n\tdone <- \"broth\"\n\tfmt.Println(<-done)\n}\n"
+    },
+    {
+     "id": "16-canales-5",
+     "titulo": "The kitchen closes",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc kitchen(dishes chan string) {\n\tfor _, p := range []string{\"broth\", \"bread\"} {\n\t\tdishes <- p\n\t}\n\tclose(dishes)\n}\n\nfunc main() {\n\tdishes := make(chan string)\n\tgo kitchen(dishes)\n\tfor p := range dishes {\n\t\tfmt.Println(\"serving\", p)\n\t}\n\tp, ok := <-dishes\n\tfmt.Printf(\"%q %v\\n\", p, ok)\n}\n"
+    },
+    {
+     "id": "16-canales-6",
+     "titulo": "Room for two",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tshelf := make(chan string, 2)\n\tshelf <- \"broth\"\n\tshelf <- \"bread\"\n\tfmt.Println(\"on the shelf:\", len(shelf), \"of\", cap(shelf))\n\tfmt.Println(\"serving\", <-shelf)\n\tshelf <- \"wine\"\n\tfmt.Println(\"serving\", <-shelf)\n\tfmt.Println(\"serving\", <-shelf)\n}\n"
+    },
+    {
+     "id": "16-canales-7",
+     "titulo": "No room for the wine",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc kitchen(shelf chan string) {\n\tfor _, p := range []string{\"broth\", \"bread\", \"wine\"} {\n\t\tshelf <- p\n\t}\n\tclose(shelf)\n}\n\nfunc main() {\n\tshelf := make(chan string, 2)\n\tgo kitchen(shelf)\n\ttime.Sleep(time.Second)\n\tfor p := range shelf {\n\t\tfmt.Println(\"serving\", p)\n\t\ttime.Sleep(time.Second)\n\t}\n}\n"
+    },
+    {
+     "id": "16-canales-8",
+     "titulo": "A one-way window",
+     "compila": false,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc kitchen(dishes chan<- string) {\n\tdishes <- \"broth\"\n\tfmt.Println(<-dishes)\n}\n\nfunc main() {\n\tdishes := make(chan string, 1)\n\tkitchen(dishes)\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "17",
+   "titulo": "select",
+   "ejemplos": [
+    {
+     "id": "17-select-1",
+     "titulo": "Two bells",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc cook(dish string, seconds int, window chan string) {\n\ttime.Sleep(time.Duration(seconds) * time.Second)\n\twindow <- dish\n}\n\nfunc main() {\n\thot := make(chan string)\n\tcold := make(chan string)\n\tgo cook(\"broth\", 2, hot)\n\tgo cook(\"salad\", 1, cold)\n\tfor range 2 {\n\t\tselect {\n\t\tcase p := <-hot:\n\t\t\tfmt.Println(\"from the hot kitchen:\", p)\n\t\tcase p := <-cold:\n\t\t\tfmt.Println(\"from the cold kitchen:\", p)\n\t\t}\n\t}\n}\n"
+    },
+    {
+     "id": "17-select-2",
+     "titulo": "If it isn't out in three minutes",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc cook(dish string, seconds int, window chan string) {\n\ttime.Sleep(time.Duration(seconds) * time.Second)\n\twindow <- dish\n}\n\nfunc main() {\n\thot := make(chan string)\n\tgo cook(\"broth\", 5, hot)\n\tselect {\n\tcase p := <-hot:\n\t\tfmt.Println(\"serving\", p)\n\tcase <-time.After(3 * time.Second):\n\t\tfmt.Println(\"the broth is taking too long: I'll serve bread\")\n\t}\n}\n"
+    },
+    {
+     "id": "17-select-3",
+     "titulo": "A look at the shelf",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc look(shelf chan string) {\n\tselect {\n\tcase p := <-shelf:\n\t\tfmt.Println(\"there is\", p)\n\tdefault:\n\t\tfmt.Println(\"nothing yet\")\n\t}\n}\n\nfunc main() {\n\tshelf := make(chan string, 1)\n\tlook(shelf)\n\tshelf <- \"broth\"\n\tlook(shelf)\n}\n"
+    },
+    {
+     "id": "17-select-4",
+     "titulo": "Until the kitchen closes",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc kitchen(dishes chan string, closing chan bool) {\n\tfor _, p := range []string{\"broth\", \"bread\"} {\n\t\ttime.Sleep(time.Second)\n\t\tdishes <- p\n\t}\n\ttime.Sleep(time.Second)\n\tclose(closing)\n}\n\nfunc main() {\n\tdishes := make(chan string)\n\tclosing := make(chan bool)\n\tgo kitchen(dishes, closing)\n\tfor {\n\t\tselect {\n\t\tcase p := <-dishes:\n\t\t\tfmt.Println(\"serving\", p)\n\t\tcase <-closing:\n\t\t\tfmt.Println(\"kitchen closed\")\n\t\t\treturn\n\t\t}\n\t}\n}\n"
+    },
+    {
+     "id": "17-select-5",
+     "titulo": "Nothing to see to",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(\"opening\")\n\tselect {}\n}\n"
+    },
+    {
+     "id": "17-select-6",
+     "titulo": "Both bells at once",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\thot := make(chan string, 1)\n\tcold := make(chan string, 1)\n\thot <- \"broth\"\n\tcold <- \"salad\"\n\tselect {\n\tcase <-hot:\n\tcase <-cold:\n\t}\n\tfmt.Println(\"left on the shelves:\", len(hot)+len(cold))\n}\n"
+    },
+    {
+     "id": "17-select-7",
+     "titulo": "Windows that close",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc cook(dishes []string, seconds int, window chan string) {\n\tfor _, p := range dishes {\n\t\ttime.Sleep(time.Duration(seconds) * time.Second)\n\t\twindow <- p\n\t}\n\tclose(window)\n}\n\nfunc main() {\n\thot := make(chan string)\n\tcold := make(chan string)\n\tgo cook([]string{\"broth\", \"stew\"}, 2, hot)\n\tgo cook([]string{\"salad\"}, 3, cold)\n\tfor hot != nil || cold != nil {\n\t\tselect {\n\t\tcase p, ok := <-hot:\n\t\t\tif !ok {\n\t\t\t\thot = nil\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tfmt.Println(\"hot:\", p)\n\t\tcase p, ok := <-cold:\n\t\t\tif !ok {\n\t\t\t\tcold = nil\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tfmt.Println(\"cold:\", p)\n\t\t}\n\t}\n\tfmt.Println(\"both kitchens are done\")\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "18",
+   "titulo": "Sharing without colliding",
+   "ejemplos": [
+    {
+     "id": "18-carreras-1",
+     "titulo": "The chalkboard behind the bar",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n\t\"time\"\n)\n\nfunc main() {\n\tleft := 1\n\tvar wg sync.WaitGroup\n\tsell := func(waiter string, arrives int) {\n\t\tdefer wg.Done()\n\t\ttime.Sleep(time.Duration(arrives) * time.Second)\n\t\tif left > 0 {\n\t\t\ttime.Sleep(2 * time.Second)\n\t\t\tleft--\n\t\t\tfmt.Println(waiter, \"sells croquetas\")\n\t\t}\n\t}\n\twg.Add(2)\n\tgo sell(\"Ana\", 0)\n\tgo sell(\"Luis\", 1)\n\twg.Wait()\n\tfmt.Println(\"left:\", left)\n}\n"
+    },
+    {
+     "id": "18-carreras-2",
+     "titulo": "A lock on the board",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n\t\"time\"\n)\n\nfunc main() {\n\tleft := 1\n\tvar mu sync.Mutex\n\tvar wg sync.WaitGroup\n\tsell := func(waiter string, arrives int) {\n\t\tdefer wg.Done()\n\t\ttime.Sleep(time.Duration(arrives) * time.Second)\n\t\tmu.Lock()\n\t\tif left > 0 {\n\t\t\ttime.Sleep(2 * time.Second)\n\t\t\tleft--\n\t\t\tfmt.Println(waiter, \"sells croquetas\")\n\t\t} else {\n\t\t\tfmt.Println(waiter, \"can't: none left\")\n\t\t}\n\t\tmu.Unlock()\n\t}\n\twg.Add(2)\n\tgo sell(\"Ana\", 0)\n\tgo sell(\"Luis\", 1)\n\twg.Wait()\n\tfmt.Println(\"left:\", left)\n}\n"
+    },
+    {
+     "id": "18-carreras-3",
+     "titulo": "The lock that nobody opens",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n\t\"time\"\n)\n\nfunc main() {\n\tleft := 1\n\tvar mu sync.Mutex\n\tvar wg sync.WaitGroup\n\tsell := func(waiter string, arrives int) {\n\t\tdefer wg.Done()\n\t\ttime.Sleep(time.Duration(arrives) * time.Second)\n\t\tmu.Lock()\n\t\tif left == 0 {\n\t\t\tfmt.Println(waiter, \"can't: none left\")\n\t\t\treturn\n\t\t}\n\t\tleft--\n\t\tfmt.Println(waiter, \"sells croquetas\")\n\t\tmu.Unlock()\n\t}\n\twg.Add(3)\n\tgo sell(\"Ana\", 0)\n\tgo sell(\"Luis\", 1)\n\tgo sell(\"Marta\", 2)\n\twg.Wait()\n\tfmt.Println(\"left:\", left)\n}\n"
+    },
+    {
+     "id": "18-carreras-4",
+     "titulo": "The order notebook",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n)\n\ntype Notebook struct {\n\tmu     sync.Mutex\n\torders map[string]int\n}\n\nfunc (l *Notebook) WriteDown(dish string) {\n\tl.mu.Lock()\n\tdefer l.mu.Unlock()\n\tl.orders[dish]++\n}\n\nfunc main() {\n\tnotebook := &Notebook{orders: map[string]int{}}\n\tvar wg sync.WaitGroup\n\tfor _, p := range []string{\"bravas\", \"croquetas\", \"bravas\"} {\n\t\twg.Go(func() {\n\t\t\tnotebook.WriteDown(p)\n\t\t})\n\t}\n\twg.Wait()\n\tfmt.Println(notebook.orders[\"bravas\"], notebook.orders[\"croquetas\"])\n}\n"
+    },
+    {
+     "id": "18-carreras-5",
+     "titulo": "Dishes served",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n\t\"sync/atomic\"\n)\n\nfunc main() {\n\tvar served atomic.Int64\n\tvar wg sync.WaitGroup\n\tfor range 3 {\n\t\twg.Go(func() {\n\t\t\tserved.Add(1)\n\t\t})\n\t}\n\twg.Wait()\n\tfmt.Println(\"served:\", served.Load())\n}\n"
+    },
+    {
+     "id": "18-carreras-6",
+     "titulo": "The knife and the board",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n\t\"time\"\n)\n\nfunc prepare(cook string, first, second *sync.Mutex, wg *sync.WaitGroup) {\n\tdefer wg.Done()\n\tfirst.Lock()\n\ttime.Sleep(time.Second)\n\tsecond.Lock()\n\tfmt.Println(cook, \"cuts the bread\")\n\tsecond.Unlock()\n\tfirst.Unlock()\n}\n\nfunc main() {\n\tvar knife, board sync.Mutex\n\tvar wg sync.WaitGroup\n\twg.Add(2)\n\tgo prepare(\"Ana\", &knife, &board, &wg)\n\tgo prepare(\"Luis\", &board, &knife, &wg)\n\twg.Wait()\n}\n"
+    },
+    {
+     "id": "18-carreras-7",
+     "titulo": "The last serving, without a lock",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n\t\"sync/atomic\"\n\t\"time\"\n)\n\nfunc main() {\n\tvar left atomic.Int64\n\tleft.Store(1)\n\tvar wg sync.WaitGroup\n\tsell := func(waiter string, arrives int) {\n\t\tdefer wg.Done()\n\t\ttime.Sleep(time.Duration(arrives) * time.Second)\n\t\tif left.CompareAndSwap(1, 0) {\n\t\t\tfmt.Println(waiter, \"sells croquetas\")\n\t\t} else {\n\t\t\tfmt.Println(waiter, \"can't: none left\")\n\t\t}\n\t}\n\twg.Add(2)\n\tgo sell(\"Ana\", 0)\n\tgo sell(\"Luis\", 1)\n\twg.Wait()\n\tfmt.Println(\"left:\", left.Load())\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "19",
+   "titulo": "When it gets stuck",
+   "ejemplos": [
+    {
+     "id": "19-context-1",
+     "titulo": "The broth that nobody picks up",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"runtime\"\n\t\"time\"\n)\n\nfunc cook(dish string, seconds int, window chan string) {\n\ttime.Sleep(time.Duration(seconds) * time.Second)\n\twindow <- dish\n}\n\nfunc main() {\n\thot := make(chan string)\n\tgo cook(\"broth\", 5, hot)\n\tselect {\n\tcase p := <-hot:\n\t\tfmt.Println(\"serving\", p)\n\tcase <-time.After(3 * time.Second):\n\t\tfmt.Println(\"the broth is taking too long: I'll serve bread\")\n\t}\n\ttime.Sleep(4 * time.Second)\n\tfmt.Println(\"goroutines alive:\", runtime.NumGoroutine())\n}\n"
+    },
+    {
+     "id": "19-context-2",
+     "titulo": "Cancel four!",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc cook(ctx context.Context, dish string, done chan string) {\n\tselect {\n\tcase <-time.After(5 * time.Second):\n\t\tdone <- dish\n\tcase <-ctx.Done():\n\t\tfmt.Println(\"kitchen: stops making the\", dish, \"-\", ctx.Err())\n\t}\n}\n\nfunc main() {\n\tctx, cancel := context.WithCancel(context.Background())\n\tdone := make(chan string)\n\tgo cook(ctx, \"broth\", done)\n\ttime.Sleep(2 * time.Second)\n\tfmt.Println(\"table 4 leaves\")\n\tcancel()\n\ttime.Sleep(time.Second)\n\tfmt.Println(\"end of service\")\n}\n"
+    },
+    {
+     "id": "19-context-3",
+     "titulo": "If it isn't there in three minutes",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"runtime\"\n\t\"time\"\n)\n\nfunc cook(ctx context.Context, dish string, seconds int, done chan string) {\n\tselect {\n\tcase <-time.After(time.Duration(seconds) * time.Second):\n\t\tdone <- dish\n\tcase <-ctx.Done():\n\t\treturn\n\t}\n}\n\nfunc main() {\n\tctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)\n\tdefer cancel()\n\tdone := make(chan string)\n\tgo cook(ctx, \"broth\", 5, done)\n\tselect {\n\tcase p := <-done:\n\t\tfmt.Println(\"serving\", p)\n\tcase <-ctx.Done():\n\t\tfmt.Println(\"canceled:\", ctx.Err())\n\t}\n\ttime.Sleep(time.Second)\n\tfmt.Println(\"goroutines alive:\", runtime.NumGoroutine())\n}\n"
+    },
+    {
+     "id": "19-context-4",
+     "titulo": "The whole ticket",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"sync\"\n\t\"time\"\n)\n\nfunc cook(ctx context.Context, dish string, seconds int, wg *sync.WaitGroup) {\n\tdefer wg.Done()\n\tselect {\n\tcase <-time.After(time.Duration(seconds) * time.Second):\n\t\tfmt.Println(\"ready:\", dish)\n\tcase <-ctx.Done():\n\t\tfmt.Println(\"canceled:\", dish)\n\t}\n}\n\nfunc main() {\n\tctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)\n\tdefer cancel()\n\tvar wg sync.WaitGroup\n\twg.Add(3)\n\tgo cook(ctx, \"broth\", 1, &wg)\n\tgo cook(ctx, \"stew\", 4, &wg)\n\tgo cook(ctx, \"bread\", 2, &wg)\n\twg.Wait()\n}\n"
+    },
+    {
+     "id": "19-context-5",
+     "titulo": "The waiter's shift",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc waiter(ctx context.Context, orders chan string) {\n\tfor {\n\t\tselect {\n\t\tcase p := <-orders:\n\t\t\tfmt.Println(\"brings\", p)\n\t\tcase <-ctx.Done():\n\t\t\tfmt.Println(\"waiter: my shift is over\")\n\t\t\treturn\n\t\t}\n\t}\n}\n\nfunc main() {\n\tctx, cancel := context.WithCancel(context.Background())\n\torders := make(chan string)\n\tgo waiter(ctx, orders)\n\torders <- \"bravas\"\n\torders <- \"croquetas\"\n\tcancel()\n\ttime.Sleep(time.Second)\n}\n"
+    },
+    {
+     "id": "19-context-6",
+     "titulo": "The service and its tables",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n)\n\nfunc main() {\n\tservice, closeUp := context.WithCancel(context.Background())\n\ttable4, leave := context.WithCancel(service)\n\ttable7, leave7 := context.WithCancel(service)\n\tdefer leave7()\n\tleave()\n\tfmt.Println(service.Err(), table4.Err(), table7.Err())\n\tcloseUp()\n\tfmt.Println(service.Err(), table4.Err(), table7.Err())\n}\n"
+    },
+    {
+     "id": "19-context-7",
+     "titulo": "The customer has left",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"fmt\"\n)\n\nvar ErrLeft = errors.New(\"the customer has left\")\n\nfunc main() {\n\tctx, cancel := context.WithCancelCause(context.Background())\n\tcancel(ErrLeft)\n\tfmt.Println(ctx.Err())\n\tfmt.Println(context.Cause(ctx))\n\tfmt.Println(errors.Is(context.Cause(ctx), ErrLeft))\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "20",
+   "titulo": "Patterns",
+   "ejemplos": [
+    {
+     "id": "20-patrones-1",
+     "titulo": "Bring, peel, chop",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc bring(vegetables ...string) <-chan string {\n\tout := make(chan string)\n\tgo func() {\n\t\tfor _, v := range vegetables {\n\t\t\tout <- v\n\t\t}\n\t\tclose(out)\n\t}()\n\treturn out\n}\n\nfunc peel(in <-chan string) <-chan string {\n\tout := make(chan string)\n\tgo func() {\n\t\tfor v := range in {\n\t\t\tpeeled := v + \" peeled\"\n\t\t\tout <- peeled\n\t\t}\n\t\tclose(out)\n\t}()\n\treturn out\n}\n\nfunc chop(in <-chan string) <-chan string {\n\tout := make(chan string)\n\tgo func() {\n\t\tfor v := range in {\n\t\t\tchopped := v + \" and chopped\"\n\t\t\tout <- chopped\n\t\t}\n\t\tclose(out)\n\t}()\n\treturn out\n}\n\nfunc main() {\n\tfor v := range chop(peel(bring(\"potato\", \"carrot\"))) {\n\t\tfmt.Println(v)\n\t}\n}\n"
+    },
+    {
+     "id": "20-patrones-2",
+     "titulo": "All from the same sack",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n\t\"time\"\n)\n\nfunc cook(potatoes <-chan int, peeled chan<- int, wg *sync.WaitGroup) {\n\tdefer wg.Done()\n\tfor p := range potatoes {\n\t\ttime.Sleep(time.Second)\n\t\tpeeled <- p\n\t}\n}\n\nfunc main() {\n\tpotatoes := make(chan int, 6)\n\tfor p := range 6 {\n\t\tpotatoes <- p\n\t}\n\tclose(potatoes)\n\tpeeled := make(chan int, 6)\n\tvar wg sync.WaitGroup\n\tfor range 3 {\n\t\twg.Add(1)\n\t\tgo cook(potatoes, peeled, &wg)\n\t}\n\twg.Wait()\n\tfmt.Println(len(peeled), \"potatoes peeled\")\n}\n"
+    },
+    {
+     "id": "20-patrones-3",
+     "titulo": "One waiter for two kitchens",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n\t\"time\"\n)\n\nfunc kitchen(dishes []string, seconds int) <-chan string {\n\tout := make(chan string)\n\tgo func() {\n\t\tfor _, p := range dishes {\n\t\t\ttime.Sleep(time.Duration(seconds) * time.Second)\n\t\t\tout <- p\n\t\t}\n\t\tclose(out)\n\t}()\n\treturn out\n}\n\nfunc merge(inputs ...<-chan string) <-chan string {\n\tout := make(chan string)\n\tvar wg sync.WaitGroup\n\tfor _, e := range inputs {\n\t\twg.Go(func() {\n\t\t\tfor p := range e {\n\t\t\t\tout <- p\n\t\t\t}\n\t\t})\n\t}\n\tgo func() {\n\t\twg.Wait()\n\t\tclose(out)\n\t}()\n\treturn out\n}\n\nfunc main() {\n\thot := kitchen([]string{\"broth\", \"stew\"}, 2)\n\tcold := kitchen([]string{\"salad\", \"gazpacho\"}, 3)\n\tfor p := range merge(hot, cold) {\n\t\tfmt.Println(\"at the pass:\", p)\n\t}\n}\n"
+    },
+    {
+     "id": "20-patrones-4",
+     "titulo": "In line for the oven",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n\t\"time\"\n)\n\nfunc main() {\n\tovens := make(chan struct{}, 2)\n\tvar wg sync.WaitGroup\n\tfor range 4 {\n\t\twg.Go(func() {\n\t\t\tovens <- struct{}{}\n\t\t\ttime.Sleep(time.Second)\n\t\t\t<-ovens\n\t\t})\n\t}\n\twg.Wait()\n\tfmt.Println(\"4 pizzas baked\")\n}\n"
+    },
+    {
+     "id": "20-patrones-5",
+     "titulo": "The ticket dispenser",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"context\"\n\t\"fmt\"\n\t\"runtime\"\n\t\"time\"\n)\n\nfunc dispense(ctx context.Context) <-chan int {\n\tout := make(chan int)\n\tgo func() {\n\t\tdefer close(out)\n\t\tfor n := 1; ; n++ {\n\t\t\tselect {\n\t\t\tcase out <- n:\n\t\t\tcase <-ctx.Done():\n\t\t\t\treturn\n\t\t\t}\n\t\t}\n\t}()\n\treturn out\n}\n\nfunc main() {\n\tctx, cancel := context.WithCancel(context.Background())\n\tnumbers := dispense(ctx)\n\tfor range 3 {\n\t\tn := <-numbers\n\t\tfmt.Println(\"number\", n)\n\t}\n\tcancel()\n\ttime.Sleep(time.Second)\n\tfmt.Println(\"goroutines alive:\", runtime.NumGoroutine())\n}\n"
+    },
+    {
+     "id": "20-patrones-6",
+     "titulo": "Each ticket in its own box",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n\t\"sync\"\n)\n\nfunc main() {\n\ttickets := []string{\"bravas\", \"broth\", \"flan\"}\n\tready := make([]string, len(tickets))\n\tvar wg sync.WaitGroup\n\tfor i, c := range tickets {\n\t\twg.Go(func() {\n\t\t\tready[i] = strings.ToUpper(c)\n\t\t})\n\t}\n\twg.Wait()\n\tfmt.Println(ready)\n}\n"
+    },
+    {
+     "id": "20-patrones-7",
+     "titulo": "Stop, there's a rotten one!",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"context\"\n\t\"errors\"\n\t\"fmt\"\n\t\"sync\"\n\t\"time\"\n)\n\nfunc peel(ctx context.Context, potatoes <-chan string, stop context.CancelCauseFunc, wg *sync.WaitGroup) {\n\tdefer wg.Done()\n\tfor p := range potatoes {\n\t\tselect {\n\t\tcase <-time.After(time.Second):\n\t\tcase <-ctx.Done():\n\t\t\treturn\n\t\t}\n\t\tif p == \"rotten\" {\n\t\t\tstop(errors.New(\"there was a rotten potato\"))\n\t\t\treturn\n\t\t}\n\t}\n}\n\nfunc main() {\n\tctx, stop := context.WithCancelCause(context.Background())\n\tpotatoes := make(chan string, 6)\n\tfor _, p := range []string{\"good\", \"good\", \"rotten\", \"good\", \"good\", \"good\"} {\n\t\tpotatoes <- p\n\t}\n\tclose(potatoes)\n\tvar wg sync.WaitGroup\n\twg.Add(2)\n\tgo peel(ctx, potatoes, stop, &wg)\n\tgo peel(ctx, potatoes, stop, &wg)\n\twg.Wait()\n\tfmt.Println(\"stopped:\", context.Cause(ctx))\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "21",
+   "titulo": "The scheduler",
+   "ejemplos": [
+    {
+     "id": "21-planificador-1",
+     "titulo": "Whose turn is it?",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"runtime\"\n\t\"sync\"\n)\n\nfunc cook(dish string, wg *sync.WaitGroup) {\n\tdefer wg.Done()\n\tfmt.Println(\"ready:\", dish)\n}\n\nfunc main() {\n\truntime.GOMAXPROCS(1)\n\tvar wg sync.WaitGroup\n\twg.Add(3)\n\tgo cook(\"broth\", &wg)\n\tgo cook(\"stew\", &wg)\n\tgo cook(\"bread\", &wg)\n\twg.Wait()\n}\n"
+    },
+    {
+     "id": "21-planificador-2",
+     "titulo": "Your turn",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"runtime\"\n\t\"sync\"\n)\n\nfunc stir(dish string, wg *sync.WaitGroup) {\n\tdefer wg.Done()\n\tfor turn := 1; turn <= 2; turn++ {\n\t\tfmt.Println(dish, turn)\n\t\truntime.Gosched()\n\t}\n}\n\nfunc main() {\n\truntime.GOMAXPROCS(1)\n\tvar wg sync.WaitGroup\n\twg.Add(2)\n\tgo stir(\"broth\", &wg)\n\tgo stir(\"stew\", &wg)\n\twg.Wait()\n}\n"
+    },
+    {
+     "id": "21-planificador-3",
+     "titulo": "While the broth is cooking",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"runtime\"\n\t\"sync\"\n\t\"time\"\n)\n\nfunc wash(wg *sync.WaitGroup) {\n\tdefer wg.Done()\n\tfmt.Println(\"dishes washed\")\n}\n\nfunc cook(wg *sync.WaitGroup) {\n\tdefer wg.Done()\n\ttime.Sleep(time.Second)\n}\n\nfunc main() {\n\truntime.GOMAXPROCS(1)\n\tvar wg sync.WaitGroup\n\twg.Add(3)\n\tgo wash(&wg)\n\tgo cook(&wg)\n\tgo cook(&wg)\n\twg.Wait()\n\tfmt.Println(\"all done\")\n}\n"
+    },
+    {
+     "id": "21-planificador-4",
+     "titulo": "Beating without letting go",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"runtime\"\n\t\"sync\"\n)\n\nfunc chop(wg *sync.WaitGroup) {\n\tdefer wg.Done()\n\tfmt.Println(\"chopped\")\n}\n\nfunc beat(wg *sync.WaitGroup) {\n\tdefer wg.Done()\n\tturns := 0\n\tfor i := 0; i < 3; i++ {\n\t\tturns++\n\t}\n\tfmt.Println(\"beaten:\", turns)\n}\n\nfunc main() {\n\truntime.GOMAXPROCS(1)\n\tvar wg sync.WaitGroup\n\twg.Add(2)\n\tgo chop(&wg)\n\tgo beat(&wg)\n\twg.Wait()\n}\n"
+    },
+    {
+     "id": "21-planificador-5",
+     "titulo": "Passing the turn by hand",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"runtime\"\n\t\"sync\"\n)\n\nfunc kitchen(orders chan string, wg *sync.WaitGroup) {\n\tdefer wg.Done()\n\tp := <-orders\n\tfmt.Println(\"cooking\", p)\n}\n\nfunc clean(wg *sync.WaitGroup) {\n\tdefer wg.Done()\n\tfmt.Println(\"bar clean\")\n}\n\nfunc main() {\n\truntime.GOMAXPROCS(1)\n\torders := make(chan string)\n\tvar wg sync.WaitGroup\n\twg.Add(2)\n\tgo kitchen(orders, &wg)\n\tgo clean(&wg)\n\torders <- \"broth\"\n\tfmt.Println(\"order delivered\")\n\twg.Wait()\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "22",
+   "titulo": "The garbage collector",
+   "ejemplos": [
+    {
+     "id": "22-recolector-1",
+     "titulo": "Counter or fridge?",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\ntype Ticket struct {\n\tTable int\n\tDish  string\n}\n\nfunc onTheStack(table int) Ticket {\n\treturn Ticket{table, \"broth\"}\n}\n\nfunc inTheFridge(table int) *Ticket {\n\treturn &Ticket{table, \"stew\"}\n}\n\nfunc main() {\n\ta := onTheStack(4)\n\tb := inTheFridge(7)\n\tfmt.Println(a.Dish, b.Dish)\n}\n"
+    },
+    {
+     "id": "22-recolector-2",
+     "titulo": "Nothing leads there anymore",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\ntype Ticket struct {\n\tTable int\n\tDish  string\n}\n\nfunc newTicket(table int, dish string) *Ticket {\n\treturn &Ticket{table, dish}\n}\n\nfunc main() {\n\tp := newTicket(4, \"broth\")\n\tq := p\n\tp = nil\n\tfmt.Println(q.Dish)\n\tq = nil\n\tfmt.Println(\"nobody points to the ticket for table 4\")\n}\n"
+    },
+    {
+     "id": "22-recolector-3",
+     "titulo": "Taking stock",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"runtime\"\n)\n\ntype Ticket struct {\n\tTable int\n\tDish  string\n}\n\nvar collected = make(chan int)\n\nfunc notify(table int) {\n\tcollected <- table\n}\n\nfunc main() {\n\tp := &Ticket{4, \"broth\"}\n\truntime.AddCleanup(p, notify, p.Table)\n\tp = nil\n\truntime.GC()\n\ttable := <-collected\n\tfmt.Println(\"collected the ticket for table\", table)\n}\n"
+    },
+    {
+     "id": "22-recolector-4",
+     "titulo": "Tables pushed together",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"runtime\"\n)\n\ntype Table struct {\n\tNumber int\n\tBeside *Table\n}\n\nvar collected = make(chan int, 2)\n\nfunc notify(number int) {\n\tcollected <- number\n}\n\nfunc main() {\n\ta := &Table{Number: 4}\n\tb := &Table{Number: 7}\n\ta.Beside = b\n\tb.Beside = a\n\truntime.AddCleanup(a, notify, a.Number)\n\truntime.AddCleanup(b, notify, b.Number)\n\ta, b = nil, nil\n\truntime.GC()\n\tfirst, second := <-collected, <-collected\n\tfmt.Println(\"collected tables\", min(first, second), \"and\", max(first, second))\n}\n"
+    },
+    {
+     "id": "22-recolector-5",
+     "titulo": "A little holds on to a lot",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"runtime\"\n\t\"slices\"\n)\n\nvar collected = make(chan int, 1)\n\nfunc notify(n int) {\n\tcollected <- n\n}\n\nfunc main() {\n\tbig := make([]int, 1000)\n\truntime.AddCleanup(&big[0], notify, len(big))\n\tsmall := big[:3]\n\tbig = nil\n\truntime.GC()\n\tsmall = slices.Clone(small)\n\truntime.GC()\n\tn := <-collected\n\tfmt.Println(\"collected an array of\", n, \"and what's left is\", len(small))\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "23",
+   "titulo": "Packages and modules",
+   "ejemplos": [
+    {
+     "id": "23-paquetes-1",
+     "titulo": "The mise en place",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nvar menu = []string{\"soup\", \"stew\"}\nvar dishes = count(menu)\n\nfunc count(c []string) int {\n\treturn len(c)\n}\n\nfunc init() {\n\tmenu = append(menu, \"flan\")\n\tfmt.Println(\"init: the menu has\", len(menu), \"dishes\")\n}\n\nfunc main() {\n\tfmt.Println(\"main: dishes is\", dishes)\n}\n"
+    },
+    {
+     "id": "23-paquetes-2",
+     "titulo": "First whatever is needed",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nvar (\n\ta = c + b\n\tb = f()\n\tc = f()\n\td = 3\n)\n\nfunc f() int {\n\td++\n\treturn d\n}\n\nfunc main() {\n\tfmt.Println(a, b, c, d)\n}\n"
+    },
+    {
+     "id": "23-paquetes-3",
+     "titulo": "Two served",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nvar served int\n\nfunc serve(dish string) {\n\tfmt.Println(\"serving\", dish)\n\tserved++\n}\n\nfunc main() {\n\tserve(\"soup\")\n\tserved := 10\n\tserve(\"stew\")\n\tfmt.Println(\"served:\", served)\n}\n"
+    },
+    {
+     "id": "23-paquetes-4",
+     "titulo": "Two mise en place",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nvar tables = 4\n\nfunc init() {\n\tfmt.Println(\"init 1: setting up\", tables, \"tables\")\n}\n\nfunc init() {\n\ttables = tables * 2\n\tfmt.Println(\"init 2: now there are\", tables)\n}\n\nfunc main() {\n\tfmt.Println(\"main: opening with\", tables, \"tables\")\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "25",
+   "titulo": "'Performance: measuring'",
+   "ejemplos": [
+    {
+     "id": "25-medir-3",
+     "titulo": "A lunch box that gets too small",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tmenu := []string{\"soup\", \"stew\", \"flan\", \"café\", \"wine\"}\n\tvar dishes []string\n\tfor _, p := range menu {\n\t\tdishes = append(dishes, p)\n\t}\n\tfmt.Println(len(dishes), cap(dishes))\n}\n"
+    },
+    {
+     "id": "25-medir-4",
+     "titulo": "A lunch box just the right size",
+     "compila": true,
+     "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tmenu := []string{\"soup\", \"stew\", \"flan\", \"café\", \"wine\"}\n\tdishes := make([]string, 0, len(menu))\n\tfor _, p := range menu {\n\t\tdishes = append(dishes, p)\n\t}\n\tfmt.Println(len(dishes), cap(dishes))\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "26",
+   "titulo": "'Project: counting words, with goroutines'",
+   "ejemplos": [
+    {
+     "id": "26-palabras-1",
+     "titulo": "A phrase into words",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n\t\"unicode\"\n)\n\nfunc notLetter(r rune) bool {\n\treturn !unicode.IsLetter(r)\n}\n\nfunc main() {\n\tphrase := \"¡Él, SEÑOR! Él.\"\n\tlower := strings.ToLower(phrase)\n\twords := strings.FieldsFunc(lower, notLetter)\n\tfmt.Println(len(words), words)\n}\n"
+    },
+    {
+     "id": "26-palabras-2",
+     "titulo": "The table of tally marks",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"cmp\"\n\t\"fmt\"\n\t\"slices\"\n\t\"strings\"\n)\n\ntype Pair struct {\n\tWord  string\n\tTimes int\n}\n\nfunc main() {\n\twords := strings.Fields(\"the inn and the hills and the plain\")\n\tcounts := map[string]int{}\n\tfor _, p := range words {\n\t\tcounts[p]++\n\t}\n\tpairs := []Pair{}\n\tfor p, n := range counts {\n\t\tpairs = append(pairs, Pair{p, n})\n\t}\n\tslices.SortFunc(pairs, func(a, b Pair) int {\n\t\treturn cmp.Or(cmp.Compare(b.Times, a.Times), strings.Compare(a.Word, b.Word))\n\t})\n\tfmt.Println(pairs)\n}\n"
+    },
+    {
+     "id": "26-palabras-3",
+     "titulo": "One word at a time",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n\t\"unicode\"\n)\n\nfunc notLetter(r rune) bool {\n\treturn !unicode.IsLetter(r)\n}\n\nfunc main() {\n\tphrase := \"¡Él, SEÑOR! Él.\"\n\tcounts := map[string]int{}\n\tfor p := range strings.FieldsFuncSeq(strings.ToLower(phrase), notLetter) {\n\t\tcounts[p]++\n\t}\n\tfmt.Println(counts)\n}\n"
+    },
+    {
+     "id": "26-palabras-4",
+     "titulo": "Two typesetters, two sheets",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"runtime\"\n\t\"strings\"\n\t\"unicode\"\n)\n\nfunc notLetter(r rune) bool {\n\treturn !unicode.IsLetter(r)\n}\n\nfunc countWords(text string) map[string]int {\n\tcounts := map[string]int{}\n\tfor p := range strings.FieldsFuncSeq(strings.ToLower(text), notLetter) {\n\t\tcounts[p]++\n\t}\n\treturn counts\n}\n\nfunc typesetter(sheet string, sheets chan<- map[string]int) {\n\tcounts := countWords(sheet)\n\tsheets <- counts\n}\n\nfunc main() {\n\truntime.GOMAXPROCS(1)\n\ttext := \"Sí, no; sí.\"\n\thalf := 4\n\tsheets := make(chan map[string]int)\n\tgo typesetter(text[:half], sheets)\n\tgo typesetter(text[half:], sheets)\n\ttotal := map[string]int{}\n\tfor range 2 {\n\t\tpart := <-sheets\n\t\tfor p, n := range part {\n\t\t\ttotal[p] += n\n\t\t}\n\t}\n\tfmt.Println(total)\n}\n"
+    },
+    {
+     "id": "26-palabras-5",
+     "titulo": "A cut that doesn't split anything",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"unicode\"\n\t\"unicode/utf8\"\n)\n\nfunc cut(text string, i int) int {\n\tfor i < len(text) && !utf8.RuneStart(text[i]) {\n\t\ti++\n\t}\n\tfor i < len(text) {\n\t\tr, n := utf8.DecodeRuneInString(text[i:])\n\t\tif !unicode.IsLetter(r) {\n\t\t\treturn i\n\t\t}\n\t\ti += n\n\t}\n\treturn i\n}\n\nfunc main() {\n\ttext := \"la ñora cabe\"\n\tfmt.Printf(\"%q %q\\n\", text[:4], text[4:])\n\tend := cut(text, 4)\n\tfmt.Printf(\"%q %q\\n\", text[:end], text[end:])\n}\n"
+    }
+   ]
+  },
+  {
+   "capitulo": "27",
+   "titulo": "'Project: a live chat'",
+   "ejemplos": [
+    {
+     "id": "27-chat-1",
+     "titulo": "The expediter",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"runtime\"\n\t\"time\"\n)\n\ntype Message struct {\n\tFrom, Text string\n}\n\nfunc room(joining <-chan chan string, messages <-chan Message) {\n\tvar clients []chan string\n\tfor {\n\t\tselect {\n\t\tcase c := <-joining:\n\t\t\tclients = append(clients, c)\n\t\tcase m := <-messages:\n\t\t\tline := m.From + \": \" + m.Text\n\t\t\tfor _, c := range clients {\n\t\t\t\tc <- line\n\t\t\t}\n\t\t}\n\t}\n}\n\nfunc screen(name string, c <-chan string) {\n\tfor line := range c {\n\t\tfmt.Println(\"[\" + name + \"] \" + line)\n\t}\n}\n\nfunc main() {\n\truntime.GOMAXPROCS(1)\n\tjoining := make(chan chan string)\n\tmessages := make(chan Message)\n\tgo room(joining, messages)\n\tana, luis := make(chan string), make(chan string)\n\tgo screen(\"Ana\", ana)\n\tgo screen(\"Luis\", luis)\n\tjoining <- ana\n\tjoining <- luis\n\tmessages <- Message{\"Ana\", \"any croquetas left?\"}\n\tmessages <- Message{\"Luis\", \"two\"}\n\ttime.Sleep(time.Second)\n}\n"
+    },
+    {
+     "id": "27-chat-2",
+     "titulo": "The one who leaves",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"runtime\"\n\t\"slices\"\n\t\"time\"\n)\n\nfunc room(joining, leaving <-chan chan string, messages <-chan string) {\n\tvar clients []chan string\n\tfor {\n\t\tselect {\n\t\tcase c := <-joining:\n\t\t\tclients = append(clients, c)\n\t\tcase c := <-leaving:\n\t\t\tclients = slices.DeleteFunc(clients, func(x chan string) bool { return x == c })\n\t\t\tclose(c)\n\t\tcase line := <-messages:\n\t\t\tfor _, c := range clients {\n\t\t\t\tc <- line\n\t\t\t}\n\t\t}\n\t}\n}\n\nfunc screen(name string, c <-chan string) {\n\tfor line := range c {\n\t\tfmt.Println(\"[\" + name + \"] \" + line)\n\t}\n\tfmt.Println(\"[\" + name + \"] (gone)\")\n}\n\nfunc main() {\n\truntime.GOMAXPROCS(1)\n\tjoining, leaving := make(chan chan string), make(chan chan string)\n\tmessages := make(chan string)\n\tgo room(joining, leaving, messages)\n\tana, luis := make(chan string), make(chan string)\n\tgo screen(\"Ana\", ana)\n\tgo screen(\"Luis\", luis)\n\tjoining <- ana\n\tjoining <- luis\n\tleaving <- luis\n\tmessages <- \"Ana: any croquetas left?\"\n\ttime.Sleep(time.Second)\n}\n"
+    },
+    {
+     "id": "27-chat-3",
+     "titulo": "The expediter, waiting",
+     "compila": true,
+     "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"runtime\"\n)\n\nfunc room(joining <-chan chan string, messages <-chan string) {\n\tvar clients []chan string\n\tfor {\n\t\tselect {\n\t\tcase c := <-joining:\n\t\t\tclients = append(clients, c)\n\t\tcase line := <-messages:\n\t\t\tfor _, c := range clients {\n\t\t\t\tc <- line\n\t\t\t}\n\t\t}\n\t}\n}\n\nfunc main() {\n\truntime.GOMAXPROCS(1)\n\tjoining := make(chan chan string)\n\tmessages := make(chan string)\n\tgo room(joining, messages)\n\tasleep := make(chan string)\n\tjoining <- asleep\n\tmessages <- \"Ana: hello\"\n\tmessages <- \"Ana: anyone there?\"\n\tfmt.Println(\"sent\")\n}\n"
+    }
+   ]
+  }
+ ],
+ "traduce": {
+  "invalid operation: diners * price (mismatched types int and float64)": "you can't multiply `diners` by `price`, because one is an `int` and the other a `float64`",
+  "cannot assign to tables (neither addressable nor a map index expression)": "`tables` can't be given another value, because it's a constant",
+  "cannot use 300 (untyped int constant) as uint8 value in variable declaration (overflows)": "300 can't be stored in a `uint8`, because it goes over",
+  "syntax error: cannot use assignment tables = 0 as value": "`tables = 0` stores a 0, and that isn't a question",
+  "cannot assign to dish[0] (neither addressable nor a map index expression)": "`dish[0]` can't be changed: the bytes of a string are off limits",
+  "invalid map key type []string": "a `[]string` can't be the key of a map",
+  "invalid operation: p + 1 (mismatched types *int and untyped int)": "you can't add 1 to a pointer: `p` is an `*int`, not a number",
+  "cannot assign to struct field menu[\"bravas\"].Price in map": "you can't change a field of a card that is inside a map",
+  "invalid operation: a == b (struct containing []string cannot be compared)": "you can't use `==` to compare two cards that have a slice inside",
+  "cannot use SetMenu{…} (value of struct type SetMenu) as Billable value in variable declaration: SetMenu does not implement Billable (method Price has pointer receiver)": "a `SetMenu` isn't `Billable`: its method `Price` asks for the address of the menu, and here there is only a copy",
+  "invalid operation: x > m (type parameter T cannot use operator >)": "you can't do `x > m`: `T` is a type left blank, and not every type can be compared with `>`",
+  "in call to empty, cannot infer T (declared at ./program.go:5:12)": "in the call to `empty`, there's no way to infer what `T` is (the type left blank on line 5)",
+  "invalid operation: cannot receive from send-only channel chan<- string dishes (variable of type chan<- string)": "`dishes` is a channel for handing over only (`chan<- string`): you can't pick up from it"
+ }
+}

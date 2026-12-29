@@ -1,0 +1,1 @@
+go build -o first program.go && go tool nm first | grep -o 'main\.first\[[^]]*\]$' | sort -u

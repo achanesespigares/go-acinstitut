@@ -1,0 +1,5 @@
+$ go run program.go
+has the collector gone by? true
+(code 0)
+$ GOGC=off go run program.go
+has the collector gone by? false

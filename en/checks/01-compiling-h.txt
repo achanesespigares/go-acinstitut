@@ -1,0 +1,18 @@
+$ go run program.go
+We're open
+panic: out of gas
+
+goroutine 1 [running]:
+main.main()
+	/tmp/look-and-see-go/program.go:7 +0x58
+exit status 2
+(code 1)
+$ go build program.go
+$ ./program; echo $?
+We're open
+2
+panic: out of gas
+
+goroutine 1 [running]:
+main.main()
+	/tmp/look-and-see-go/program.go:7 +0x58

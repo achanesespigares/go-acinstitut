@@ -1,0 +1,5 @@
+$ go run program.go
+main goes on
+(code 0)
+$ go build -o spin program.go && GODEBUG=asyncpreemptoff=1 timeout 5 ./spin; echo "code: $?"
+code: 124

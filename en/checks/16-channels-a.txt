@@ -1,0 +1,10 @@
+$ go run program.go
+42
+2 3
+1 2
+broth
+broth
+26
+peeled: potato
+peeled: carrot
+(code 0)

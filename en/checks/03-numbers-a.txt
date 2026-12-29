@@ -1,0 +1,6 @@
+$ go run program.go
+20
+14 2
+14 20 96 100
+3 h 20 min
+(code 0)

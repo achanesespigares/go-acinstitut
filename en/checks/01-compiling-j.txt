@@ -1,0 +1,14 @@
+$ go run program.go
+a
+b
+(code 0)
+$ gofmt -w program.go
+$ cat program.go
+package main
+
+import "fmt"
+
+func main() {
+	fmt.Println("a")
+	fmt.Println("b")
+}

@@ -1,0 +1,36 @@
+$ go run program.go
+$ (in exercise1) go run .
+count: price is already 3
+12 3 4
+
+$ (in exercise2) go run .
+[soup stew flan]
+
+$ (in exercise3) go run .
+4
+
+$ (in exercise3) go build .
+# example.com/dining
+./main.go:10:16: name ticket not exported by package kitchen
+(it fails: exit status 1 )
+
+$ (in exercise4) go run .
+serving soup
+serving stew
+served: 11
+
+$ (in cafe) go list ./...
+example.com/cafe
+example.com/cafe/bar
+example.com/cafe/grinder
+example.com/cafe/internal/prices
+
+$ (in cafe) go run .
+ground 150
+
+$ (in exercise8) go run .
+the kitchen opens
+loading the menu
+2 2
+
+(code 0)

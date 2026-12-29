@@ -1,0 +1,80 @@
+$ go run program.go
+$ (in exercise1) go test
+--- FAIL: TestErrorf (0.00s)
+    kitchen_test.go:7: Tip(80) = 8; want 9
+    kitchen_test.go:10: Tip(95) = 10; want 11
+--- FAIL: TestFatalf (0.00s)
+    kitchen_test.go:16: Tip(80) = 8; want 9
+FAIL
+exit status 1
+FAIL	kitchen	…
+(it fails: exit status 1 )
+
+$ (in exercise2) go test -v
+=== RUN   TestTip
+--- PASS: TestTip (0.00s)
+=== RUN   TestShorten
+=== RUN   TestShorten/egg
+=== RUN   TestShorten/croquetas
+=== RUN   TestShorten/té
+--- PASS: TestShorten (0.00s)
+    --- PASS: TestShorten/egg (0.00s)
+    --- PASS: TestShorten/croquetas (0.00s)
+    --- PASS: TestShorten/té (0.00s)
+PASS
+ok  	kitchen	…
+
+$ (in exercise2) go test -cover
+PASS
+coverage: 100.0% of statements
+ok  	kitchen	…
+
+$ (in exercise3) go test -v -run TestTip/e
+=== RUN   TestTip
+=== RUN   TestTip/uneven_bill
+=== RUN   TestTip/zero
+--- PASS: TestTip (0.00s)
+    --- PASS: TestTip/uneven_bill (0.00s)
+    --- PASS: TestTip/zero (0.00s)
+PASS
+ok  	kitchen	…
+
+$ (in exercise5) go test
+--- FAIL: TestPiña (0.00s)
+    kitchen_test.go:7: Shorten("piña") = "pi\xc3"; want "piñ"
+FAIL
+exit status 1
+FAIL	kitchen	…
+(it fails: exit status 1 )
+
+$ (in exercise5) go test
+PASS
+ok  	kitchen	…
+
+$ (in exercise6) go test -v
+=== RUN   ExampleShorten
+--- PASS: ExampleShorten (0.00s)
+PASS
+ok  	kitchen	…
+
+$ (in exercise7) go test
+--- FAIL: TestBig (0.00s)
+    kitchen_test.go:11: Tip(9223372036854775803) = -922337203685477580
+    kitchen_test.go:11: Tip(9223372036854775807) = -922337203685477580
+FAIL
+exit status 1
+FAIL	kitchen	…
+(it fails: exit status 1 )
+
+$ (in exercise8) go test
+--- FAIL: TestCleanUp (0.00s)
+    kitchen_test.go:9: it's burned
+    kitchen_test.go:7: 2: I turn off the heat
+    kitchen_test.go:8: 3: I clear the table
+    kitchen_test.go:6: 1: I wash the dishes
+FAIL
+exit status 1
+FAIL	kitchen	…
+(it fails: exit status 1 )
+
+(code 0)

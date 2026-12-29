@@ -1,0 +1,12 @@
+$ go run program.go
+Something went wrong
+exit status 3
+(code 1)
+$ go run program.go; echo $?
+Something went wrong
+1
+exit status 3
+$ go build program.go
+$ ./program; echo $?
+Something went wrong
+3

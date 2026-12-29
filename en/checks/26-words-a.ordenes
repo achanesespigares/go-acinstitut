@@ -1,0 +1,3 @@
+sha256sum quijote.txt
+python3 -c 'from collections import Counter; text = open("quijote.txt", encoding="utf-8").read(); words = "".join(c.lower() if c.isalpha() else " " for c in text).split(); counts = Counter(words); print(len(words), "words,", len(counts), "different"); [print(f"{n:7d} {p}") for p, n in counts.most_common(10)]' > python.txt && go run program.go | diff - python.txt && echo "Go and Python print the same thing"
+mv quijote.txt other.txt && go run program.go; mv other.txt quijote.txt

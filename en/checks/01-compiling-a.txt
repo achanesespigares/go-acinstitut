@@ -1,0 +1,6 @@
+$ go run program.go
+Hello, I'm
+Tony
+Hello, I'm
+Tony
+(code 0)

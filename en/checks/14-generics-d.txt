@@ -1,0 +1,10 @@
+$ go run program.go
+8 3
+bread 8
+2.5 true 3
+(code 0)
+$ go build -o first program.go && go tool nm first | grep -o 'main\.first\[[^]]*\]$' | sort -u
+main.first[go.shape.*uint8]
+main.first[go.shape.bool]
+main.first[go.shape.float64]
+main.first[go.shape.int]

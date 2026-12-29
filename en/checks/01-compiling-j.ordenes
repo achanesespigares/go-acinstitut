@@ -1,0 +1,2 @@
+gofmt -w program.go
+cat program.go

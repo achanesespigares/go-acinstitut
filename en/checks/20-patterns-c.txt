@@ -1,0 +1,7 @@
+$ go run program.go
+number 1
+number 2
+number 3
+goroutines alive: 2
+2 [carrot peeled and chopped potato peeled and chopped]
+(code 0)

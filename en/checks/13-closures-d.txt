@@ -1,0 +1,21 @@
+$ go run program.go
+1
+true
+table 5 ready
+(code 0)
+$ go build -gcflags=-m program.go 2>&1 | grep -v inlin
+# command-line-arguments
+./program.go:8:2: moved to heap: n
+./program.go:9:9: func literal escapes to heap
+./program.go:16:19: func literal does not escape
+./program.go:17:13: ... argument does not escape
+./program.go:17:18: ~r0 escapes to heap
+./program.go:23:13: ... argument does not escape
+./program.go:23:18: ~r0 escapes to heap
+./program.go:25:29: []int{...} does not escape
+./program.go:26:27: func literal escapes to heap
+./program.go:27:15: ... argument does not escape
+./program.go:27:16: "table" escapes to heap
+./program.go:27:25: table escapes to heap
+./program.go:27:32: "ready" escapes to heap
+./program.go:26:18: append does not escape

@@ -1,0 +1,8 @@
+$ go run program.go
+panic: send on closed channel
+
+goroutine 1 [running]:
+main.main()
+	/tmp/look-and-see-go/program.go:7 +0x3a
+exit status 2
+(code 1)

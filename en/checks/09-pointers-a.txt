@@ -1,0 +1,9 @@
+$ go run program.go
+2 1
+5
+3
+3
+4
+3
+120 1
+(code 0)

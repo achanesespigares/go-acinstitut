@@ -1,0 +1,14 @@
+$ go run program.go
+ready: broth
+ready: bread
+ready: stew
+the broth is taking too long: I'll serve bread
+goroutines alive: 1
+<nil>
+context canceled
+3
+<nil> context deadline exceeded
+2s context deadline exceeded
+table 4 asks for the bill
+clear table 4
+(code 0)

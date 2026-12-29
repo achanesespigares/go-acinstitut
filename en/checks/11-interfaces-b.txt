@@ -1,0 +1,4 @@
+$ go run program.go
+# command-line-arguments
+./program.go:10:19: cannot use 5 (constant of type int) as Billable value in variable declaration: int does not implement Billable (missing method Price)
+(code 1)

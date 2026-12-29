@@ -1,0 +1,340 @@
+# widgets/traza-go.mjs · una frase por línea: español⟹inglés. Los trozos son del código fuente tal cual, espacios incluidos.
+<span>Programa</span>⟹<span>Program</span>
+<span class="tc-mem-tit">Memoria</span>⟹<span class="tc-mem-tit">Memory</span>
+<span>go y el programa</span>⟹<span>go and the program</span>
+aria-label="Paso atrás">◀⟹aria-label="Previous step">◀
+class="pri paso">Paso ▶⟹class="pri paso">Step ▶
+<button class="repro">Reproducir</button><button class="reini">Reiniciar</button>⟹<button class="repro">Play</button><button class="reini">Restart</button>
+textContent = "Reproducir"⟹textContent = "Play"
+textContent = "Pausa"⟹textContent = "Pause"
+# a qué espera cada goroutine
+recibir: "espera que le llegue algo", entregar: "espera a entregar", duerme: "duerme", select: "espera en el select", grupo: "espera a las demás", candado: "espera el candado", aviso: "espera un aviso"⟹recibir: "waiting for something to arrive", entregar: "waiting to hand over", duerme: "asleep", select: "waiting in the select", grupo: "waiting for the others", candado: "waiting for the lock", aviso: "waiting to be told"
+recibir: "a que le llegue algo por el canal", entregar: "a que alguien recoja lo que ofrece por el canal", duerme: "", select: "a que algún canal del `select` esté listo", grupo: "a que acaben las demás", candado: "a que quede libre el candado", aviso: "a que la avisen"⟹recibir: "for something to come through the channel", entregar: "for someone to pick up what it offers through the channel", duerme: "", select: "for some channel in the `select` to be ready", grupo: "for the others to finish", candado: "for the lock to come free", aviso: "to be told"
+# los mensajes del compilador, en palabras llanas
+"el paquete `$1` está importado y no se usa"⟹"the package `$1` is imported, and nobody uses it"
+"la variable `$1` está declarada y no se usa"⟹"the variable `$1` is declared, and nobody uses it"
+"nadie ha definido `$1`"⟹"nobody has defined `$1`"
+"no esperaba un final de línea antes de la llave `{`"⟹"it didn't expect the end of the line before the brace `{`"
+"no esperaba $1 al final de la instrucción"⟹"it didn't expect $1 at the end of the statement"
+"a esta función le falta un `return`"⟹"this function is missing a `return`"
+# los valores
+.replace(/, (?=[^,]*$)/, " o ")⟹.replace(/, (?=[^,]*$)/, " or ")
+xs.slice(0, -1).join(", ") + " y " + xs[xs.length - 1];⟹xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1];
+v.fondo ? "de fondo: nunca se anula" : (v.anulado ? "anulado: " + v.motivo + (v.propio ? ", con su motivo" : "") : "vivo") + (v.plazo ? " · con plazo" : "") + (v.padre && CTXN.get(v.padre) ? " · hijo de "⟹v.fondo ? "background: never canceled" : (v.anulado ? "canceled: " + v.motivo + (v.propio ? ", with its own cause" : "") : "alive") + (v.plazo ? " · with a timeout" : "") + (v.padre && CTXN.get(v.padre) ? " · child of "
+" · b.Loop: vuelta " + i + " de " + meta⟹" · b.Loop: pass " + i + " of " + meta
+" · saltada" : v.fallada ? " · ha fallado" : " · sin fallos"⟹" · skipped" : v.fallada ? " · failed" : " · no failures"
+"cerrado" + (DK.get(v.dir) ? " · lo tiene " + DK.get(v.dir) : "") : "abierto") + (v.esperan ? " · " + v.esperan + " esperando"⟹"locked" + (DK.get(v.dir) ? " · held by " + DK.get(v.dir) : "") : "unlocked") + (v.esperan ? " · " + v.esperan + " waiting"
+(e.faltan === 1 ? "falta 1" : "faltan " + e.faltan) + (e.esperan ? " · " + e.esperan + " esperando" : "")⟹e.faltan + " to go" + (e.esperan ? " · " + e.esperan + " waiting" : "")
+" … ] (" + v.len + " en total)"⟹" … ] (" + v.len + " in all)"
+CANALN.get(v.ptr) + (v.cerrado ? " · cerrado" : "")⟹CANALN.get(v.ptr) + (v.cerrado ? " · closed" : "")
+"canal con " + v.len + " de " + v.cap : "canal de mano en mano") + (v.cerrado ? " · cerrado" : "")⟹"channel with " + v.len + " of " + v.cap : "hand-to-hand channel") + (v.cerrado ? " · closed" : "")
+Falta la traza: ejecuta herramientas/trazar.py sobre este programa.⟹The trace is missing: run herramientas/trazar.py on this program.
+Cargando el visualizador…⟹Loading the viewer…
+No se ha podido cargar el visualizador (⟹The viewer couldn't be loaded (
+# la cámara: lo que se alcanza desde las variables
+cod(e.nombre) + " de la " + descObj(v.dentro)⟹cod(e.nombre) + " in the " + descObj(v.dentro)
+/\bde la\b/.test(a)⟹/\bin the\b/.test(a)
+"un array de " + v.cap + " "⟹"an array of " + v.cap + " "
+/^un array/.test(o.desc) && !/^Aparece/.test(x[0] || "")⟹/^an array/.test(o.desc) && !/^Now there/.test(x[0] || "")
+" (que solo mira " + v.len + " de sus " + v.cap + ")"⟹" (which only looks at " + v.len + " of its " + v.cap + ")"
+"Las goroutines" : "Memoria · la pila"⟹"The goroutines" : "Memory · the stack"
+"se ha saltado" : t && t.fallada ? "con fallos: " + cod("--- FAIL") : "sin fallar: "⟹"skipped" : t && t.fallada ? "with failures: " + cod("--- FAIL") : "without failing: "
+.toLocaleString("es-ES"⟹.toLocaleString("en-US"
+# el terminal
+/^\.?\/?programa\.go:/.test(m)⟹/^\.?\/?program\.go:/.test(m)
+(no se ha creado el programa)⟹(the program has not been created)
+"(el programa termina con el código " + D.fin.codigo + ")" : "(el programa se ha parado)"⟹"(the program ends with code " + D.fin.codigo + ")" : "(the program has stopped)"
+# la memoria
+" · array de debajo en "⟹" · array underneath at "
+" letra" : " letras") + " · en " + hex(v.ptr)⟹" letter" : " letters") + " · at " + hex(v.ptr)
+nil: todavía no hay tabla⟹nil: there\'s no table yet
+<span class="cab k">clave</span><span class="cab">valor</span>⟹<span class="cab k">key</span><span class="cab">value</span>
+" clave" : " claves") + " · la tabla está en 0x"⟹" key" : " keys") + " · the table is at 0x"
+"los mismos bytes que " : "el mismo array que ") + x.nombre + (w ? " de " + w.fn : "") + (v.ptr > x.ptr ? (v.clase === "string" ? ", desde su byte " : ", desde su posición ")⟹"the same bytes as " : "the same array as ") + x.nombre + (w ? " in " + w.fn : "") + (v.ptr > x.ptr ? (v.clase === "string" ? ", from its byte " : ", from its position ")
+fila("relleno", "", pos, de, " relleno")⟹fila("padding", "", pos, de, " relleno")
+fila("relleno", "", pos, B.length, " relleno")⟹fila("padding", "", pos, B.length, " relleno")
+" de datos y " + rell + " de relleno" : ", sin relleno"⟹" of data and " + rell + " of padding" : ", no padding"
+fila("tipo", d ? d.tipo : "ninguno", 0, 8) + fila("valor"⟹fila("type", d ? d.tipo : "none", 0, 8) + fila("value"
+'<span class="oc">está en '⟹'<span class="oc">it\'s at '
+<span class="nc">mensaje</span>⟹<span class="nc">message</span>
+"nil: ni tipo ni valor" : "16 bytes: el tipo y dónde está el valor"⟹"nil: no type and no value" : "16 bytes: the type and where the value is"
+fila("función", v.valor, sinNombre(v.valor) ? "sin nombre" : cuerpoFor(v.valor) ? "el cuerpo de un for" : "")⟹fila("function", v.valor, sinNombre(v.valor) ? "without a name" : cuerpoFor(v.valor) ? "the body of a for" : "")
+"la variable misma, que está en " + hex(e.dir) : "una copia, guardada dentro, en "⟹"the variable itself, which is at " + hex(e.dir) : "a copy, stored inside, at "
+8 bytes: dónde está la closure, en '⟹8 bytes: where the closure is, at '
+": la función y lo que se lleva de fuera</div></div>"⟹": the function and what it takes along from outside</div></div>"
+"los punteros" : "los tipos con la forma de "⟹"pointers" : "types with the shape of "
+"la función sin nombre " + cod(f) : cuerpoFor(f) ? "el cuerpo del " + cod("for") + ", " + cod(f) : "la función " + cod(f)⟹"the function without a name " + cod(f) : cuerpoFor(f) ? "the body of the " + cod("for") + ", " + cod(f) : "the function " + cod(f)
+!v.dentro ? "nada" : v.tipo === "error" ? "un error de tipo " + cod(v.dentro.tipo) + (mensajeDe(v) !== null ? ", con el mensaje "⟹!v.dentro ? "nothing" : v.tipo === "error" ? "an error of type " + cod(v.dentro.tipo) + (mensajeDe(v) !== null ? ", with the message "
+"un valor de tipo " + cod(v.dentro.tipo) + (v.dentro.clase === "puntero" && !v.dentro.ptr ? " que vale nil. Pero la interfaz no es nil: tiene tipo"⟹"a value of type " + cod(v.dentro.tipo) + (v.dentro.clase === "puntero" && !v.dentro.ptr ? " that is nil. But the interface isn't nil: it has a type"
+"lo que hay dentro de " + cod(dentroDe(p.ptr)); return d ? cod(d.nombre) + (d.funcion !== aqui ? " de "⟹"what's inside " + cod(dentroDe(p.ptr)); return d ? cod(d.nombre) + (d.funcion !== aqui ? " in "
+nil: no apunta a nada⟹nil: it points to nothing
+"apunta a " + aQuien(v, aqui)⟹"points to " + aQuien(v, aqui)
+"apunta a un " + esc(v.tipo.replace(/^\*/, "")) + " sin nombre" + (v.dentro ? ", que vale <b>"⟹"points to a nameless " + esc(v.tipo.replace(/^\*/, "")) + (v.dentro ? ", with the value <b>"
+(cs.length > 1 ? " pasan" : " pasa") + " a valer " + lista(⟹(cs.length > 1 ? " are now " : " is now ") + lista(
+nil: no hay canal; entregar y recoger esperan para siempre⟹nil: there\'s no channel; handing over and picking up wait forever
+(i === 0 ? "sale" : i + 1 + "º")⟹(["next", "2nd", "3rd"][i] || i + 1 + "th")
+<i>hueco</i>⟹<i>slot</i>
+v.len + " de " + v.cap + (v.len > 1 ? " · sale primero el de la izquierda" : "") : "de mano en mano: no guarda nada") + (v.cerrado ? " · <b>cerrado</b>"⟹v.len + " of " + v.cap + (v.len > 1 ? " · the one on the left goes out first" : "") : "hand to hand: it holds nothing") + (v.cerrado ? " · <b>closed</b>"
+<span class="nota">tapada</span>⟹<span class="nota">hidden</span>
+<span class="nota">en el montón</span>⟹<span class="nota">on the heap</span>
+"</span><span>línea " + m.linea⟹"</span><span>line " + m.linea
+<span class="tc-vacio">sin variables</span>⟹<span class="tc-vacio">no variables</span>
+<b>Pendiente, para cuando acabe</b>⟹<b>Pending, for when it finishes</b>
+<b>La cámara · el montón</b>⟹<b>The walk-in fridge · the heap</b>
+"la " + (o.apuntan.length > 1 ? "apuntan " : "apunta ") + lista(o.apuntan) : o.estado === "basura" ? "basura: no se llega desde ninguna variable" : "recogida")⟹"pointed to by " + lista(o.apuntan) : o.estado === "basura" ? "garbage: no variable leads to it" : "collected")
+<div class="tc-vacio">vacía</div>⟹<div class="tc-vacio">empty</div>
+<b>El paquete main · sus variables</b>⟹<b>Package main · its variables</b>
+" · se ha colado"⟹" · cut in line"
+<b>En el fogón:</b> ' + (atasco ? "nadie"⟹<b>On the burner:</b> ' + (atasco ? "nobody"
+<b>Cola del fogón:</b>⟹<b>The burner's queue:</b>
+.join(" → ") : "vacía")⟹.join(" → ") : "empty")
+<b>Cola general:</b>⟹<b>Global queue:</b>
+"atascada" : conPrueba⟹"stuck" : conPrueba
+"espera a su subprueba" : g.estado === "marcha" ? "en marcha" : g.estado === "lista" ? (iT >= 0 ? "lista · turno " + (iT + 1) : iG >= 0 ? "lista · en la cola general" : "lista, a la espera de turno") : ESTADOS[g.espera] || "espera"⟹"waiting for its subtest" : g.estado === "marcha" ? "running" : g.estado === "lista" ? (iT >= 0 ? "ready · turn " + (iT + 1) : iG >= 0 ? "ready · in the global queue" : "ready, waiting for its turn") : ESTADOS[g.espera] || "waiting"
+<span class="tc-vacio">todavía no ha empezado</span>⟹<span class="tc-vacio">it hasn\'t started yet</span>
+", que se lleva " + lista(els.map(e => { if (!e.escapa) return "una copia de " + cod(e.nombre) + ", que vale "⟹", which takes along " + lista(els.map(e => { if (!e.escapa) return "a copy of " + cod(e.nombre) + ", with the value "
+(d.funcion !== aqui ? " de " + cod(d.funcion) : "") + ": la variable misma, no una copia" : ", que ya solo vive en el montón"⟹(d.funcion !== aqui ? " in " + cod(d.funcion) : "") + ": the variable itself, not a copy" : ", which now lives only on the heap"
+", que todavía no guarda ninguna función" : cod(v.nombre) + ", que guarda "⟹", which doesn't hold any function yet" : cod(v.nombre) + ", which holds "
+# lo que decide cada línea
+", por si no hay nada listo"⟹", in case nothing is ready"
+"el reloj, " + cod(k.ch) + ", que da la señal cuando pasa ese tiempo"⟹"the timer, " + cod(k.ch) + ", which gives the signal when that time has gone by"
+", el canal que se cierra cuando se anula " + cod(cx[1])⟹", the channel that is closed when " + cod(cx[1]) + " is canceled"
+"entregar por " + cod(k.ch) : "recoger de "⟹"hand over through " + cod(k.ch) : "pick up from "
+"el del reloj"⟹"the timer's"
+"Mira qué hay dentro de " + cod(m[2]) + ": un valor de tipo " + cod(t) + (c ? ". Salta a su " + cod("case") + "." : ", que no tiene " + cod("case") + ": va a "⟹"It looks at what's inside " + cod(m[2]) + ": a value of type " + cod(t) + (c ? ". It jumps to its " + cod("case") + "." : ", which has no " + cod("case") + ": it goes to "
+"Es de tipo " + cod(m[1]) + ": entra" + (sw[1] ? ", y aquí dentro " + cod(sw[1]) + " es ese " + cod(m[1]) + ", ya fuera de la interfaz."⟹"It's of type " + cod(m[1]) + ": it goes in" + (sw[1] ? ", and in here " + cod(sw[1]) + " is that " + cod(m[1]) + ", already out of the interface."
+"Se cumple " + cod(m[1]) + ": entra." : "No se cumple " + cod(m[1]) + ": se lo salta."⟹cod(m[1]) + " is true: it goes in." : cod(m[1]) + " is false: it skips it."
+" no tiene condición: da una vuelta, sin preguntar nada."⟹" has no condition: it goes around once, without asking anything."
+" no tiene condición: da otra vuelta, sin preguntar nada."⟹" has no condition: it goes around again, without asking anything."
+? "Este " + cod("for")⟹? "This " + cod("for")
+"Da una vuelta." : "No quedan más vueltas."⟹"It goes around once." : "There are no passes left."
+"Se cumple " + t + ": da una vuelta." : "Ya no se cumple " + t + ": se acaba el bucle."⟹t + " is true: it goes around once." : t + " isn't true anymore: the loop ends."
+"Es " + valores(m[1]) + ": entra." : "No es " + valores(m[1]).replace(" o ", " ni ") + "."⟹"It's " + valores(m[1]) + ": it goes in." : "It isn't " + valores(m[1]) + "."
+"Deja esta vuelta y pasa a la siguiente."⟹"It drops this pass and moves on to the next one."
+"Sale del bucle."⟹"It leaves the loop."
+# la narración
+"En el paquete, " + dice(⟹"In the package, " + dice(
+"El compilador lee el programa entero antes de ejecutar nada."⟹"The compiler reads the whole program before running anything."
+"En la línea " + p.linea + ": "⟹"On line " + p.linea + ": "
+" <b>No hay programa</b>: no se ha ejecutado ni una línea."⟹" <b>There is no program</b>: not a single line has been run."
+" ha compilado el archivo y lo pone en marcha. El paquete " + cod("testing") + " busca las funciones que empiezan por " + cod("Benchmark") + " y llama a " + cod(G.nombre) + ", en una goroutine para ella sola, con " + cod(b.nombre) + ", un " + cod("*testing.B") + ": el cronómetro. De momento, " + cod("b.N = " + b.medida[0]) + ". Va a ejecutar la línea "⟹" has compiled the file and gets it going. The " + cod("testing") + " package looks for the functions that start with " + cod("Benchmark") + " and calls " + cod(G.nombre) + ", in a goroutine of its own, with " + cod(b.nombre) + ", a " + cod("*testing.B") + ": the stopwatch. For now, " + cod("b.N = " + b.medida[0]) + ". It's about to run line "
+" ha compilado el archivo con sus pruebas, y lo pone en marcha. No hay " + cod("main") + " tuyo: el paquete " + cod("testing") + " busca las funciones que empiezan por " + cod("Test") + " y llama a la primera, " + cod(G.nombre) + ", en una goroutine para ella sola. Le da " + cod("t") + ", un " + cod("*testing.T") + ": por ahí se le cuenta si algo falla. Escribe " + enseña(paso.escribe || "") + ", y va a ejecutar la línea "⟹" has compiled the file with its tests, and gets it going. There's no " + cod("main") + " of yours: the " + cod("testing") + " package looks for the functions that start with " + cod("Test") + " and calls the first one, " + cod(G.nombre) + ", in a goroutine of its own. It gives it " + cod("t") + ", a " + cod("*testing.T") + ": that's what you tell when something fails. It prints " + enseña(paso.escribe || "") + ", and it's about to run line "
+" En el paquete, fuera de toda función, ya " + (pq.length > 1 ? "están " : "está ") + son + "."⟹" In the package, outside every function, " + son + (pq.length > 1 ? " are" : " is") + " already there."
+"Go ha traducido el programa, sin una queja. Ahora lo pone en marcha, pero no empieza por " + cod("main") + ": antes prepara el paquete. Las variables cuyo valor ya se sabe al compilar llevan puesto ese valor; las demás valen cero, y se calculan ahora, en " + cod("main.init") + ", una función que Go ha escrito por ti. Va a ejecutar la línea " + paso.linea + "." + (pq.length ? " De momento, "⟹"Go has translated the program, without a single complaint. Now it gets it going, but it doesn't start with " + cod("main") + ": first it gets the package ready. The variables whose value is already known at compile time come with that value in place; the others are zero, and they're worked out now, in " + cod("main.init") + ", a function that Go has written for you. It's about to run line " + paso.linea + "." + (pq.length ? " For now, "
+"Go ha traducido el programa, sin una queja. Ahora lo pone en marcha, pero no empieza por " + cod("main") + ": antes llama a " + cod("init") + ", y va a ejecutar la línea "⟹"Go has translated the program, without a single complaint. Now it gets it going, but it doesn't start with " + cod("main") + ": first it calls " + cod("init") + ", and it's about to run line "
+"Go ha traducido el programa, sin una queja. Ahora lo pone en marcha: empieza por " + cod("main") + ", y va a ejecutar la línea "⟹"Go has translated the program, without a single complaint. Now it gets it going: it starts with " + cod("main") + ", and it's about to run line "
+# candados
+"el candado " + cod(expr) + (d ? " (que es " + cod(d.nombre) + (d.funcion !== quien.pila[0].funcion ? " de "⟹cod(expr) + (d ? " (which is " + cod(d.nombre) + (d.funcion !== quien.pila[0].funcion ? " in "
+" quiere cerrar " + n + ", pero está cerrado" + (d ? ": lo tiene " + cod(d) : "") + ". Se queda esperando a que lo abran."⟹" wants to lock " + n + ", but it's already locked" + (d ? ": " + cod(d) + " has it" : "") + ". It waits for it to be unlocked."
+" cierra " + n + ": ahora es suyo, y quien quiera cerrarlo tendrá que esperar a que lo abra."⟹" locks " + n + ". From now on, anyone who wants to lock it will have to wait for " + nombre + " to unlock it."
+" abre " + nomCandado(ul[1], c.dir) + "." + (w ? " " + cod(w.nombre) + ", que lo esperaba, ya puede cerrarlo."⟹" unlocks " + nomCandado(ul[1], c.dir) + "." + (w ? " " + cod(w.nombre) + ", which was waiting for it, can lock it now."
+# lo pendiente y el final
+"En la línea " + ant.linea + " el programa entra en <b>pánico</b>. Antes de pararse, " + cod(quien.pila[0].funcion) + " hace lo que tenía pendiente" + (escribe ? ": el programa escribe " + enseña(escribe) : "") + ". Y entonces se para."⟹"On line " + ant.linea + " the program <b>panics</b>. Before it stops, " + cod(quien.pila[0].funcion) + " does what it had pending" + (escribe ? ": the program prints " + enseña(escribe) : "") + ". And then it stops."
+nombre + " ha llegado al final" : nombre + " ha llegado al final de " + cod(quien.pila[0].funcion)) + ". Antes de irse, hace lo que tenía pendiente, "⟹nombre + " has reached the end" : nombre + " has reached the end of " + cod(quien.pila[0].funcion)) + ". Before leaving, it does what it had pending, "
+", y el programa escribe " + enseña(escribe) : "") + (abreAl() ? ": así abre "⟹", and the program prints " + enseña(escribe) : "") + (abreAl() ? ": that's how it unlocks "
+" ha llegado al final. Antes de irse, hace lo que tenía pendiente, del último al primero" + (escribe ? ": el programa escribe "⟹" has reached the end. Before leaving, it does what it had pending, from last to first" + (escribe ? ": the program prints "
+"Y con " + cod("main") + " se acaba el programa."⟹"And with " + cod("main") + ", the program ends too."
+"Su " + cod("wg.Done()") + " resta uno en " + cod(w.v.nombre) + " de " + cod(w.f) + ": " + (f === 1 ? "falta 1." : "faltan " + f + ".")⟹"Its " + cod("wg.Done()") + " takes one off " + cod(w.v.nombre) + " in " + cod(w.f) + ": " + f + " to go."
+"<b>Atasco.</b> " + (varias ? "Todas las goroutines que quedan esperan" : cod("main") + " espera en la línea " + ant.linea) + ", y ya no queda nadie en marcha que pueda desbloquear nada." + (w && f ? " Lo que falta en " + cod(w.v.nombre) + " no lo va a restar nadie." : "") + " Go se da cuenta y para el programa."⟹"<b>Deadlock.</b> " + (varias ? "All the goroutines that are left are waiting" : cod("main") + " is waiting at line " + ant.linea) + ", and there's nobody left running who could unblock anything." + (w && f ? " Nobody is going to take off what's left in " + cod(w.v.nombre) + "." : "") + " Go notices and stops the program."
+"El " + cod("defer") + " de " + cod("main") + ", con su " + cod("recover") + ", no llega a hacerse: el pánico es de " + nombre + ", no de " + cod("main") + ", y un " + cod("recover") + " solo para los pánicos de su propia goroutine."⟹"The " + cod("defer") + " in " + cod("main") + ", with its " + cod("recover") + ", never gets to run: the panic belongs to " + nombre + ", not to " + cod("main") + ", and a " + cod("recover") + " only stops the panics of its own goroutine."
+" escribe dónde se mide: el sistema (" + cod("goos") + "), el procesador (" + cod("goarch") + " y " + cod("cpu") + ")" + (n ? ", y el nombre, " + cod(n) + ". Las vueltas y el tiempo los escribirá en la misma línea, al acabar"⟹" prints where it's being measured: the system (" + cod("goos") + "), the processor (" + cod("goarch") + " and " + cod("cpu") + ")" + (n ? ", and the name, " + cod(n) + ". It'll print the passes and the time on the same line, when it finishes"
+"Se escribe " + enseña(escribe.trim()) + "."⟹enseña(escribe.trim()) + " is printed."
+nombre + " escribe " + enseña(escribe) + "." : "El programa escribe "⟹nombre + " prints " + enseña(escribe) + "." : "The program prints "
+/ escribe /.test(s)⟹/ prints /.test(s)
+" apunta que la prueba se salta" : " apunta que la prueba ha fallado") + (/Now$/.test(f) ? "" : ", escribe el mensaje") + " y <b>la corta ahí</b>: llama a " + cod("runtime.Goexit") + ", que acaba la goroutine de la prueba sin dejar que siga. Lo que queda de " + cod(quien.pila[0].funcion) + " no se ejecuta; sus " + cod("defer") + ", sí."⟹" writes down that the test is skipped" : " writes down that the test has failed") + (/Now$/.test(f) ? "" : ", prints the message") + " and <b>cuts it short right there</b>: it calls " + cod("runtime.Goexit") + ", which ends the test's goroutine without letting it go on. What's left of " + cod(quien.pila[0].funcion) + " isn't run; what it had pending with " + cod("defer") + " is."
+" ha acabado, con " + cod("b.N = " + b.medida[0]) + ". " + cod("testing") + (antes ? " escribe dónde se ha medido y la línea de la medida" : " acaba la línea de la medida")⟹" has finished, with " + cod("b.N = " + b.medida[0]) + ". " + cod("testing") + (antes ? " prints where it was measured and the line with the measurement" : " finishes the line with the measurement")
+": el nombre, las vueltas y lo que tardó cada una, de media. Aquí no lo sabe: el reloj del visualizador no corre, y en tu ordenador saldría otro número cada vez. Las medidas de verdad están en el texto. Acaba con " + cod("PASS") + ", y " + cod("go test") + " añade la línea del paquete."⟹": the name, the passes and how long each one took, on average. Here it can't tell: the viewer's clock doesn't move, and on your computer you'd get a different number every time. The real measurements are in the text. It ends with " + cod("PASS") + ", and " + cod("go test") + " adds the package's line."
+"La prueba " + cod(quien.nombre) + " ha acabado, " + (tDe(quien) && tDe(quien).fallada ? "con fallos" : "sin fallar") + "."⟹"The test " + cod(quien.nombre) + " has finished, " + (tDe(quien) && tDe(quien).fallada ? "with failures" : "without failing") + "."
+" escribe el resultado de cada una" + (lineasFin.length ? ", " + lista(lineasFin.map(cod)) : "") + ". Y como ya no quedan más pruebas, " + cod(ok ? "PASS" : "FAIL") + (ok ? ": todas han ido bien" : ": alguna ha fallado") + ". " + cod("go test") + " añade la línea del paquete, y acaba con el código "⟹" prints the result of each one" + (lineasFin.length ? ", " + lista(lineasFin.map(cod)) : "") + ". And since there are no tests left, " + cod(ok ? "PASS" : "FAIL") + (ok ? ": they've all gone well" : ": at least one has failed") + ". " + cod("go test") + " adds the package's line, and ends with code "
+"En la línea " + ant.linea + " el programa entra en <b>pánico</b> y se para."⟹"On line " + ant.linea + " the program <b>panics</b> and stops."
+"<b>Atasco.</b> Un " + cod("select") + " sin casos no tiene nada que esperar: " + cod("main") + " se queda esperando para siempre, y ya no queda nadie en marcha. Go se da cuenta y para el programa."⟹"<b>Deadlock.</b> A " + cod("select") + " with no cases has nothing to wait for: " + cod("main") + " is left waiting forever, and there's nobody left running. Go notices and stops the program."
+" quiere cerrar " + nomCandado(lk[1], c.dir) + ", pero está cerrado" + (!d ? "." : !O ? ": lo cerró " + cod(d) + ", que ya ha acabado sin abrirlo. Nadie lo va a abrir."⟹" wants to lock " + nomCandado(lk[1], c.dir) + ", but it's already locked" + (!d ? "." : !O ? ": " + cod(d) + " locked it, and it has finished without unlocking it. Nobody is going to."
+": lo tiene " + cod(d) + ", que a su vez espera " + nomCandado(wl[1], c2.dir) + ", que tiene " + nombre + ". Ninguno de los dos va a soltar el que tiene." : ": lo tiene " + cod(d) + "."⟹": " + cod(d) + " has it, and is waiting in turn for " + nomCandado(wl[1], c2.dir) + ", which " + nombre + " has. Neither of them is going to let go of the one it has." : ": " + cod(d) + " has it."
+"<b>Atasco.</b> Todas las goroutines esperan, y ya no queda nadie en marcha que pueda desbloquear nada. Go se da cuenta y para el programa."⟹"<b>Deadlock.</b> All the goroutines are waiting, and there's nobody left running who could unblock anything. Go notices and stops the program."
+"<b>Atasco.</b> " + (varias ? "Todas las goroutines esperan" : cod("main") + " espera en la línea " + ant.linea) + ", y ya no queda nadie en marcha que pueda desbloquear nada. Go se da cuenta y para el programa."⟹"<b>Deadlock.</b> " + (varias ? "All the goroutines are waiting" : cod("main") + " is waiting at line " + ant.linea) + ", and there's nobody left running who could unblock anything. Go notices and stops the program."
+" acaba, y con ella el programa entero. " + lista(quedan.map(g => cod(g.nombre))) + (quedan.length > 1 ? " se quedan" : " se queda") + " a medias." : "Se acaba " + cod("main") + ", y con ella el programa."⟹" ends, and with it the whole program. " + lista(quedan.map(g => cod(g.nombre))) + (quedan.length > 1 ? " are" : " is") + " left halfway." : cod("main") + " ends, and with it the program."
+# canales
+" entrega " + cod(v ? texto(v) : env[1]) + " por el canal, y " + lista(sueltan.map(g => cod(g.nombre))) + " ya puede seguir."⟹" hands over " + cod(v ? texto(v) : env[1]) + " through the channel, and " + lista(sueltan.map(g => cod(g.nombre))) + " can go on now."
+(varias ? "cierra" : "Se cierra") + " el canal " + cod(cierra[1]) + (sueltan.length ? ", y " + lista(sueltan.map(g => cod(g.nombre))) + " deja de esperar"⟹(varias ? "closes" : "It closes") + " the channel " + cod(cierra[1]) + (sueltan.length ? ", and " + lista(sueltan.map(g => cod(g.nombre))) + (sueltan.length > 1 ? " stop" : " stops") + " waiting"
+(varias ? "deja " : "Deja ") + cod(texto(b.elementos[b.elementos.length - 1])) + " en el canal " + cod(envC[1]) + ", sin esperar a nadie: " + (b.len === b.cap ? "ya está lleno, " + b.len + " de " + b.cap : "hay " + b.len + " de " + b.cap)⟹(varias ? "leaves " : "It leaves ") + cod(texto(b.elementos[b.elementos.length - 1])) + " in the channel " + cod(envC[1]) + ", without waiting for anybody: " + (b.len === b.cap ? "it's full now, " + b.len + " of " + b.cap : "it holds " + b.len + " of " + b.cap)
+["primero", "segundo", "tercero", "cuarto", "quinto", "sexto"]⟹["first", "second", "third", "fourth", "fifth", "sixth"]
+" Saca " + cod(texto(a.elementos[0])) + " de "⟹" It takes " + cod(texto(a.elementos[0])) + " out of "
+"Llega a un " + cod("select") + " con " + SL.casos.length + " casos, y los prepara uno a uno. El primero: " + describe(SL.casos[0]) + "." : "El " + ORD[i]⟹"It comes to a " + cod("select") + " with " + SL.casos.length + " cases, and it prepares them one by one. The first: " + describe(SL.casos[0]) + "." : "The " + ORD[i]
+" Entrega " + cod(val ? texto(val) : m[1].trim()) + " por " + cod(k.ch) + (rec ? ", y " + cod(rec.nombre) + " ya puede seguir."⟹" It hands over " + cod(val ? texto(val) : m[1].trim()) + " through " + cod(k.ch) + (rec ? ", and " + cod(rec.nombre) + " can go on now."
+" El canal " + cod(canalDe(X).ch) + " está cerrado y vacío: recoger no espera, y da el valor cero."⟹" The channel " + cod(canalDe(X).ch) + " is closed and empty: picking up doesn't wait, and gives the zero value."
+"No hay nada listo. Como el " + cod("select") + " tiene " + cod("default") + ", no espera: va ahí."⟹"Nothing is ready. Since the " + cod("select") + " has a " + cod("default") + ", it doesn't wait: it goes there."
+"Están listos " + lista(ls.map(nombreCaso)) + ": el " + cod("select") + " elige uno al azar, y le toca a "⟹"There are " + ls.length + " ready, " + lista(ls.map(nombreCaso)) + ": the " + cod("select") + " picks one at random, and this time it's "
+"Ya está listo " + nombreCaso(X) + ": entra en ese caso."⟹"There's one ready, " + nombreCaso(X) + ": it goes into that case."
+"Mira " + nombreCaso(C) + ": no hay nada listo. Como el " + cod("select") + " tiene " + cod("default") + ", no espera: va ahí."⟹"It looks at " + nombreCaso(C) + ": nothing is ready. Since the " + cod("select") + " has a " + cod("default") + ", it doesn't wait: it goes there."
+"Mira " + nombreCaso(X) + ": ya está listo, y entra en ese caso."⟹"It looks at " + nombreCaso(X) + ": it's ready, and it goes into that case."
+"El canal " + cod(cn) + " está cerrado y vacío: se acaba el " + cod("for") + "."⟹"The channel " + cod(cn) + " is closed and empty: the " + cod("for") + " ends."
+"El canal " + cod(cn) + " está cerrado y vacío: recoger no espera" + (pv ? ". " + cod(p) + " se queda con el valor cero, " + cod(texto(pv)) + (okv ? ", y " + cod(ok + " = " + okv.valor) + " lo avisa." : ".") : ", y da el valor cero.")⟹"The channel " + cod(cn) + " is closed and empty: picking up doesn't wait" + (pv ? ". " + cod(p) + " is left with the zero value, " + cod(texto(pv)) + (okv ? ", and " + cod(ok + " = " + okv.valor) + " says so." : ".") : ", and gives the zero value.")
+(varias ? "saca " : "Saca ") + cod(texto(a.elementos[0])) + " del canal " + cod(cn) + ", el primero que entró" + (g2 ? ". En el hueco que deja entra " + cod(texto(b.elementos[b.elementos.length - 1])) + ", el que " + cod(g2.nombre) + " esperaba para dejar, y " + cod(g2.nombre) + " ya puede seguir." : ": " + (b.len ? "queda " + b.len + " de " + b.cap : "se queda vacío")⟹(varias ? "takes " : "It takes ") + cod(texto(a.elementos[0])) + " out of the channel " + cod(cn) + ", the first one that went in" + (g2 ? ". " + cod(texto(b.elementos[b.elementos.length - 1])) + ", the one " + cod(g2.nombre) + " was waiting to leave, goes into the free slot, and " + cod(g2.nombre) + " can go on now." : ": " + (b.len ? b.len + " of " + b.cap + (b.len > 1 ? " are" : " is") + " left" : "now it's empty")
+" recoge " + cod(v || "lo que hay") + ", que " + cod(g2.nombre) + " tenía en la mano, y " + cod(g2.nombre) + " ya puede seguir."⟹" picks up " + cod(v || "what there is") + ", which " + cod(g2.nombre) + " had in its hand, and " + cod(g2.nombre) + " can go on now."
+# llamadas y marcos
+cod(v.nombre) + ", la dirección de " + aQuien(v) : v.clase === "interfaz" && v.dentro ? cod(v.nombre) + ", que guarda un valor de tipo "⟹cod(v.nombre) + ", the address of " + aQuien(v) : v.clase === "interfaz" && v.dentro ? cod(v.nombre) + ", which holds a value of type "
+const con = args.length ? " con " + (xs => xs.slice(0, -1).some(s => s.includes(",")) ? xs.slice(0, -1).join(", ") + ", y "⟹const con = args.length ? " with " + (xs => xs.slice(0, -1).some(s => s.includes(",")) ? xs.slice(0, -1).join(", ") + ", and "
+cod(pa[0].funcion) + (d && d.length ? " devuelve " + devuelto(d) : " acaba") + ", y se borra su marco.");⟹cod(pa[0].funcion) + (d && d.length ? " returns " + devuelto(d) : " ends") + ", and its frame is erased.");
+"Con eso acaba " + cod("main.init") + ": todas las variables del paquete tienen ya su valor. " + (pn[0].funcion === "init" ? "Ahora Go llama a tu " + cod("init") + "." : "Ahora sí, Go llama a "⟹"And that's the end of " + cod("main.init") + ": all the package's variables have their value now. " + (pn[0].funcion === "init" ? "Next, Go calls your " + cod("init") + "." : "Now, at last, Go calls "
+"Ese " + cod("init") + " ha llegado al final: se borra su marco. Go llama al siguiente " + cod("init") + ", en el orden en que están escritos."⟹"That " + cod("init") + " has reached the end: its frame is erased. Go calls the next " + cod("init") + ", in the order in which they're written."
+" ha llegado al final: se borra su marco. Ahora sí, Go llama a "⟹" has reached the end: its frame is erased. Now, at last, Go calls "
+"En la línea " + ant.linea + " el programa entra en <b>pánico</b>. Antes de pararse, " + cod(lit[1]) + " hace" : cod(lit[1]) + " va a acabar. Antes, hace") + " lo que tenía pendiente: la función sin nombre del "⟹"On line " + ant.linea + " the program <b>panics</b>. Before it stops, " + cod(lit[1]) + " does" : cod(lit[1]) + " is about to finish. First, it does") + " what it had pending: the function without a name in the "
+"Dentro se ve " + lista(vistas.map(v => cod(v.nombre))) + ": " + (vistas.length > 1 ? "son las mismas variables" : "es la misma variable") + " de " + cod(lit[1]) + ", que la función de dentro ve desde fuera."⟹"Inside you can see " + lista(vistas.map(v => cod(v.nombre))) + ": " + (vistas.length > 1 ? "they're the same variables" : "it's the same variable") + " as in " + cod(lit[1]) + ", within reach of the function inside."
+" se llama a sí misma" + con + ". Ya hay " + mismas + " marcos de " + cod(pn[0].funcion) + ", uno encima de otro, cada uno con sus variables."⟹" calls itself" + con + ". There are " + mismas + " frames of " + cod(pn[0].funcion) + " now, one on top of another, each with its own variables."
+" guarda un valor de tipo " + cod(iv.v.dentro.tipo) + ", así que se llama al método " + cod(met[4]) + " de " + cod(iv.v.dentro.tipo) + ". "⟹" holds a value of type " + cod(iv.v.dentro.tipo) + ", so the method called is " + cod(met[4]) + " of " + cod(iv.v.dentro.tipo) + ". "
+" ve que lo que recibe tiene un método " + cod("String() string") + ", y lo llama para saber qué escribir. "⟹" sees that what it receives has a method " + cod("String() string") + ", and calls it to find out what to print. "
+" ve que lo que recibe es un error, y llama a su método " + cod("Error()") + " para saber qué texto " + (/Errorf/.test(linea) ? "poner." : "escribir.")⟹" sees that what it receives is an error, and calls its method " + cod("Error()") + " to find out what text to " + (/Errorf/.test(linea) ? "put in." : "print.")
+" llama" : "Se llama") + " al método "⟹" calls" : "It calls") + " the method "
+" llama" : "Se llama") + " a " +⟹" calls" : "It calls") + " " +
+"Su receptor, " + cod(rec.nombre) + ", es la dirección de " + aQuien(rec) + (⟹"Its receiver, " + cod(rec.nombre) + ", is the address of " + aQuien(rec) + (
+"Su receptor, " + cod(rec.nombre) + ", es la dirección de " + aQuien(rec) + "."⟹"Its receiver, " + cod(rec.nombre) + ", is the address of " + aQuien(rec) + "."
+": como el método la pide, Go la toma por ti"⟹": since the method asks for it, Go takes it for you"
+"Su receptor, " + cod(rec.nombre) + ", es la dirección de un " + cod(met[2]) + " sin nombre"⟹"Its receiver, " + cod(rec.nombre) + ", is the address of a nameless " + cod(met[2])
+"Su receptor, " + cod(rec.nombre) + ", es " + (iv ? "una copia de lo que hay dentro de " + cod(via[1]) : de ? "una copia de " + cod(de.nombre) : "una copia de la ficha")⟹"Its receiver, " + cod(rec.nombre) + ", is " + (iv ? "a copy of what's inside " + cod(via[1]) : de ? "a copy of " + cod(de.nombre) : "a copy of the card")
+(otros.length ? " Y " + lista(otros)⟹(otros.length ? " And " + lista(otros)
+"El " + cod("for") + " llama al iterador, " + funcion(pn[0].funcion) + ", y le pasa " + cod(y.nombre) + ": el cuerpo del bucle, que Go ha convertido en una función, "⟹"The " + cod("for") + " calls the iterator, " + funcion(pn[0].funcion) + ", and passes it " + cod(y.nombre) + ": the body of the loop, which Go has turned into a function, "
+"El iterador llama a " + cod(fv.nombre + "(" + vs.map(texto).join(", ") + ")") + ": se ejecuta una vuelta del " + cod("for") + (vs.length ? ", con "⟹"The iterator calls " + cod(fv.nombre + "(" + vs.map(texto).join(", ") + ")") + ": it runs one pass of the " + cod("for") + (vs.length ? ", with "
+" llama" : "Se llama") + " a " + cod(fv.nombre) + ", que guarda " + funcion(fv.valor)⟹" calls" : "It calls") + " " + cod(fv.nombre) + ", which holds " + funcion(fv.valor)
+", que se lleva de " + cod(de)⟹", which it takes along from " + cod(de)
+": es la misma variable de " + cod(f.funcion)⟹": it's the same variable as in " + cod(f.funcion)
+": la que se lleva " + cod(fv.nombre) + ", en el montón. Vale " + cod(texto(v))⟹": the one that " + cod(fv.nombre) + " takes along, on the heap. Its value is " + cod(texto(v))
+", la copia que lleva guardada " + cod(fv.nombre) + ": vale " + cod(texto(v))⟹", the copy that " + cod(fv.nombre) + " keeps inside: its value is " + cod(texto(v))
+"Dentro se ve " + vistas.join("; y ")⟹"Inside you can see " + vistas.join("; and ")
+(propias.length > 1 ? "Aparecen " : "Aparece ")⟹(propias.length > 1 ? "Now there are " : "Now there's ")
+" Aunque ahora " + cod(b0.nombre) + " es un " + cod(b0.tipo) + ", y antes era un " + cod(a0.tipo) + ": para Go tienen la misma forma."⟹" Now " + cod(b0.nombre) + " is of type " + cod(b0.tipo) + ", and before it was of type " + cod(a0.tipo) + ", but for Go they have the same shape."
+"Go usa otra vez la misma copia, " + cod(pn[0].funcion) + ", la de "⟹"Go uses the same copy again, " + cod(pn[0].funcion) + ", the one for "
+"Va a la copia de " + cod(base(pn[0].funcion).replace(/^\(\*?(\w+)\)\./, "$1.")) + " que Go compiló para "⟹"It goes to the copy of " + cod(base(pn[0].funcion).replace(/^\(\*?(\w+)\)\./, "$1.")) + " that Go compiled for "
+valor: "la dirección de " +⟹valor: "the address of " +
+"El " + cod("break") + " acaba esta vuelta y el bucle entero: " + cod("yield") + " devuelve " + cod("false") + " al iterador, que quiere decir «no quiero más»."⟹"The " + cod("break") + " ends this pass and the whole loop: " + cod("yield") + " returns " + cod("false") + " to the iterator, which means “I don't want any more”."
+"Acaba la vuelta, y " + cod("yield") + " devuelve " + cod("true") + " al iterador: «quiero más»."⟹"The pass ends, and " + cod("yield") + " returns " + cod("true") + " to the iterator: “I want more”."
+" Se borra el marco de " + cod(pa[0].funcion) + ", y se sigue en " + cod(pn[0].funcion) + ", por donde iba."⟹" The frame of " + cod(pa[0].funcion) + " is erased, and " + cod(pn[0].funcion) + " picks up where it left off."
+"El iterador, " + cod(pa[0].funcion) + ", ha acabado, y con él el " + cod("for") + ". Se borra su marco."⟹"The iterator, " + cod(pa[0].funcion) + ", has finished, and with it the " + cod("for") + ". Its frame is erased."
+" devuelve la función sin nombre que acaba de escribir, y se borra su marco." + (quedan.length ? " Pero " + lista(quedan.map(v => cod(v.nombre))) + (quedan.length > 1 ? " no desaparecen: estaban" : " no desaparece: estaba") + " en el montón, y esa función " + (quedan.length > 1 ? "se las lleva." : "se la lleva.") : "") + " Se sigue en "⟹" returns the function without a name that it has just made, and its frame is erased." + (quedan.length ? " But " + lista(quedan.map(v => cod(v.nombre))) + (quedan.length > 1 ? " don't disappear: they were" : " doesn't disappear: it was") + " on the heap, and that function " + (quedan.length > 1 ? "takes them along." : "takes it along.") : "") + " The program goes on in "
+" devuelve " + devuelto(d) + ", y se borra" : acaba ? "Se borra" : cod(pa[0].funcion) + " ha acabado: se borra") + " su marco, con sus variables."⟹" returns " + devuelto(d) + ", and its" : acaba ? "Its" : cod(pa[0].funcion) + " has finished: its") + " frame is erased, with its variables."
+" Se sigue en la llamada anterior a "⟹" The program goes on in the previous call to "
+", que devuelve eso mismo."⟹", which returns that same thing."
+" Se sigue en " + cod(pn[0].funcion) + (paso.vuelve ? ", en la línea " + paso.linea + ", justo donde se llamó."⟹" The program goes on in " + cod(pn[0].funcion) + (paso.vuelve ? ", on line " + paso.linea + ", right where the call was."
+(d && d.length ? " devuelve " + devuelto(d) : " acaba") + ", y se borra su marco. En la misma línea, " + cod(pn[1].funcion) + " vuelve a llamar a " + cod(fv ? fv.nombre : pn[0].funcion) + (nargs.length ? ", ahora con "⟹(d && d.length ? " returns " + devuelto(d) : " ends") + ", and its frame is erased. On the same line, " + cod(pn[1].funcion) + " calls " + cod(fv ? fv.nombre : pn[0].funcion) + " again" + (nargs.length ? ", now with "
+": un marco nuevo."⟹": a new frame."
+"Dentro se ve otra vez " + lista(vistas.map(v => cod(v.nombre + " = " + texto(v)))) + ": " + (vistas.length > 1 ? "las mismas variables" : "la misma variable")⟹"Inside you can see " + lista(vistas.map(v => cod(v.nombre + " = " + texto(v)))) + " again: " + (vistas.length > 1 ? "the same variables" : "the same variable")
+# variables que aparecen
+"Aparece " + cod(cp[1]) + ": una copia entera de " + cod(cp[2]) + ", con sus " + (copiaDe.clase === "array" ? copiaDe.len + " valores" : copiaDe.elementos.length + " campos" + (copiaDe.bytes ? " y sus " + copiaDe.bytes.length / 2 + " bytes" : "")) + ", en otro sitio de la memoria."⟹"Now there's " + cod(cp[1]) + ": a full copy of " + cod(cp[2]) + ", with its " + (copiaDe.clase === "array" ? copiaDe.len + " values" : copiaDe.elementos.length + " fields" + (copiaDe.bytes ? " and its " + copiaDe.bytes.length / 2 + " bytes" : "")) + ", somewhere else in memory."
+" para el pánico y devuelve lo que lo causó, un valor de tipo "⟹" stops the panic and returns what caused it, a value of type "
+"La clave " + cod(busca[4]) + " está en " + cod(busca[3]) + ": " + cod(busca[1] + " = " + texto(val)) + " y "⟹"The key " + cod(busca[4]) + " is in " + cod(busca[3]) + ": " + cod(busca[1] + " = " + texto(val)) + " and "
+"La clave " + cod(busca[4]) + " no está en " + cod(busca[3]) + ". " + cod(busca[1]) + " se queda con el valor cero, " + cod(texto(val)) + ", y " + cod(busca[2] + " = false") + " lo avisa."⟹"The key " + cod(busca[4]) + " isn't in " + cod(busca[3]) + ". " + cod(busca[1]) + " is left with the zero value, " + cod(texto(val)) + ", and " + cod(busca[2] + " = false") + " says so."
+"Dentro de " + cod(aserta[3]) + " hay un valor de tipo " + cod(aserta[4]) + ": " + cod(aserta[1]) + " se queda con él, " + cod(texto(val)) + ", y "⟹"Inside " + cod(aserta[3]) + " there's a value of type " + cod(aserta[4]) + ": " + cod(aserta[1]) + " gets it, " + cod(texto(val)) + ", and "
+"Dentro de " + cod(aserta[3]) + " no hay un valor de tipo " + cod(aserta[4]) + (dt ? ", sino de tipo " + cod(dt) : "") + ". " + cod(aserta[1]) + " se queda con el valor cero, " + cod(texto(val)) + ", y " + cod(aserta[2] + " = false") + " lo avisa."⟹"What's inside " + cod(aserta[3]) + " isn't of type " + cod(aserta[4]) + (dt ? ", but of type " + cod(dt) : "") + ". " + cod(aserta[1]) + " is left with the zero value, " + cod(texto(val)) + ", and " + cod(aserta[2] + " = false") + " says so."
+c ? c.nombre : "el contexto"⟹c ? c.nombre : "the context"
+"Aparece " + cod(v.nombre) + (varias ? " en " + nombre : "") + ", un " + cod("context.Context") + " hecho con " + cod("context." + w[1]) + ": un aviso que se puede pasar a otras goroutines para decirles que lo dejen. Está vivo."⟹"Now there's " + cod(v.nombre) + (varias ? " in " + nombre : "") + ", a " + cod("context.Context") + " made with " + cod("context." + w[1]) + ": a notice that can be passed to other goroutines to tell them to stop. It's alive."
+" Es hijo de " + cod(CTXN.get(v.padre)) + ": si se anula " + cod(CTXN.get(v.padre)) + ", se anula también."⟹" It's a child of " + cod(CTXN.get(v.padre)) + ": if " + cod(CTXN.get(v.padre)) + " is canceled, so is this one."
+" Tiene plazo: se anulará solo cuando pasen "⟹" It has a timeout: it will cancel itself after "
+"Y " + cod(v.nombre) + " es la función que lo anula: cuando se llame, " + cod(v.anula) + " se anulará."⟹"And " + cod(v.nombre) + " is the function that cancels it: when it's called, " + cod(v.anula) + " will be canceled."
+"Aparecen " + lista(cds.map(v => cod(v.nombre))) + ", dos candados" : "Aparece " + cod(cds[0].nombre) + ", un candado")⟹"Now there are " + lista(cds.map(v => cod(v.nombre))) + ", two locks" : "Now there's " + cod(cds[0].nombre) + ", a lock")
+cod("sync.Mutex") + ")" + (varias ? " en "⟹cod("sync.Mutex") + ")" + (varias ? " in "
+"Empiezan abiertos." : "Empieza abierto."⟹"They start unlocked." : "It starts unlocked."
+"Aparece " + cod(v.nombre) + (varias ? " en " + nombre : "") + ", un " + cod(v.tipo) + ": un número que se lee y se cambia de un solo golpe. Empieza en "⟹"Now there's " + cod(v.nombre) + (varias ? " in " + nombre : "") + ", an " + cod(v.tipo) + ": a number that is read and changed in a single stroke. It starts at "
+"Aparece " + cod(v.nombre) + (varias ? " en " + nombre : "") + ", un " + cod("sync.WaitGroup") + ": un contador de lo que falta por acabar. Empieza en 0."⟹"Now there's " + cod(v.nombre) + (varias ? " in " + nombre : "") + ", a " + cod("sync.WaitGroup") + ": a counter of how many are still to finish. It starts at 0."
+"Aparece " + cod(v.nombre) + ": es la misma " + cod(v.nombre) + " de " + cod(f.funcion) + ", que la función de dentro ve desde fuera."⟹"Now there's " + cod(v.nombre) + ": it's the same " + cod(v.nombre) + " as in " + cod(f.funcion) + ", within reach of the function inside."
+(nuevas.length > 1 ? "Aparecen " : "Aparece ") + (xs => xs.slice(0, -1).some(s => s.includes(",")) ? xs.slice(0, -1).join(", ") + ", y "⟹(nuevas.length > 1 ? "Now there are " : "Now there's ") + (xs => xs.slice(0, -1).some(s => s.includes(",")) ? xs.slice(0, -1).join(", ") + ", and "
+" = nil, que no apunta a nada" : en(DIRS, v) ? ", que apunta a " + aQuien(v, b.funcion) : ", que apunta a un " + cod(v.tipo.replace(/^\*/, "")) + " sin nombre" + (v.dentro ? " que vale "⟹" = nil, which points to nothing" : en(DIRS, v) ? ", which points to " + aQuien(v, b.funcion) : ", which points to a nameless " + cod(v.tipo.replace(/^\*/, "")) + (v.dentro ? " with the value "
+" = nil: no hay ningún error" : ", una interfaz vacía, sin tipo ni valor: vale nil"⟹" = nil: there's no error" : ", an empty interface, with no type and no value: it's nil"
+", que guarda " + (copiaDeQuien(v) ? "lo mismo que "⟹", which holds " + (copiaDeQuien(v) ? "the same as "
+"que es el canal " + cod(CANALN.get(v.ptr)) : v.cap ? "un canal con " + v.cap + (v.cap > 1 ? " huecos" : " hueco") : "un canal de mano en mano"⟹"which is the channel " + cod(CANALN.get(v.ptr)) : v.cap ? "a channel with " + v.cap + (v.cap > 1 ? " slots" : " slot") : "a hand-to-hand channel"
+", una copia de " + cod(copiaDeQuien(v)) : ""))) + (varias ? " en " + nombre : "") + (ceros ? ": cada campo, con su valor cero."⟹", a copy of " + cod(copiaDeQuien(v)) : ""))) + (varias ? " in " + nombre : "") + (ceros ? ": each field, with its zero value."
+"Se llama como otra que ya había, y la tapa."⟹"It has the same name as another one that was already there, and hides it."
+"Es una variable nueva, de " + cod(b.funcion) + ", que se llama como la del paquete, y la tapa: desde aquí, dentro de " + cod(b.funcion) + ", " + cod(tapaPaquete[0].nombre) + " es esta."⟹"It's a new variable, in " + cod(b.funcion) + ", with the same name as the package's own, and it hides it: from here on, inside " + cod(b.funcion) + ", " + cod(tapaPaquete[0].nombre) + " is this one."
+# variables que cambian
+" sigue apuntando al mismo sitio, pero ahí ya no está " + cod(en(da, v).nombre) + ": es una casilla que se ha quedado atrás."⟹" still points to the same place, but " + cod(en(da, v).nombre) + " isn't there anymore: it's a box that has been left behind."
+" pasa a apuntar a " + cod(descObj(e.dentro)) : " pasa a valer " + cod(texto(e))⟹" now points to " + cod(descObj(e.dentro)) : " is now " + cod(texto(e))
+"Cambia el " + cod(v.tipo.replace(/^\*/, "")) + " sin nombre al que apunta " + cod(v.nombre) + ": ahora vale "⟹"The nameless " + cod(v.tipo.replace(/^\*/, "")) + " that " + cod(v.nombre) + " points to has changed: now it's "
+" pasa a valer nil: ya no es ningún canal."⟹" is now nil: it isn't any channel anymore."
+" En un " + cod("select") + ", su caso no estará nunca listo: queda apagado."⟹" In a " + cod("select") + ", its case will never be ready: it's switched off."
+": se ha acabado su plazo" : pa && ctxDichos.has(v.padre) ? ", porque se ha anulado su padre, " + cod(pa) : /^\w+\(.*\)$/.test(l) ? ": lo anula " + cod(l) : ""⟹": its time has run out" : pa && ctxDichos.has(v.padre) ? ", because its parent, " + cod(pa) + ", has been canceled" : /^\w+\(.*\)$/.test(l) ? ": " + cod(l) + " cancels it" : ""
+/padre/.test(porque)⟹/parent/.test(porque)
+" se anula también" + porque⟹" is canceled too" + porque
+" se anula" + porque⟹" is canceled" + porque
+", con un motivo propio, que da " + cod("context.Cause(" + n + ")") : "") + ". Su canal " + cod(n + ".Done()") + " se cierra: todas las goroutines que lo miran se enteran a la vez."⟹", with a cause of its own, which you get with " + cod("context.Cause(" + n + ")") : "") + ". Its channel " + cod(n + ".Done()") + " is closed: all the goroutines watching it find out at the same time."
+"En " + cod(v.nombre) + " ahora " + (c === 1 ? "falta 1" : "faltan " + c) + "."⟹"In " + cod(v.nombre) + ", " + c + " to go now."
+" resta uno en " + cod(v.nombre) + ": " + (c === 1 ? "falta 1." : "faltan " + c + ".")⟹" takes one off " + cod(v.nombre) + ": " + c + " to go."
+x.push(dice(cs) + (varias ? " en " + nombre : "") + ".")⟹x.push(dice(cs) + (varias ? " in " + nombre : "") + ".")
+" se lleva " + (cs.length > 1 ? "esas mismas variables" : "esa misma variable") + ": también ve " + lista(cs.map(e => cod(e.nombre + " = " + texto(e)))) + "."⟹" takes along " + (cs.length > 1 ? "those same variables" : "that same variable") + ": it also sees " + lista(cs.map(e => cod(e.nombre + " = " + texto(e)))) + "."
+" pasa a guardar "⟹" now holds "
+" pasa a ser " : " guarda ahora "⟹" is now " : " now holds "
+" vuelve a valer nil: ningún error." : " vuelve a estar vacía: vale nil."⟹" is nil again: no error." : " is empty again: it's nil."
+" pasa a apuntar a " + (aQuien(v, b.funcion) || "otro sitio") : " pasa a valer nil"⟹" now points " + (aQuien(v, b.funcion) ? "to " + aQuien(v, b.funcion) : "somewhere else") : " is now nil"
+(cs.length > 1 ? "los" : "lo") + " cambia " + cod(via.nombre) + ", porque apunta a "⟹cod(via.nombre) + " has changed " + (cs.length > 1 ? "them" : "it") + ", because it points to "
+" pasa a valer " + cod(texto(v)) + ": la cambia " + cod("*" + via.nombre) + ", porque " + cod(via.nombre) + " apunta a ella."⟹" is now " + cod(texto(v)) + ": " + cod("*" + via.nombre) + " has changed it, because " + cod(via.nombre) + " points to it."
+"Aparece en " + cod(v.nombre) + " la clave " + cod(k) + ", con "⟹"Now " + cod(v.nombre) + " has the key " + cod(k) + ", with "
+cod(v.nombre + "[" + k + "]") + " pasa a valer "⟹cod(v.nombre + "[" + k + "]") + " is now "
+"Se borra de " + cod(v.nombre) + " la clave " + cod(k) + "."⟹"The key " + cod(k) + " is erased from " + cod(v.nombre) + "."
+"La tabla es la misma que ve quien la cambió."⟹"It's the same table that whoever changed it sees."
+"Un texto no se puede cambiar: " + cod("+") + " hace uno nuevo, de " + v.len + " bytes, en otro sitio, y " + cod(v.nombre) + " pasa a mirar ahí: "⟹"A string can't be changed: " + cod("+") + " makes a new one, of " + v.len + " bytes, somewhere else, and " + cod(v.nombre) + " now looks there: "
+" se llama por primera vez: pone el cronómetro a cero (lo de antes del " + cod("for") + " no cuenta) y se fija una meta de " + m1 + " vueltas. Devuelve " + cod("true") + ": primera vuelta."⟹" is called for the first time: it sets the stopwatch to zero (what comes before the " + cod("for") + " doesn't count) and sets itself a target of " + m1 + " passes. It returns " + cod("true") + ": first pass."
+" devuelve " + cod("true") + ": vuelta " + i1 + " de " + m1⟹" returns " + cod("true") + ": pass " + i1 + " of " + m1
+" ha llegado a la meta: para el cronómetro, apunta en " + cod("b.N") + " las vueltas que ha dado, " + n1 + ", y devuelve " + cod("false") + ": se acaba el " + cod("for") + "."⟹" has reached its target: it stops the stopwatch, writes down in " + cod("b.N") + " the number of passes it has made, " + n1 + ", and returns " + cod("false") + ": the " + cod("for") + " ends."
+"Es lo que escribe " + cod(lineas[ant.linea - 1].trim().replace(/\(.*$/, "")) + ", con el archivo y la línea, y además apunta en " + cod(v.nombre) + " que la prueba ha fallado. Pero no la para: " + cod(b.funcion) + " sigue."⟹"That's what " + cod(lineas[ant.linea - 1].trim().replace(/\(.*$/, "")) + " prints, with the file and the line, and it also writes down in " + cod(v.nombre) + " that the test has failed. But it doesn't stop it: " + cod(b.funcion) + " goes on."
+"Y también cambia " + cod(v.nombre) + ", porque mira el mismo array: ahora es "⟹"And " + cod(v.nombre) + " changes too, because it looks at the same array: now it's "
+" ve que " + cod(v.nombre) + " no tiene array, y reserva uno para " + v.cap + ": " + cod(v.nombre) + " pasa a valer "⟹" sees that " + cod(v.nombre) + " has no array, and allocates one for " + v.cap + ": " + cod(v.nombre) + " is now "
+"No cabía: el array de debajo era de " + u.cap + ". " + cod("append") + " reserva otro de " + v.cap + " en otro sitio, copia lo que había y añade lo nuevo. " + cod(v.nombre) + " ahora mira ahí, y vale "⟹"It didn't fit: the array underneath was of " + u.cap + ". " + cod("append") + " allocates another one of " + v.cap + " somewhere else, copies what there was and adds what's new. " + cod(v.nombre) + " now looks there, and is "
+" lo pone en el hueco siguiente del mismo array: len pasa a " + v.len + ", y cap sigue en "⟹" puts it in the next slot of the same array: len goes up to " + v.len + ", and cap stays at "
+x.push(cod(v.nombre) + " pasa a valer " + cod(texto(v)) + (varias ? " en " + nombre : "") + ".")⟹x.push(cod(v.nombre) + " is now " + cod(texto(v)) + (varias ? " in " + nombre : "") + ".")
+"Con el bucle, " + (idas.length > 1 ? "desaparecen " : "desaparece ") + lista(idas.map(v => cod(v.nombre))) + "."⟹"With the loop, " + lista(idas.map(v => cod(v.nombre))) + (idas.length > 1 ? " disappear too." : " disappears too.")
+"Se cierra su bloque, y " + (idas.length > 1 ? "desaparecen " : "desaparece ") + lista(idas.map(v => cod(v.nombre + " = " + texto(v))))+ "."⟹(idas.length > 1 ? "Their" : "Its") + " block closes, and " + lista(idas.map(v => cod(v.nombre + " = " + texto(v)))) + (idas.length > 1 ? " disappear." : " disappears.")
+"Y como es la misma " + cod(v.nombre) + " que la de " + cod(m.funcion) + ", allí también cambia."⟹"And since it's the same " + cod(v.nombre) + " as in " + cod(m.funcion) + ", it changes there too."
+"Es la misma " + cod(e.nombre) + " que lleva " + cod(v.nombre) + ", en " + cod(m.funcion)⟹"It's the same " + cod(e.nombre) + " that " + cod(v.nombre) + " takes along, in " + cod(m.funcion)
+"Y en " + cod(m.funcion) + " " + (cs.length > 1 ? "cambian " : "cambia ") + lista(cs.map(([n, e]) => cod(n) + ", que ahora vale " + cod(texto(e)))) + ": " + cod(via.nombre) + " apunta a "⟹"And in " + cod(m.funcion) + ", " + lista(cs.map(([n, e]) => cod(n) + " is now " + cod(texto(e)))) + ": " + cod(via.nombre) + " points to "
+"Y en " + cod(m.funcion) + " cambia " + cod(v.nombre) + ", que ahora vale " + cod(texto(v)) + ": " + cod(via.nombre) + " apunta a ella."⟹"And in " + cod(m.funcion) + ", " + cod(v.nombre) + " is now " + cod(texto(v)) + ": " + cod(via.nombre) + " points to it."
+"Y en " + cod(m.funcion) + " también cambia " + cod(v.nombre) + ", que ahora es " + cod(texto(v)) + ": la copia que recibió " + cod(ahora.pila[0].funcion) + (v.clase === "mapa" ? " apunta a la misma tabla." : " mira el mismo array.")⟹"And in " + cod(m.funcion) + ", " + cod(v.nombre) + " changes too, and is now " + cod(texto(v)) + ": the copy that " + cod(ahora.pila[0].funcion) + " received " + (v.clase === "mapa" ? "points to the same table." : "looks at the same array.")
+" deja apuntada la función sin nombre" : " deja apuntado " + cod(d)) + " para cuando acabe " + cod(ahora.pila[0].funcion) + ". Todavía no lo hace."⟹" writes down the function without a name" : " writes down " + cod(d)) + " for when " + cod(ahora.pila[0].funcion) + " finishes. It doesn't do it yet."
+"No lo hace todavía: lo deja apuntado, para cuando acabe " + cod(ahora.pila[0].funcion) + "."⟹"It doesn't do it yet: it writes it down, for when " + cod(ahora.pila[0].funcion) + " finishes."
+# goroutines que nacen y que acaban
+"Acaba la pasada de " + cod(g.nombre) + " con " + cod("b.N = " + tDe(g).medida[0]) + "."⟹"The run of " + cod(g.nombre) + " with " + cod("b.N = " + tDe(g).medida[0]) + " ends."
+"Entra una goroutine del propio runtime, " + cod(g.nombre) + ": la que hace las limpiezas que se apuntaron con " + cod("runtime.AddCleanup") + "." + (f ? " Llama a " + cod(f.funcion) + (args.length ? " con "⟹"In comes a goroutine of the runtime itself, " + cod(g.nombre) + ": the one that does the cleanups registered with " + cod("runtime.AddCleanup") + "." + (f ? " It calls " + cod(f.funcion) + (args.length ? " with "
+" vuelve a llamar a " + cod(g.nombre) + " desde el principio, en otra goroutine, y ahora con " + cod("b.N = " + tDe(g).medida[0]) + ": ya sabe lo que tarda una vuelta, y calcula cuántas caben."⟹" calls " + cod(g.nombre) + " again from the beginning, in another goroutine, and now with " + cod("b.N = " + tDe(g).medida[0]) + ": by now it knows how long one pass takes, and it works out how many will fit."
+" pone en marcha la subprueba " + cod(g.nombre) + " en una goroutine para ella sola, con su propio " + cod("t") + ", y " + nombre + " se queda esperando a que acabe."⟹" gets the subtest " + cod(g.nombre) + " going in a goroutine of its own, with its own " + cod("t") + ", and " + nombre + " waits for it to finish."
+" llama a la siguiente prueba, " + cod(g.nombre) + ", en otra goroutine."⟹" calls the next test, " + cod(g.nombre) + ", in another goroutine."
+" pone en marcha otra goroutine, " + cod(g.nombre) + ", y no la espera."⟹" gets another goroutine going, " + cod(g.nombre) + ", and doesn't wait for it."
+" se cuela: se pone la primera de la cola del fogón, y " + nomG(paso, ant.siguiente) + ", que iba la primera, pasa al final." : cod(g.nombre) + " se pone la primera de la cola del fogón."⟹" cuts in line: it goes first in the burner's queue, and " + nomG(paso, ant.siguiente) + ", which was first, goes to the back." : cod(g.nombre) + " goes first in the burner's queue."
+" se pone al final de la cola del fogón."⟹" goes to the back of the burner's queue."
+"Como acaba de despertar, " + nomG(paso, paso.siguiente) + " se cuela: se pone la primera de la cola del fogón."⟹"Since it has just woken up, " + nomG(paso, paso.siguiente) + " cuts in line: it goes first in the burner's queue."
+"Nadie tiene nada que hacer hasta que el reloj llega a "⟹"Nobody has anything to do until the clock gets to "
+nombre + " se echa a dormir. " : ""⟹nombre + " goes to sleep. " : ""
+x.push(nombre + " se echa a dormir.")⟹x.push(nombre + " goes to sleep.")
+(g.nombre.includes("/") ? "La subprueba " : "La prueba ") + cod(g.nombre) + " ha acabado, "⟹(g.nombre.includes("/") ? "The subtest " : "The test ") + cod(g.nombre) + " has finished, "
+" deja de esperar y sigue."⟹" stops waiting and goes on."
+cod(g.nombre) + " ha acabado."⟹cod(g.nombre) + " has finished."
+"Su " + cod("wg.Done()") + " resta uno en " + cod(v.nombre) + " de " + cod(f) + ": " + (c ? (c === 1 ? "falta 1." : "faltan " + c + ".") : "ya no falta ninguna.")⟹"Its " + cod("wg.Done()") + " takes one off " + cod(v.nombre) + " in " + cod(f) + ": " + (c ? c + " to go." : "none left.")
+" se anula también, porque se ha anulado su padre, " + cod(pa) + "."⟹" is canceled too, because its parent, " + cod(pa) + ", has been canceled."
+nombre + " llama a " + cod(l) + ", que anula " + cod(n) : cod(n) + " se anula"⟹nombre + " calls " + cod(l) + ", which cancels " + cod(n) : cod(n) + " is canceled"
+" quiere dejar " + cod(ofrece(quien) || envC[2]) + " en el canal " + cod(envC[1]) + ", pero está lleno: se queda esperando a que quede un hueco."⟹" wants to leave " + cod(ofrece(quien) || envC[2]) + " in the channel " + cod(envC[1]) + ", but it's full: it waits for a slot to come free."
+"` se queda esperando " + (POR_QUE[e] || "") + "."⟹"` waits " + (POR_QUE[e] || "") + "."
+" cede el fogón con " + cod("runtime.Gosched()") + ": se pone a la cola, pero en la general, la de toda la cocina." : nombre + " deja el fogón y se pone al final de la cola."⟹" gives up the burner with " + cod("runtime.Gosched()") + ": it gets in line, but in the global queue, the one for the whole kitchen." : nombre + " leaves the burner and goes to the back of the queue."
+"Le toca a " + cod(gDe(paso, paso.g).nombre) + (!conColas ? "." : ant.siguiente === paso.g ? ", la que se había colado." : turnos(ant)[0] === paso.g ? ", la primera de la cola del fogón." : (ant.global || []).includes(paso.g) ? ", que estaba en la cola general: la del fogón se ha quedado vacía, y el fogón va a buscar trabajo a la general."⟹"Next up: " + cod(gDe(paso, paso.g).nombre) + (!conColas ? "." : ant.siguiente === paso.g ? ", the one that had cut in line." : turnos(ant)[0] === paso.g ? ", the first in the burner's queue." : (ant.global || []).includes(paso.g) ? ", which was in the global queue: the burner's own queue is empty, and the burner goes to the global one to look for work."
+"De paso, también se trae a su cola a " + lista(⟹"While it's at it, it also brings into its own queue " + lista(
+", que ya tiene " + nomCandado(lkA[1], cA.dir) + ": lo ha cerrado al quedar libre."⟹", which now has " + nomCandado(lkA[1], cA.dir) + ": it locked it as soon as it came free."
+"ha sonado el reloj de " + cod("time.After")⟹"the timer of " + cod("time.After") + " has gone off"
+" se ha anulado" : b && b.cerrado⟹" has been canceled" : b && b.cerrado
+"el canal " + cod(k.ch) + " se ha cerrado"⟹"the channel " + cod(k.ch) + " has been closed"
+"le ha llegado " + cod(texto(nv[0])) + " por " + cod(k.ch) : "le ha llegado algo por " + cod(k.ch)⟹cod(texto(nv[0])) + " has come in through " + cod(k.ch) : "something has come in through " + cod(k.ch)
+", y entra en ese caso del " + cod("select")⟹", and it goes into that case of the " + cod("select")
+"El canal " + cod(r[2]) + " está cerrado y vacío: se acaba su " + cod("for") + "."⟹"The channel " + cod(r[2]) + " is closed and empty: its " + cod("for") + " ends."
+", que ya tiene " + lista(nv.map(v => cod(v.nombre + " = " + texto(v)))) + ": lo que le llegó por el canal."⟹", which now has " + lista(nv.map(v => cod(v.nombre + " = " + texto(v)))) + ": what came to it through the channel."
+# el recolector
+"Pasa el recolector de basura: empieza por las variables de las pilas, sigue cada flecha y marca todo lo que alcanza. "⟹"The garbage collector goes by: it starts with the variables on the stacks, follows each arrow and marks everything it can reach. "
+"Lo que se queda sin marcar, lo tira: " + lista(tira) + "." : "No tira nada: todo lo que hay en la cámara se alcanza desde alguna variable."⟹"Whatever is left unmarked, it throws away: " + lista(tira) + "." : "It throws nothing away: everything in the walk-in fridge can be reached from some variable."
+" sigue" + (vivas.length > 1 ? "n" : "") + " viv" + (vivas.length > 1 ? "os" : "o") + ": l" + (vivas[0].apuntan.length > 1 ? "o apuntan " : "o apunta ") + lista(vivas[0].apuntan)⟹(vivas.length > 1 ? " are" : " is") + " still alive: pointed to by " + lista(vivas[0].apuntan)
+"Ya no se llega a " + nuevas[0] + " desde ninguna variable: es basura. Sigue en la cámara hasta que pase el recolector."⟹"No variable leads to " + nuevas[0] + " anymore: it's garbage. It stays in the walk-in fridge until the collector goes by."
+" reserva sitio para " + v.cap + " en un array que se queda en la pila de " + cod(G.pila[0].funcion) + ": " + cod(v.nombre) + " no sale de la función y el compilador sabe el tamaño, así que no hace falta ir a la cámara."⟹" sets aside room for " + v.cap + " in an array that stays on the stack, in " + cod(G.pila[0].funcion) + ": " + cod(v.nombre) + " doesn't leave the function and the compiler knows the size, so there's no need to go to the walk-in fridge."
+"Desde las variables ya no se llega a " + lista(nuevas) + ": son basura"⟹"No variable leads to " + lista(nuevas) + " anymore: they're garbage"
+", aunque se apunten entre sí" : "") + ". Siguen en la cámara hasta que pase el recolector."⟹", even though they point to each other" : "") + ". They stay in the walk-in fridge until the collector goes by."
+" apunta una limpieza: cuando el recolector recoja aquello a lo que apunta " + cod(ac[1]) + ", el runtime llamará a " + cod(ac[2]) + " con " + cod(ac[3]) + (vale ? ", que ahora vale "⟹" registers a cleanup: when the collector collects what " + cod(ac[1]) + " points to, the runtime will call " + cod(ac[2]) + " with " + cod(ac[3]) + (vale ? ", which is now "
+"En la cámara aparece " + cod(o.desc) + ", nuevo: lo apunta " + lista(o.apuntan) + "."⟹"There's something new in the walk-in fridge, " + cod(o.desc) + ", pointed to by " + lista(o.apuntan) + "."
+# el paso y el pie
+" va" : "Va") + " a ejecutar la línea "⟹" is" : "It's") + " about to run line "
+|| atasco ? " espera" : ""⟹|| atasco ? " is waiting" : ""
+El programa ha terminado: ya no queda nada.⟹The program has ended: there\'s nothing left.
+"reloj: "⟹"clock: "
+.nombre + " · " : "") + "línea " + paso.linea⟹.nombre + " · " : "") + "line " + paso.linea
+k ? "línea " + piezas[k - 1].linea⟹k ? "line " + piezas[k - 1].linea
+"paso " + (k + 1) + " de " + total⟹"step " + (k + 1) + " of " + total
+=<div class="tc-el

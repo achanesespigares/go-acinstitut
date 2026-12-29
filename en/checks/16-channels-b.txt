@@ -1,0 +1,9 @@
+$ go run program.go
+serving broth
+serving bread
+fatal error: all goroutines are asleep - deadlock!
+[…the stack trace, cut short…]
+exit status 2
+(code 1)
+$ go run program.go 2>&1 | grep -o 'goroutine 1 \[[^]]*\]'
+goroutine 1 [chan receive]

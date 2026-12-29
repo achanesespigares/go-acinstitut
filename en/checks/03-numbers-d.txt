@@ -1,0 +1,4 @@
+$ go run program.go
+3.3000000000000003
+3 euros and 30 cents
+(code 0)

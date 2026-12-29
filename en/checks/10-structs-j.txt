@@ -1,0 +1,4 @@
+$ go run program.go
+{"name":"tortilla","price":8}
+{"name":"water"}
+(code 0)

@@ -1,0 +1,6 @@
+$ go run program.go
+unlocking
+fatal error: sync: unlock of unlocked mutex
+[…the stack trace, cut short…]
+exit status 2
+(code 1)

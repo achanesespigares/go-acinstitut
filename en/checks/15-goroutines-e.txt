@@ -1,0 +1,4 @@
+$ go run program.go
+cook recovers: runtime error: index out of range [5] with length 2
+main recovers: <nil>
+(code 0)

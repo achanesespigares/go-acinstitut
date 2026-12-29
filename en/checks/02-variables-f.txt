@@ -1,0 +1,4 @@
+$ go run program.go
+50
+50
+(code 0)
