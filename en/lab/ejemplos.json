@@ -102,7 +102,7 @@
     },
     {
      "id": "02-variables-8",
-     "titulo": "The bowl that covers another one",
+     "titulo": "The bowl that hides another one",
      "compila": true,
      "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\ttotal := 10\n\t{\n\t\ttotal := 5\n\t\ttotal = total + 1\n\t\tfmt.Println(\"inside:\", total)\n\t}\n\tfmt.Println(\"outside:\", total)\n}\n"
     }
@@ -534,7 +534,7 @@
     },
     {
      "id": "11-interfaces-2",
-     "titulo": "What the register carries",
+     "titulo": "What the register holds",
      "compila": true,
      "codigo": "package main\n\nimport \"fmt\"\n\ntype Billable interface {\n\tPrice() int\n}\n\ntype Dish struct {\n\tName  string\n\tEuros int\n}\n\nfunc (p Dish) Price() int {\n\treturn p.Euros\n}\n\ntype Drink struct {\n\tName  string\n\tEuros int\n\tLarge bool\n}\n\nfunc (b Drink) Price() int {\n\tif b.Large {\n\t\treturn b.Euros + 1\n\t}\n\treturn b.Euros\n}\n\nfunc main() {\n\tvar c Billable\n\tfmt.Println(c == nil)\n\tc = Dish{\"tortilla\", 8}\n\tfmt.Println(c.Price())\n\tc = Drink{\"beer\", 2, true}\n\tfmt.Println(c.Price())\n}\n"
     },
@@ -558,7 +558,7 @@
     },
     {
      "id": "11-interfaces-6",
-     "titulo": "Where is the order?",
+     "titulo": "How far along is the ticket?",
      "compila": true,
      "codigo": "package main\n\nimport \"fmt\"\n\ntype State int\n\nconst (\n\tOrdered State = iota\n\tInKitchen\n\tServed\n)\n\nfunc (e State) String() string {\n\tswitch e {\n\tcase Ordered:\n\t\treturn \"ordered\"\n\tcase InKitchen:\n\t\treturn \"in the kitchen\"\n\t}\n\treturn fmt.Sprintf(\"State(%d)\", int(e))\n}\n\nfunc main() {\n\tfor _, e := range []State{Ordered, InKitchen, Served} {\n\t\tfmt.Println(int(e), e)\n\t}\n}\n"
     },
@@ -642,7 +642,7 @@
     },
     {
      "id": "13-closures-3",
-     "titulo": "What your pocket can take",
+     "titulo": "What fits in your pocket",
      "compila": true,
      "codigo": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tbudget := 10\n\tfits := func(p int) bool {\n\t\treturn p <= budget\n\t}\n\tfmt.Println(fits(8), fits(12))\n\tbudget = 15\n\tfmt.Println(fits(12))\n}\n"
     },
@@ -786,7 +786,7 @@
     },
     {
      "id": "16-canales-3",
-     "titulo": "The complete order",
+     "titulo": "The complete ticket",
      "compila": true,
      "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"time\"\n)\n\nfunc cook(dish string, seconds int, done chan string) {\n\ttime.Sleep(time.Duration(seconds) * time.Second)\n\tdone <- dish\n}\n\nfunc main() {\n\tdone := make(chan string)\n\tgo cook(\"broth\", 3, done)\n\tgo cook(\"vegetables\", 1, done)\n\tgo cook(\"bread\", 2, done)\n\tfor range 3 {\n\t\tp := <-done\n\t\tfmt.Println(\"serving\", p)\n\t}\n}\n"
     },
@@ -1044,7 +1044,7 @@
     },
     {
      "id": "21-planificador-5",
-     "titulo": "Passing the turn by hand",
+     "titulo": "Passing the turn hand to hand",
      "compila": true,
      "codigo": "package main\n\nimport (\n\t\"fmt\"\n\t\"runtime\"\n\t\"sync\"\n)\n\nfunc kitchen(orders chan string, wg *sync.WaitGroup) {\n\tdefer wg.Done()\n\tp := <-orders\n\tfmt.Println(\"cooking\", p)\n}\n\nfunc clean(wg *sync.WaitGroup) {\n\tdefer wg.Done()\n\tfmt.Println(\"bar clean\")\n}\n\nfunc main() {\n\truntime.GOMAXPROCS(1)\n\torders := make(chan string)\n\tvar wg sync.WaitGroup\n\twg.Add(2)\n\tgo kitchen(orders, &wg)\n\tgo clean(&wg)\n\torders <- \"broth\"\n\tfmt.Println(\"order delivered\")\n\twg.Wait()\n}\n"
     }

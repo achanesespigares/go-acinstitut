@@ -1,8 +1,8 @@
 $ go run program.go
 Exercise 1: Luis joins after Ana's question
 [Ana] Ana: any croquetas left?
-[Ana] Luis: two
 [Luis] Luis: two
+[Ana] Luis: two
 
 Exercise 2: Luis leaves after Ana's question
 [Ana] Ana: any croquetas left?

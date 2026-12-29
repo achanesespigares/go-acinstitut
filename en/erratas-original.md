@@ -64,3 +64,4 @@ En inglés están ya corregidas (ver `en/diferencias.txt`), salvo las que dicen 
 - `capitulos/08-mapas.md`, apartado 7: un mapa pequeño llena sus 8 huecos antes de crecer; lo de 7 de cada 8 vale para los demás.
 - `capitulos/07-textos.md` y `09-punteros.md`, tablas, columna de Rust: con un `String` sí se puede cambiar un trozo (`replace_range`), y `wrapping_add` no necesita `unsafe`.
 - `capitulos/02-variables.md`, Seguridad: no se ha podido abrir la página de Microsoft para comprobar el «entre el 5 y el 10 %».
+- `comprobaciones/27-chat-b.go`, ejercicio 1: el orden de «[Ana] Luis: dos» y «[Luis] Luis: dos» cambia de una ejecución a otra (son dos goroutines, y con varios fogones no está prometido). El trabajo de GitHub que compara lo grabado puede fallar por eso alguna vez.
