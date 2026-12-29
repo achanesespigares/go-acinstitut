@@ -593,7 +593,7 @@ avisar⟹notify
 Junto⟹Beside
 segunda⟹second
 pequeno⟹small
-primeros⟹firstOnes
+primeros⟹firstFew
 seRecoge⟹isCollected
 corto⟹short
 guardo⟹kept
@@ -613,7 +613,7 @@ guardo⟹kept
 "sin p, tras el recolector:"⟹"without p, after the collector:"
 // ejercicio 4: la limpieza recibe la misma comanda que vigila⟹// exercise 4: the cleanup receives the same ticket it watches
 // ejercicio 8: reservar 200 MB, de 1 MB en 1 MB, sin guardar casi nada⟹// exercise 8: allocating 200 MB, 1 MB at a time, keeping almost nothing
-"ha pasado el recolector:"⟹"the collector has been by:"
+"ha pasado el recolector:"⟹"has the collector gone by?"
 # ── capítulo 23 ──
 servidos⟹served
 Servidos⟹Served
