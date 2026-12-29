@@ -1,0 +1,73 @@
+# English edition · built from en/_obra by en/construye.py
+version: 1
+project:
+  id: go-acinstitut-en
+  title: Mirar y ver · Go
+  subtitle: how your code thinks
+  authors:
+    - name: Antonio Chanes Espigares
+  license: CC-BY-NC-ND-4.0
+  github: https://github.com/achanesespigares/go-acinstitut
+  exclude:
+    - node_modules/**
+    - datos/**
+    - lab/**
+    - graba/**
+  toc:
+    - file: index.md
+    - file: chapters/00-how-to-read.md
+    - title: Part I · First steps
+      children:
+        - file: chapters/01-compiling.md
+        - file: chapters/02-variables.md
+        - file: chapters/03-numbers.md
+        - file: chapters/04-deciding.md
+        - file: chapters/05-functions.md
+    - title: Part II · Data in memory
+      children:
+        - file: chapters/06-slices.md
+        - file: chapters/07-strings.md
+        - file: chapters/08-maps.md
+        - file: chapters/09-pointers.md
+        - file: chapters/10-structs.md
+    - title: Part III · Giving the program its shape
+      children:
+        - file: chapters/11-interfaces.md
+        - file: chapters/12-errors.md
+        - file: chapters/13-closures.md
+        - file: chapters/14-generics.md
+    - title: Part IV · Several things at once
+      children:
+        - file: chapters/15-goroutines.md
+        - file: chapters/16-channels.md
+        - file: chapters/17-select.md
+        - file: chapters/18-races.md
+        - file: chapters/19-context.md
+        - file: chapters/20-patterns.md
+    - title: Part V · On the inside, and like a professional
+      children:
+        - file: chapters/21-scheduler.md
+        - file: chapters/22-garbage-collector.md
+        - file: chapters/23-packages.md
+        - file: chapters/24-testing.md
+        - file: chapters/25-measuring.md
+    - title: Projects
+      children:
+        - file: chapters/26-words.md
+        - file: chapters/27-chat.md
+    - file: chapters/lab.md
+site:
+  template: book-theme
+  nav:
+    - title: Español
+      url: https://go.antonychanes.com
+    - title: antonychanes.com
+      url: https://antonychanes.com
+  options:
+    internal_domains: antonychanes.com
+    logo: estilo/acinstitut-linea.svg
+    logo_dark: estilo/acinstitut-linea-blanco.svg
+    logo_text: Go
+    favicon: estilo/favicon.ico
+    style: estilo/ac-institut.css
+    folders: true
