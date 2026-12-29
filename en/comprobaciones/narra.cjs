@@ -10,7 +10,7 @@ const EN = path.resolve(__dirname, ".."), OBRA = path.join(EN, "_obra");
 const [salida, ...solo] = process.argv.slice(2);
 const RAROS = /[áéíóúñÁÉÍÓÚÑ¿¡«»]/, PALABRAS = /\b(el|la|los|las|del|una|unos|que|para|con|por|está|esta|este|sin|más|como|cuando|línea|fila|paso|pasos|siguiente|bloque|vacío|hilo|dueño|pasa|valer|nace|muere)\b/;
 // en los capítulos 7 y 26 los datos llevan letras con acento y palabras del Quijote: ahí solo se buscan palabras españolas de la narración
-const DATOS = /(07-textos|26-palabras)-/, DEJADO = [/"(y|de|que|la|el|a|en|los|no|se)"|\b(que|de|y|la|el|los|las|del|con|por|como|en|a|no|se): \d+/g];
+const DATOS = /(07-textos|26-palabras)-/, DEJADO = [/café|puré|té/g, /"(y|de|que|la|el|a|en|los|no|se)"|\b(que|de|y|la|el|los|las|del|con|por|como|en|a|no|se): \d+/g];
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(OBRA, decodeURIComponent(q.url.split("?")[0])); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { "Content-Type": f.endsWith("mjs") ? "text/javascript" : f.endsWith("json") ? "application/json" : "text/html" }); r.end(e ? "" : b); }); }).listen(0);
   const base = "http://127.0.0.1:" + srv.address().port;
@@ -29,7 +29,7 @@ const DATOS = /(07-textos|26-palabras)-/, DEJADO = [/"(y|de|que|la|el|a|en|los|n
         const el = document.createElement("div"); document.body.innerHTML = ""; document.body.appendChild(el);
         dibuja(el, d.config || {}, t);
         const out = [el.querySelector(".tc-tit").textContent + " · " + el.querySelector(".tc-etq").textContent + " · " + el.querySelector(".tc-idea").textContent];
-        const foto = () => out.push(["▸ " + el.querySelector(".tc-cuenta").textContent + " · " + el.querySelector(".tc-donde").textContent + " · " + el.querySelector(".tc-narr").textContent, "   mem: " + el.querySelector(".tc-mem").innerText.replace(/\s*\n\s*/g, " | ")].join("\n"));
+        const foto = () => out.push(["▸ " + el.querySelector(".tc-cuenta").textContent + " · " + el.querySelector(".tc-donde").textContent + " · " + el.querySelector(".tc-narr").innerHTML.replace(/<\/?code>/g, "`").replace(/<[^>]*>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"), "   mem: " + el.querySelector(".tc-mem").innerText.replace(/\s*\n\s*/g, " | ")].join("\n"));
         foto();
         const b = el.querySelector(".paso");
         while (!b.disabled) { b.click(); foto(); }
