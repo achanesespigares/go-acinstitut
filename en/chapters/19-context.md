@@ -11,15 +11,15 @@ subtitle: Deadlocks and context
 
 Table 4 has ordered a broth. Two minutes later, they get up and leave. If nobody tells the kitchen, the cook keeps working on the broth, brings it to the window… and stays there, plate in hand, waiting for a waiter who isn't going to come. Meanwhile, he doesn't cook anything else.
 
-In a well-run restaurant, the waiter calls out “**cancel four!**” and the kitchen drops it. And there are orders that come with their own deadline: “if the rice isn't ready in twenty minutes, it's canceled”.
+In a well-run restaurant, the waiter calls out “**cancel four!**” and the kitchen drops it. And some tickets come with their own deadline: “if the rice isn't ready in twenty minutes, it's canceled”.
 
 ## The question
 
-In chapter 17, a `select` with `time.After` stopped waiting for a goroutine, but the goroutine was still there, stuck forever: a **leak**. And in chapter 18, two goroutines were waiting for each other. How do you tell a goroutine to drop what it's doing? And ten of them at once? And how do you put a deadline on a whole job?
+In chapter 17, a `select` with `time.After` stopped waiting for a goroutine, but the goroutine was still there, stuck forever: a **leak**. And in chapter 18, two goroutines were waiting for each other. How do you tell a goroutine to drop what it's doing? What about ten of them at once? And how do you put a deadline on a whole job?
 
 ## The idea
 
-Go has a package for that, `context`. A **context** is a signal that you pass to all the goroutines of a job. As long as it's alive, they work; when it's **canceled**, its `Done()` channel is closed, and all the ones looking at it find out at once (everybody sees a closing, chapter 17).
+Go has a package for that, `context`. A **context** is a signal that you pass to all the goroutines of a job. As long as it's alive, they work; when it's **canceled**, its `Done()` channel is closed, and all the goroutines watching it find out at once (when a channel is closed, everybody sees it: chapter 17).
 
 | You write | What it means |
 |---|---|
@@ -67,7 +67,7 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/19-context-1.json","config":{"etiqueta":"leak","idea":"main stops waiting for the broth. And cook?","titulo":"The broth that nobody picks up"}}
+{"archivo":"datos/trazas/19-context-1.json","config":{"etiqueta":"leak","idea":"main stops waiting for the broth. What about cook?","titulo":"The broth that nobody picks up"}}
 ```
 
 It prints `goroutines alive: 2`: `main` and `cook`. At second 5, `cook` has the broth and wants to hand it over, but nobody picks up from `hot` anymore. It's left waiting forever.
@@ -169,7 +169,7 @@ It prints `canceled: context deadline exceeded` and `goroutines alive: 1`. After
 
 `ctx.Err()` says why it was canceled: `context canceled` if someone called `cancel`, and `context deadline exceeded` if the time ran out.
 
-Even though the timeout cancels it by itself, you still have to call `cancel`: that's what the `defer cancel()` right after it is for. If the job is done before the deadline, `cancel` frees the timer that the context carries inside. If you forget it, `go vet` warns you (exercise 4).
+Even though the timeout cancels the context by itself, you still have to call `cancel`: that's what the `defer cancel()` right after it is for. If the job is done before the deadline, `cancel` frees the timer that the context carries inside. If you forget it, `go vet` warns you (exercise 4).
 
 ### 4 · One signal for all of them
 
@@ -215,9 +215,9 @@ func main() {
 
 It prints `ready: broth`, `ready: bread` and `canceled: stew`. All three look at the same `ctx`; the two quick ones finish before the deadline, and the stew finds out after 3 seconds that it has been canceled.
 
-It doesn't matter whether there are three goroutines or a thousand: a single `cancel` (or a single deadline) lets them all know, because the closing of a channel is seen by everyone waiting on it. That's what you couldn't do by handing over values through a channel, one for each goroutine.
+It doesn't matter whether there are three goroutines or a thousand: a single `cancel` (or a single deadline) lets them all know, because the closing of a channel is seen by everyone waiting on it. That's what you couldn't do by handing over values through a channel, one value for each goroutine.
 
-### 5 · A job without end, with an end to the shift
+### 5 · An endless job, with an end to the shift
 
 :::{tip} Predict
 `waiter` sees to orders in a `for` without a condition. `main` passes it two and calls `cancel()`. Does it finish?
@@ -259,7 +259,7 @@ func main() {
 {"archivo":"datos/trazas/19-context-5.json","config":{"etiqueta":"for + ctx.Done()","idea":"A loop that serves orders until the shift is over.","titulo":"The waiter's shift","nombres":{"waiter":"waiter"}}}
 ```
 
-It prints `brings bravas`, `brings croquetas` and `waiter: my shift is over`. It's the loop from section 4 of chapter 17, with `ctx.Done()` instead of a handmade `closing` channel. This is what almost all the goroutines that work without end look like, such as a server: a `for` with a `select`, and in the `select`, always, a case for `ctx.Done()`.
+It prints `brings bravas`, `brings croquetas` and `waiter: my shift is over`. It's the loop from section 4 of chapter 17, with `ctx.Done()` instead of a handmade `closing` channel. This is what almost all goroutines that run forever look like, such as the ones in a server: a `for` with a `select`, and in the `select`, always, a case for `ctx.Done()`.
 
 ::::{div}
 :class: afondo
@@ -332,13 +332,13 @@ func main() {
 
 - `ctx` goes first among the parameters, and it isn't stored inside a `struct`: it's passed to each function that needs it.
 - Every `WithCancel` or `WithTimeout` has its `cancel`, and it always gets called, normally with `defer cancel()`. `go vet` checks it.
-- A context can also carry values (`context.WithValue`), but only data about the request that travels along with it, such as who made it; not to pass parameters behind the scenes.
+- A context can also carry values (`context.WithValue`), but only data about the request that travels along with it, such as who made it; don't use one to pass parameters behind the scenes.
 
 :::{admonition} The same idea in three languages
 :class: seealso
 | | Go | Python | Rust |
 |---|---|---|---|
-| Asking it to drop it | `context.WithCancel`, and the goroutine looks at `ctx.Done()` | with threads, a `threading.Event` that the thread looks at; with `asyncio`, `task.cancel()`, which raises `CancelledError` inside the task | there's nothing in the standard library: you let it know by hand, with an `AtomicBool` or by closing a channel |
+| Asking it to stop | `context.WithCancel`, and the goroutine looks at `ctx.Done()` | with threads, a `threading.Event` that the thread looks at; with `asyncio`, `task.cancel()`, which raises `CancelledError` inside the task | there's nothing in the standard library: you let it know by hand, with an `AtomicBool` or by closing a channel |
 | A deadline for a whole job | `context.WithTimeout` | `async with asyncio.timeout(3):`, which raises `TimeoutError` | you use a separate library, such as `tokio` |
 | Stopping it from outside, by force | it can't be done | it can't be done, with threads | it can't be done |
 
@@ -359,7 +359,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. In all three, you don't kill a 
 
 ## What is still missing
 
-Now all the pieces are here: goroutines, channels, `select`, locks and contexts. But so far each program puts them together in its own way. Are there ways of putting them together that keep coming up, like the basic recipes of a kitchen? A line of stations, where each one does one thing and passes the dish to the next; or ten cooks sharing a mountain of potatoes. They're the **patterns** of concurrency, and the *pipeline* that chapter 16 promised.
+Now all the pieces are here: goroutines, channels, `select`, locks and contexts. But so far each program puts them together in its own way. Are there ways of putting them together that keep coming up, like the basic recipes of a kitchen? A line of stations, where each one does one thing and passes the dish to the next; or ten cooks sharing a mountain of potatoes. These are the **patterns** of concurrency, and among them is the *pipeline* that chapter 16 promised.
 
 ## Exercises
 
@@ -384,15 +384,15 @@ Now all the pieces are here: goroutines, channels, `select`, locks and contexts.
    fmt.Println(ctx.Err())
    ```
 
-5. **Counting until the deadline.** A goroutine hands over a dish every second, without end. Write a `main` that counts the dishes that arrive until a context with a timeout of 3.5 seconds runs out.
+5. **Counting until the deadline.** A goroutine hands over a dish every second and never stops. Write a `main` that counts the dishes that arrive until a context with a timeout of 3.5 seconds runs out.
 
 6. **Predict.** `service` is canceled by hand after 3 seconds; `table4` is its child, with a timeout of 1 second. After 2 seconds, what does `fmt.Println(service.Err(), table4.Err())` print?
 
 ::::{div}
 :class: afondo
-7. **The child's deadline.** The parent has a timeout of 2 seconds, and its child, one of 5. When is the child canceled, and what does its `Err()` say?
+7. **The child's deadline.** The parent has a timeout of 2 seconds, and its child has one of 5. When is the child canceled, and what does its `Err()` say?
 
-8. **Clearing the table.** `context.AfterFunc(ctx, f)` runs `f`, in its own goroutine, when `ctx` is canceled. Write a program that prints `table 4 asks for the bill`, cancels the context, and then, all by itself, the line `clear table 4` appears.
+8. **Clearing the table.** `context.AfterFunc(ctx, f)` runs `f`, in its own goroutine, when `ctx` is canceled. Write a program that prints `table 4 asks for the bill` and cancels the context, so that the line `clear table 4` then appears all by itself.
 ::::
 
 ## Answers

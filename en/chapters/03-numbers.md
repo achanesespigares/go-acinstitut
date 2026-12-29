@@ -9,7 +9,7 @@ subtitle: When they don't fit
 
 ## Starting point
 
-At the bar there is a machine that gives each order a number. It's one of the old ones, with two wheels: 00, 01, 02… Order 98 gets the 98, and 99, the 99.
+At the bar there is a machine that gives each order a number. It's one of the old ones, with two wheels: 00, 01, 02… Order 98 gets number 98, and order 99 gets number 99.
 
 What about the next one? The machine doesn't break or warn anyone. It gives out **00**. And if there's still a dish from the first round in the kitchen, there are two orders with the same number.
 
@@ -31,7 +31,7 @@ A byte can be in 256 different states, so 256 numbers fit in a one-byte variable
 
 The `u` in `uint8` comes from *unsigned*: it doesn't hold negatives and, in exchange, it goes higher. There are also `uint16`, `uint32` and `uint64`.
 
-:::{important} When it goes too far, it wraps around
+:::{important} A number that goes too far wraps around
 When a calculation goes beyond its type, Go doesn't complain. The number **wraps around**, like the order machine.
 :::
 
@@ -41,7 +41,7 @@ You'll almost always use `int`, and 9.2 quintillion is an awful lot. But it's go
 
 ### 1 · Dividing: the quotient and the remainder
 
-Before the edges, the math. There are 17 croquetas, the little croquettes no Spanish bar can do without, and 5 plates.
+Before we get to the edges, let's do some math. There are 17 croquetas, the little croquettes no Spanish bar can do without, and 5 plates.
 
 ```go
 package main
@@ -60,7 +60,7 @@ func main() {
 {"archivo":"datos/trazas/03-numeros-1.json","config":{"etiqueta":"/ and %","idea":"With integers, a division gives you two things: what each one gets and what is left over.","titulo":"The croquetas"}}
 ```
 
-`/` gives the quotient and `%`, the remainder. As in school, multiplying and dividing come before adding and subtracting, and parentheses rule. Among `*`, `/` and `%`, you go from left to right.
+`/` gives the quotient and `%` gives the remainder. As in school, multiplying and dividing come before adding and subtracting, and what's in parentheses comes before everything else. Among `*`, `/` and `%`, you go from left to right.
 
 There are also shortcuts for changing a variable based on the value it already has:
 
@@ -94,12 +94,12 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/03-numeros-2.json","config":{"etiqueta":"float64( )","idea":"One converts after dividing. The other one, before.","titulo":"Arriving late"}}
+{"archivo":"datos/trazas/03-numeros-2.json","config":{"etiqueta":"float64( )","idea":"One converts after dividing. The other one converts before.","titulo":"Arriving late"}}
 ```
 
-Line 8 arrives late. First it does `euros / people`, which between integers gives 2, and it converts when the decimals are already lost. **Convert before you divide.**
+Line 8 arrives late. First it does `euros / people`, which with two integers gives 2, and by the time it converts the result, the decimals are already lost. **Convert before you divide.**
 
-The other way around, from decimal to integer, `int` **cuts**: it drops the decimals, without rounding. With `price := 7.99`, `int(price)` is 7. To round there is `math.Round(price)`, from the `math` package, which gives 8.
+The other way around, from decimal to integer, `int` **cuts off** the decimals, without rounding. With `price := 7.99`, `int(price)` is 7. To round, there's `math.Round(price)`, from the `math` package, which gives 8.
 
 ### 3 · The order machine
 
@@ -131,7 +131,7 @@ From 255 it goes to 0. No error, no warning: the program keeps going as if nothi
 
 ### 4 · The edge of `int`
 
-With 8 bytes the same thing happens, only further away. This is the largest `int` there is.
+With 8 bytes the same thing happens; the edge is just farther away. This is the largest `int` there is.
 
 ```go
 package main
@@ -152,7 +152,7 @@ func main() {
 
 The largest one plus one gives the **smallest**. Signed numbers sit on a circle: when you go past the last positive one, you come in through the first negative one.
 
-### 5 · If it can be seen coming, it doesn't compile
+### 5 · If Go sees it coming, it doesn't compile
 
 There is one case in which Go does complain: when the number is written in the program and the compiler can do the math.
 
@@ -171,7 +171,7 @@ func main() {
 {"archivo":"datos/trazas/03-numeros-5.json","config":{"etiqueta":"does not compile","idea":"Three hundred doesn't fit in a byte, and that is known before starting.","titulo":"A 300 that doesn't fit","traduce":{"cannot use 300 (untyped int constant) as uint8 value in variable declaration (overflows)":"300 can't be stored in a `uint8`, because it goes over"}}}
 ```
 
-What the compiler does is look at constants. About variables it knows nothing: their value is only known when the program is running, and by then nobody is watching anymore.
+What the compiler does is look at constants. It knows nothing about variables: their value is only known when the program is running, and by then nobody is watching anymore.
 
 ### 6 · Making it fit by force
 
@@ -199,7 +199,7 @@ func main() {
 
 Of the 8 bytes in `total`, `uint8` keeps the first one, `2c`, and throws the rest away. That byte is 44, which is what is left when you take a full lap of 256 away from 300.
 
-That's why Go makes you write the conversions. It isn't to annoy you: something can get lost in each one, and it wants it on record that you asked for it.
+That's why Go makes you write the conversions. It isn't to annoy you: something can get lost in each one, and Go wants it on record that you asked for it.
 
 ### 7 · Decimals have an edge too
 
@@ -284,13 +284,13 @@ With `float64`, dividing by zero is not a panic. With `a := 0.0`:
 :class: seealso
 | | Go | Python | Rust |
 |---|---|---|---|
-| 255 + 1 in one byte | 0, without warning | There are no loose bytes: the integer grows | A panic; with `-O`, 0 |
+| 255 + 1 in one byte | 0, without warning | There are no one-byte integers: the integer grows | A panic; with `-O`, 0 |
 | The largest integer | `int`: about 9.2 quintillion | There isn't one | It depends on the type; the usual one, `i32`, goes up to about 2.1 billion |
 | 7.99 to an integer | 7 | 7 | 7 |
 | −7 divided by 2, as integers | −3 | −4 | −3 |
-| 0.1 + 0.2 | 0.30000000000000004 | 0.30000000000000004 | 0.30000000000000004 |
+| 0.1 + 0.2, in two variables | 0.30000000000000004 | 0.30000000000000004 | 0.30000000000000004 |
 
-Checked with Go 1.27, Python 3.13 and Rust 1.97. The row with the decimals is the only one that is the same in all three: it doesn't depend on the language, but on the processor.
+Checked with Go 1.27, Python 3.13 and Rust 1.97. The row with the decimals is the same in all three: it doesn't depend on the language, but on the processor.
 :::
 
 ## Connections

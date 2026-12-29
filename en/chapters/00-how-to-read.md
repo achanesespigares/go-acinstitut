@@ -7,7 +7,7 @@ Every chapter follows the same path, the one used in the genetic-constructive me
 1. An everyday **starting point**.
 2. The **question** that generalizes it.
 3. The minimal **idea** that holds it up.
-4. The **building**, with code.
+4. **Building it**, with code.
 5. The **connections** with other topics.
 6. **What is still missing**: something the chapter leaves open, which leads to the next one.
 
@@ -66,7 +66,7 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/00-como-leer-1.json","config":{"etiqueta":"preview","idea":"Two goroutines and a channel, which is the pass: the counter where the kitchen hands over the dishes. Move forward with the Step button.","titulo":"The kitchen and the dining room"}}
+{"archivo":"datos/trazas/00-como-leer-1.json","config":{"etiqueta":"preview","idea":"Two goroutines and a channel, which is the pass: the little window where the kitchen hands over the dishes. Move forward with the Step button.","titulo":"The kitchen and the dining room"}}
 ```
 
 ### When the program doesn't compile
@@ -109,7 +109,7 @@ A technical detail. When several goroutines work at once, the exact order can ch
 
 ## The same idea in three languages
 
-Some chapters have a box with the same problem solved in Go, in Python and in Rust. Python is the most comfortable one to write; Rust, the one that checks the most before starting. Go sits in the middle on purpose: little to learn, and fast.
+Some chapters have a box with the same problem solved in Go, in Python and in Rust. Python is the most comfortable one to write; Rust is the one that checks the most before starting. Go sits in the middle on purpose: little to learn, and fast.
 
 ## The same thread in other books
 

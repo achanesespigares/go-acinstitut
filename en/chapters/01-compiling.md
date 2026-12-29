@@ -34,7 +34,7 @@ go build program.go
 - `go build` **cooks and packs**: it creates the executable, `program`, and leaves it in the folder. To start it you type `./program`; the `./` means “the one in this folder”.
 
 :::{important} Go's lunch box has everything in it
-A Go executable carries inside everything it needs. Whoever receives it doesn't have to install anything, not even Go.
+A Go executable carries everything it needs with it. Whoever receives it doesn't have to install anything, not even Go.
 :::
 
 ## Building it
@@ -44,7 +44,7 @@ A Go executable carries inside everything it needs. Whoever receives it doesn't 
 The smallest program that does something you can see has three pieces.
 
 - `package main` says what kind of file it is: a program that can be started. Every Go file belongs to a **package**, and the one for the main program is called `main`.
-- `import "fmt"` asks for a tool that is already made. `fmt` is the package that prints text with a **f**or**m**a**t**.
+- `import "fmt"` asks for a ready-made tool. `fmt` is the package that prints text with a **f**or**m**a**t**.
 - `func main()` is the **main function**. Every Go program starts there. What it does goes between braces.
 
 Inside, `fmt.Println` prints a line. You read it as “the `Println` function from the `fmt` package”.
@@ -127,7 +127,7 @@ It refuses. This is how to read the message:
 - `./program.go:5:2:` is the place: the file, line 5 and column 2.
 - `"os" imported and not used` is what is wrong: `os` has been asked for, and nobody uses it.
 
-In other languages, leaving something unused doesn't matter or, at most, earns you a warning. In Go it's an error, and the same goes for variables, as you'll see in chapter 2. The reason is the one in any professional kitchen: what is on the counter and nobody uses gets in the way. And sometimes it's the clue to a slip.
+In other languages, leaving something unused doesn't matter or, at most, earns you a warning. In Go it's an error, and the same goes for variables, as you'll see in chapter 2. The reason is the one in any professional kitchen: anything on the counter that nobody uses gets in the way. And sometimes it's a sign that you've made a slip.
 
 :::{important} Go doesn't warn: it's either fine or it isn't
 The Go compiler has no warnings. Either the program is right and the compiler keeps quiet, or there is an error and there is no program.
@@ -166,7 +166,7 @@ It puts the spaces, the indents and the line breaks in their place. Most editors
 
 ### 5 · A failure in the middle of service
 
-Not everything can be checked before opening. There are programs that compile without a single complaint and fail later: a file is missing, or someone types letters where a number was supposed to go. When a Go program can't go on, it **panics**. The `panic` function causes it on purpose.
+Not everything can be checked before opening. There are programs that compile without a single complaint and fail later: a file is missing, or someone types letters where a number was supposed to go. When a Go program can't go on, it **panics**. The `panic` function makes that happen on purpose.
 
 ```go
 package main
@@ -201,7 +201,7 @@ Hello, world
 
 The file `program` is 2.3 MB. It seems like a lot for a greeting, and it's because of what it carries inside: besides your seven lines, everything that `fmt` needs and a part of Go, the **runtime**, which goes along with the program while it runs.
 
-In exchange, you can give it to anyone. Even to someone with a different system: from Linux or from a Mac, this command cooks a lunch box for Windows, `program.exe`.
+In exchange, you can give it to anyone, even to someone with a different system: from Linux or from a Mac, this command cooks a lunch box for Windows, `program.exe`.
 
 ```text
 GOOS=windows go build program.go
@@ -220,7 +220,7 @@ $ go list -deps program.go | wc -l
 60
 ```
 
-Sixty, counting yours, to print `Hello, world`. `fmt` needs other packages, and those need others.
+That's sixty, counting yours, to print `Hello, world`. `fmt` needs other packages, and those need others.
 
 And `go tool nm` lists the functions in the executable:
 
@@ -231,7 +231,7 @@ $ go tool nm program | grep -ci ' t runtime\.'
 1299
 ```
 
-One is yours, `main.main`. From the runtime there are 1299. In there are the two pieces that make Go special, and each one has its chapter in Part V: the **scheduler**, which divides the work among the goroutines, and the **garbage collector**, which frees the memory that is no longer used.
+One is yours, `main.main`. From the runtime there are 1299. In there are the two pieces that make Go special, and each one has its chapter in Part V: the **scheduler**, which decides which goroutine works at each moment, and the **garbage collector**, which frees the memory that is no longer used.
 
 On Linux, a program usually looks for the C library on the computer. This one doesn't:
 
@@ -255,12 +255,12 @@ A real project has many files, and it lives in a folder with a card, `go.mod`, w
 | `7 / 2` | 3 | 3.5 | 3 |
 | `7 / 2.0` | 3.5 | 3.5 | It doesn't compile |
 
-Checked with Go 1.27, Python 3.13 and Rust 1.97. In Go, `7 / 2.0` gives 3.5 because both numbers are written in the program. With variables it's another story, and it's in chapter 3.
+Checked with Go 1.27, Python 3.13 and Rust 1.97. In Go, `7 / 2.0` gives 3.5 because both numbers are written in the program. With variables it's another story, which you'll read in chapter 2.
 :::
 
 ## Connections
 
-- **History.** As [Rob Pike tells it](https://go.dev/talks/2012/splash.article), and he is one of its authors, legend has it that Go was conceived while they waited for a Google program to compile. It took 45 minutes. That's why compiling fast is an obsession in Go, and it's also where the fuss about unused packages comes from: every package you ask for has to be compiled.
+- **History.** As Rob Pike, one of its authors, [tells it](https://go.dev/talks/2012/splash.article), legend has it that Go was conceived while he and his colleagues waited for a Google program to compile. It took 45 minutes. That's why compiling fast is an obsession in Go, and it's also where the fuss about unused packages comes from: every package you ask for has to be compiled.
 - **Recipe or lunch box** is the difference between an **interpreter** and a **compiler**. The [Python book](https://python.antonychanes.com/en/) tells the other half.
 
 ```{anywidget} ../widgets/hilo.mjs
@@ -293,11 +293,11 @@ The programs in this chapter don't keep anything: the frame of `main` is empty. 
    fmt.Print("Goodbye")
    ```
 
-6. **Before opening or in the middle of service?** Without running anything, say which of these failures the compiler finds and which ones you only see when the program runs: (a) a brace is missing; (b) the file the program wants to read doesn't exist; (c) there's an `import` too many; (d) `panic("end")`.
+6. **Before opening or in the middle of service?** Without running anything, say which of these failures the compiler finds and which ones you only see when the program runs: (a) a brace is missing; (b) the file the program wants to read doesn't exist; (c) there's one `import` too many; (d) `panic("end")`.
 
 ::::{div}
 :class: afondo
-7. **Choosing the exit code.** `os.Exit(3)` ends the program on the spot with code 3. Write a program that says `Something went wrong` and ends like that. How is what you see in the terminal different from a panic? Don't forget to import `os`.
+7. **Choosing the exit code.** `os.Exit(3)` ends the program on the spot with code 3. Write a program that says `Something went wrong` and ends like that. How is what you see in the terminal different from what you see with a panic? Don't forget to import `os`.
 
 8. **Who did it?** Run the program from exercise 7 in two ways: with `go run program.go`, and with `go build program.go` followed by `./program`. After each one, type `echo $?`, which shows the last exit code. Why don't you get the same thing?
 ::::

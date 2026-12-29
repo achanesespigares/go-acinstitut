@@ -9,7 +9,7 @@ subtitle: The printing house in Barcelona
 
 ## Starting point
 
-In the second part of *Don Quixote* (chapter LXII), Don Quixote is walking through Barcelona and sees, written over a door, “Books printed here”. He has never seen a printing house, so in he goes. Inside, each typesetter is at his case with his sheet, and Don Quixote sees them, in Cervantes' words, “drawing sheets in one place, correcting in another, setting up type here, revising there” (the translation is John Ormsby's, from 1885). A single typesetter doesn't make a book: it's split into **sheets**, each one works on his own at the same time as the others, and in the end it all comes together in one book.
+In the second part of *Don Quixote* (chapter LXII), Don Quixote is walking through Barcelona and sees, written over a door, “Books printed here”. He has never seen a printing house, so in he goes. Inside, each typesetter is at his case with his sheet, and Don Quixote sees them, in Cervantes' words, “drawing sheets in one place, correcting in another, setting up type here, revising there” (the translation is John Ormsby's, from 1885). A single typesetter doesn't make a book: it's split into **sheets**, each one works on his own sheet at the same time as the others, and in the end it all comes together in one book.
 
 In this project, the book is *Don Quixote* itself, in the original Spanish, and the job is counting its words: how many there are, how many different ones and which ones come up the most. First a single typesetter will do it: one goroutine, the one for `main`. Then it will be split into sheets, each one in its own goroutine, with a condition that any typesetter knows: **you don't cut a sheet in the middle of a word**.
 
@@ -21,7 +21,7 @@ How many words does *Don Quixote* have, and which ones come up the most? And if 
 
 | | In the printing house | In Go |
 |---|---|---|
-| **the original** | the whole book, on the table | `os.ReadFile("quijote.txt")`: all of its bytes, in one go |
+| **the original** | the whole book, on the table | `os.ReadFile("quijote.txt")`: all of its bytes, all at once |
 | **the words** | whatever is between blanks and punctuation | `strings.FieldsFunc`, cutting where there's no letter (`unicode.IsLetter`), and in lowercase |
 | **the count** | a tally mark per word, in a table | a `map[string]int` (chapter 8) |
 | **the final list** | from the most repeated to the least | `slices.SortFunc` |
@@ -79,7 +79,7 @@ func main() {
 
 Three: `él`, `señor` and `él`. First, `strings.ToLower` turns the whole text into lowercase, with its `É` and its `Ñ`, which take up two bytes in UTF-8 (chapter 7). Then, `strings.FieldsFunc` goes over it **letter by letter**, not byte by byte, and asks `notLetter` about each one: where it says `true`, it cuts. What is left between two cuts is a word. Cuts in a row (`, ` or `! `) don't leave empty words: `FieldsFunc` skips them.
 
-Whether a letter is a letter is decided by `unicode.IsLetter`, with the Unicode rules. The project's common specification says something shorter: from `a` to `z`, from `A` to `Z`, and whatever goes from `À` to `ÿ` except `×` and `÷`. With this book it makes no difference, because it doesn't have a single letter from outside that list (the characters that aren't ASCII are `í ó á é — ñ ú ¿ ¡ » É ü « Á Í Ú Ó ï ù Ñ à`). With a book in Greek, it would.
+What counts as a letter is decided by `unicode.IsLetter`, with the Unicode rules. The project's common specification says something shorter: from `a` to `z`, from `A` to `Z`, and whatever goes from `À` to `ÿ` except `×` and `÷`. With this book it makes no difference, because it doesn't have a single letter from outside that list (the characters that aren't ASCII are `í ó á é — ñ ú ¿ ¡ » É ü « Á Í Ú Ó ï ù Ñ à`). With a book in Greek, it would.
 
 ### 2 · Counting and sorting
 
@@ -125,7 +125,7 @@ func main() {
 
 `the` (3), `and` (2) and then `hills`, `inn` and `plain`, all three with 1. Counting is the `counts[p]++` from chapter 8: if the word isn't there, the map gives 0 and 1 is added to it.
 
-A map has no order (chapter 8), so for the list everything goes into a slice of pairs, and it's sorted with `slices.SortFunc`. The comparison function returns a negative number if `a` goes before `b`, a positive one if it goes after and 0 if it makes no difference. First the times are compared, **backward** (`b` with `a`), so that they come out from most to least. If they tie, `cmp.Or` moves on to the second comparison: the one for the strings, in the order of their bytes, which is what the specification asks for (the `strcmp` from the C book). That's why `hills` goes before `inn`, and `inn` before `plain`.
+A map has no order (chapter 8), so for the list everything goes into a slice of pairs, and it's sorted with `slices.SortFunc`. The comparison function returns a negative number if `a` goes before `b`, a positive one if it goes after and 0 if it makes no difference. First it compares `Times`, **backward** (`b` with `a`), so that the list goes from most to least. If they tie, `cmp.Or` moves on to the second comparison: the one for the strings, in the order of their bytes, which is what the specification asks for (the `strcmp` from the C book). That's why `hills` goes before `inn`, and `inn` before `plain`.
 
 ### 3 · The whole book
 
@@ -197,13 +197,13 @@ With `go run words.go`, next to `quijote.txt`, it prints **exactly** the output 
 
 `os.ReadFile` returns `[]byte`, and `string(book)` converts it into a string. That conversion **doesn't check** that the bytes are valid UTF-8: if they aren't, when you go over them you get `U+FFFD` runes (chapter 7), which aren't letters, and which cut words. With this file that doesn't happen.
 
-How long does it take? With what you know from chapter 25, a benchmark with `b.Loop` that calls `countWords` with the book already read. On this computer (the Xeon at 2.3 GHz, with two cores), the median of ten measurements:
+How long does it take? With what you know from chapter 25, you write a benchmark with `b.Loop` that calls `countWords` with the book already read. On this computer (the Xeon at 2.3 GHz, with two cores), the median of ten measurements:
 
 ```text
 List-2        65.93m ± 13%    43.60Mi ± 0%    177 allocs/op
 ```
 
-About **66 milliseconds**, and **almost 44 MiB** asked of the fridge: twenty times what the book takes up. The memory profile (`-memprofile`) says where they come from: 91% are asked for by `strings.FieldsFunc`. To return the list of the 383,633 words, it keeps growing it with `append` (chapter 6), and every time the list gets too small, it copies all of it to a bigger place. The final list alone takes up 383,633 × 16 bytes, about 6 MB. And all that to use it once and throw it away.
+About **66 milliseconds**, and **almost 44 MiB** asked of the fridge: twenty times what the book takes up. The memory profile (`-memprofile`) says where they come from: `strings.FieldsFunc` asks for 91% of them. To return the list of the 383,633 words, it keeps growing it with `append` (chapter 6), and every time the list runs out of room, it copies all of it to a bigger place. The final list alone takes up 383,633 × 16 bytes, about 6 MB. And all that to use it once and throw it away.
 
 ### 4 · Without making the list
 
@@ -314,7 +314,7 @@ func main() {
 {"archivo":"datos/trazas/26-palabras-4.json","config":{"etiqueta":"sheets","idea":"Each one counts its own sheet, and main puts the counts together.","titulo":"Two typesetters, two sheets","nombres":{"typesetter":"typesetter 1"}}}
 ```
 
-The **second** typesetter's sheet gets there first: in the viewer there's only one burner (`runtime.GOMAXPROCS(1)`, so that the trace always comes out the same), and the last goroutine to be started cuts in line (chapter 21). And it doesn't matter: adding gives the same in any order, so `total` ends up with `sí: 2` and `no: 1` whichever gets there first. That's the beauty of splitting it up this way: each typesetter works **only with what is his**, in his own map, without touching anything that another one touches, and the only thing they share is the channel (the motto from chapter 16: don't communicate by sharing memory; share memory by communicating).
+The **second** typesetter's sheet gets there first: in the viewer there's only one burner (`runtime.GOMAXPROCS(1)`, so that the trace always comes out the same), and the last goroutine to be started cuts in line (chapter 21). And it doesn't matter: adding gives the same result in any order, so `total` ends up with `sí: 2` and `no: 1` whichever gets there first. That's the beauty of splitting it up this way: each typesetter works **only with what is his**, in his own map, without touching anything that another one touches, and the only thing they share is the channel (the motto from chapter 16: don't communicate by sharing memory; share memory by communicating).
 
 With several cores, for real, the two typesetters count at the same time. For the whole book, with `k` sheets cut where they should be (the `cut` from section 7):
 
@@ -359,11 +359,11 @@ Sheets/2-2     16.65m ±  1%
 Sheets/4-2     17.30m ±  7%
 ```
 
-With two sheets, **16.7 ms**: 1.4 times faster than the iterator without goroutines, not 2. And with four, nothing more: there are only two cores, so two of the four typesetters wait their turn (chapter 21), and splitting it up further only adds work.
+With two sheets, **16.7 ms**: 1.4 times faster than the iterator without goroutines, not 2. And with four you gain nothing more: there are only two cores, so two of the four typesetters wait their turn (chapter 21), and splitting it up further only adds work.
 
-Why isn't it half? `Sheets/1` tells you part of it: with a single sheet, the same work takes 2.5 ms more than the iterator, which is what it costs to **put together** the counts in `total`, something `main` does on its own, at the end. That bit isn't split up. And the two typesetters share the memory, the cache and the collector. It's Amdahl's law from chapter 21: whatever isn't split up sets the limit.
+Why isn't it half? `Sheets/1` tells you part of it: with a single sheet, the same work takes 2.5 ms more than the iterator, which is what it costs to **put together** the counts in `total`, something `main` does on its own, at the end. That part isn't split up. And the two typesetters share the memory, the cache and the collector. It's Amdahl's law from chapter 21: whatever isn't split up sets the limit.
 
-All in all, counting the whole of *Don Quixote*, from one end to the other, costs less than 17 thousandths of a second on this computer. The reference program in Python, the one from the specification, takes about 0.2 seconds.
+All in all, counting all of *Don Quixote*, from one end to the other, takes less than 17 thousandths of a second on this computer. The reference program in Python, the one from the specification, takes about 0.2 seconds.
 
 ::::{div}
 :class: afondo
@@ -408,11 +408,11 @@ func main() {
 {"archivo":"datos/trazas/26-palabras-5.json","config":{"etiqueta":"cut","idea":"Moving the cut forward to something that isn't a letter.","titulo":"A cut that doesn't split anything"}}
 ```
 
-`text[:4]` is `"la \xc3"`: the first byte of the `ñ` and nothing else (chapter 7). `cut` fixes it in two steps. First it moves forward to the beginning of a letter: `utf8.RuneStart` says whether a byte **starts** a letter (the ones in the middle in UTF-8 are `10xxxxxx`). Then, as long as what is there is a letter, it keeps going: that way it doesn't split a word. It stops at the blank in byte 7, and the sheets are `"la ñora"` and `" cabe"`.
+`text[:4]` is `"la \xc3"`: the first byte of the `ñ` and nothing else (chapter 7). `cut` fixes it in two steps. First it moves forward to the beginning of a letter: `utf8.RuneStart` says whether a byte **starts** a letter (the ones in the middle in UTF-8 are `10xxxxxx`). Then, as long as what is there is a letter, it keeps going: that way it doesn't split a word. It stops at the blank in byte 8, and the sheets are `"la ñora"` and `" cabe"`.
 
-With the whole book it happens for real. The exact middle of the 2,168,288 bytes is 1,084,144, and it lands in the middle of “puede **c|aber** en” (“can fit in”). If you cut there, out come `c` and `aber`: **383,634 words and 22,944 different**, one too many in each count. `cut` moves forward to 1,084,148, the line break after `caber`, and the count comes out right. They're the same numbers that the Rust book found with its program: two languages, the same book and the same fault, at the same byte.
+With the whole book it happens for real. The exact middle of the 2,168,288 bytes is 1,084,144, and it lands in the middle of “puede **c|aber** en” (“can fit in”). If you cut there, out come `c` and `aber`: **383,634 words and 22,944 different**, one too many in each count. `cut` moves forward to 1,084,148, the blank after `caber`, and the count comes out right. They're the same numbers that the Rust book found with its program: two languages, the same book and the same bug, at the same byte.
 
-A fault like this is one of the worst kind: nothing breaks, the program doesn't complain, and the output looks right. You only see it if you compare it with a single typesetter's count, word for word.
+A bug like this is one of the worst kind: nothing breaks, the program doesn't complain, and the output looks right. You only see it if you compare it with a single typesetter's count, word for word.
 ::::
 
 ::::{div}
@@ -420,7 +420,7 @@ A fault like this is one of the worst kind: nothing breaks, the program doesn't 
 ### 8 · One map for everybody
 
 :::{tip} Predict
-And if the two typesetters write to the **same** map, without a channel? And if you put a lock on it?
+What if the two typesetters write to the **same** map, without a channel? And what if you put a lock on it?
 :::
 
 Without a lock, it breaks:
@@ -445,7 +445,7 @@ Locked/1-2   26.20m ± 4%
 Locked/2-2   28.23m ± 5%
 ```
 
-With two goroutines, **slower** than with one, and slower than without goroutines. Each word asks for the lock: 383,633 times, for a job (adding 1) that is much shorter than what it costs to ask for it. The two typesetters spend their time waiting for each other. Each with his own map, and putting them together at the end, wins: when it comes to sharing, the less and the less often, the better.
+With two goroutines it's **slower** than with one, and slower than without goroutines. Each word asks for the lock: 383,633 times, for a job (adding 1) that is much shorter than what it costs to ask for it. The two typesetters spend their time waiting for each other. Giving each one his own map, and putting the maps together at the end, wins: when it comes to sharing, the less and the less often, the better.
 ::::
 
 :::{admonition} The same idea in three languages
@@ -464,7 +464,7 @@ The output of all three is the same, character by character. Checked with Go 1.2
 ## Connections
 
 - **History.** In the same chapter LXII, Don Quixote sees that in the printing house they're correcting a book called “The Second Part of the Ingenious Gentleman Don Quixote of La Mancha”, “by one of Tordesillas”. It's the false sequel that Alonso Fernández de Avellaneda published in 1614, while Cervantes was writing his own, which came out in 1615: Cervantes puts the false book inside his own to make fun of it. And splitting up a job into pieces, counting each piece separately and putting the counts together is exactly **MapReduce**, the system Google used to process its data on thousands of machines at once: the example that Dean and Ghemawat's article starts with ([OSDI 2004](https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/)) is counting the words in many documents.
-- **Math.** **Zipf's law**: the word in place $r$ appears about $C/r$ times, so the place multiplied by the times gives more or less the same. In *Don Quixote*: $2 \cdot 18{,}410 = 36{,}820$, $10 \cdot 4752 = 47{,}520$, $100 \cdot 388 = 38{,}800$ and $1000 \cdot 36 = 36{,}000$. Only `que` gets away, with 20,769. And 11,151 words, almost half of the different ones, appear just once.
+- **Math.** **Zipf's law**: the word in place $r$ appears about $C/r$ times, so the place multiplied by the number of times always gives more or less the same. In *Don Quixote*: $2 \cdot 18{,}410 = 36{,}820$, $10 \cdot 4752 = 47{,}520$, $100 \cdot 388 = 38{,}800$ and $1000 \cdot 36 = 36{,}000$. Only `que` gets away, with 20,769. And 11,151 words, almost half of the different ones, appear just once.
 - **Back of the envelope.** If with two cores it comes out 1.4 times faster, how much of the work is split up? With Amdahl, $1 / ((1-p) + p/2) = 1.42$ gives $p \approx 0.6$: 40% hasn't been split up, or has been split up badly. With a hundred cores, that 40% would leave the program, at most, 2.5 times faster.
 
 ```{anywidget} ../widgets/hilo.mjs
@@ -490,7 +490,7 @@ Here everything was in its place from the beginning: the whole book, in a file, 
 
 4. **Run it.** With 3 sheets, on which bytes do the cuts land? How far do they move from the exact third?
 
-5. **Zipf.** For places 1, 2, 10, 100 and 1000 on the list, print the word, its times and the place multiplied by the times.
+5. **Zipf.** For places 1, 2, 10, 100 and 1000 on the list, print the word, how many times it appears and the place multiplied by that number.
 
 6. **Break it.** Take out the first loop from `cut`, the one with `utf8.RuneStart`. Where does it now cut `"la ñora cabe"` at byte 4? Which words come out when you count the two sheets?
 
@@ -509,9 +509,9 @@ Here everything was in its place from the beginning: the whole book, in a file, 
 
 3. 11,151 appear just once. The longest one is `bienintencionadamente` (“with good intentions”), with 21 letters (and 21 bytes: it has no accents).
 
-4. The exact third is byte 722,762 and the cut lands on 722,766; two thirds, 1,445,525, and the cut on 1,445,530. They move 4 and 5 bytes: whatever is left of the word they landed in.
+4. The exact third is byte 722,762 and the cut lands on 722,766; two thirds is byte 1,445,525, and the cut lands on 1,445,530. They move 4 and 5 bytes: whatever is left of the word they landed in.
 
-5. 1 · `que` 20,769 → 20,769; 2 · `de` 18,410 → 36,820; 10 · `se` 4752 → 47,520; 100 · `mis` 388 → 38,800; 1000 · `obligado` 36 → 36,000.
+5. 1 · `que` 20,769 → 20,769; 2 · `de` 18,410 → 36,820; 10 · `se` (“himself”, “herself”) 4752 → 47,520; 100 · `mis` (“my”) 388 → 38,800; 1000 · `obligado` (“obliged”) 36 → 36,000.
 
 6. At 4. `utf8.DecodeRuneInString` with a byte from the middle of a letter returns `U+FFFD`, which isn't a letter, so `cut` believes that it's already in a good place. The sheets are `"la \xc3"` and `"\xb1ora cabe"`, and what gets counted is `la`, `ora` and `cabe`: the `ñora` has been lost without anything complaining.
 

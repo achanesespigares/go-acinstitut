@@ -9,7 +9,7 @@ subtitle: The tasting, card in hand
 
 ## Starting point
 
-Every dish on the menu has its **spec card**: a croqueta weighs 30 grams, and it comes out golden and at 70 degrees Celsius on the inside. As long as nobody touches the recipe, you can take it on trust. But the day the oil changes, or the flour, or the cook, the head chef holds a **tasting**: she prepares each dish, weighs it, sticks the thermometer in and compares it with its card. Whatever doesn't match, she writes down, and moves on to the next dish. If a dish comes out raw, there's no point in going on weighing it: she sets it aside and goes to the next one.
+Every dish on the menu has its **spec card**: a croqueta weighs 30 grams, and it comes out golden and at 70 degrees Celsius on the inside. As long as nobody touches the recipe, you can take it on faith. But the day the oil changes, or the flour, or the cook, the head chef holds a **tasting**: she prepares each dish, weighs it, sticks the thermometer in and compares it with its card. Whatever doesn't match, she writes down, and moves on to the next dish. If a dish comes out raw, there's no point in weighing it any further: she sets it aside and goes to the next one.
 
 She doesn't hold the tasting because she distrusts anybody, but because it's the only way to know, after a change, that everything is still as it was. And she doesn't do it by heart: the card says what has to come out.
 
@@ -28,7 +28,7 @@ So far, to know whether a program worked, you had to run it and look at what it 
 | **the card with many rows** | the same check, for each size | a table of cases, and `t.Run` for each row |
 | **what nobody tastes** | the dishes that nobody looks at | what **coverage** says that no test has run |
 
-A test is a program that asks a question **you already know the answer to**: “how much does `Tip(80)` give?”. If the answer isn't the one you expected, the test says so.
+A test is a program that asks a question **you already know the answer to**: “what does `Tip(80)` give?” If the answer isn't the one you expected, the test says so.
 
 From this chapter on, the viewer understands test files: it runs them with `go test -v`, as you would, and shows how the `testing` package calls each test.
 
@@ -63,7 +63,7 @@ func TestTip(t *testing.T) {
 
 The **`testing`** package calls it. In the files that end in `_test.go`, `go test` looks for the functions that start with `Test` and receive a `*testing.T`, compiles them together with the package into a separate executable, with a `main` that Go writes for you, and gets it running. That `main` calls each test, **each one in its own goroutine** (the lane in the viewer has the same name as the test).
 
-The test does the usual things: it calls `Tip(80)`, stores what it gives in `got` and compares it with what it has to give. Since it gives 8, it doesn't call anybody, and it finishes. `testing` prints `--- PASS: TestTip` and, since everything went well, `PASS`. The last line is added by `go test`: the package, and how long it took.
+The test does the usual things: it calls `Tip(80)`, stores what it gives in `got` and compares it with what it has to give. Since `Tip` gives 8, the test doesn't call anybody, and it finishes. `testing` prints `--- PASS: TestTip` and, since everything went well, `PASS`. The last line is added by `go test`: the package, and how long it took.
 
 The name `got` is a custom in Go, and so is the message `Tip(80) = …; want 8`: what was called, what it gave and what was expected. When a test fails a year from now, that message is all you'll have.
 
@@ -106,11 +106,11 @@ func TestTip(t *testing.T) {
 
 The one for 95 fails: `95 / 10` gives 9 (integer division throws away the decimals, chapter 3), and the tip of 9.50 € would have to round up to 10. At step 10, `t.Errorf` writes down in `t` that the test has failed and prints the message, with the file and the line. But it **doesn't stop it**: the test goes on, and also checks the bill of 0, which is fine.
 
-At the end, `testing` prints `--- FAIL: TestTip` and `FAIL`, and `go test` ends with code 1. That's what the systems that run the tests on their own, every time someone pushes a change, look at: 0, all good; anything else, something has broken.
+At the end, `testing` prints `--- FAIL: TestTip` and `FAIL`, and `go test` ends with code 1. That number is what gets checked by the systems that run the tests on their own every time someone pushes a change: 0, all good; anything else, something has broken.
 
 `t.Errorf` is `t.Logf` (print) plus `t.Fail` (write down the failure). That's why you use it when the rest of the test still makes sense: that way you see **all** the failures at once, and not just the first one.
 
-You fix the tip by rounding: `(bill + 5) / 10`. It's what the next sections use.
+You fix the tip by rounding: `(bill + 5) / 10`. That's what the next sections use.
 
 ### 3 · A table of cases
 
@@ -154,7 +154,7 @@ func TestTip(t *testing.T) {
 
 Up to two at once. `t.Run` starts each row as a **subtest**, in a goroutine all to itself and with its own `t`, and `TestTip` **waits** for it to finish before moving on to the next row (in its lane: “waiting for its subtest”). If a row fails, that subtest fails, and its parent test along with it; the other rows go on.
 
-Each subtest is called like its test, a slash and the name of the row: `TestTip/round`, `TestTip/uneven_bill` (spaces become `_`). With that name you can run just one of them:
+The name of each subtest is its test's name, a slash and the name of the row: `TestTip/round`, `TestTip/uneven_bill` (spaces become `_`). With that name you can run just one of them:
 
 ```text
 $ go test -count=1 -v -run TestTip/uneven_bill
@@ -173,7 +173,7 @@ The **table of cases** is the most common way of testing in Go: a slice of a `st
 ### 4 · Cutting it short or going on
 
 :::{tip} Predict
-`Table("4z")` returns an error. The test calls `t.Fatalf` and, below that, it still compares `n`. Does it get to compare it? And the `defer` at the beginning, does it get done?
+`Table("4z")` returns an error. The test calls `t.Fatalf` and, below that, it still compares `n`. Does it get to compare it? And does the `defer` at the beginning get done?
 :::
 
 ```go
@@ -210,14 +210,14 @@ It doesn't get to compare `n`. `t.Fatalf` writes down the failure, prints the me
 
 Comparing `n` after the error would make no sense: with an error, `n` is 0, and the second failure would only be misleading. The rule of thumb: **`Fatalf` when what comes next depends on this** (the file couldn't be opened, it couldn't be read), and `Errorf` for everything else.
 
-A warning from the `testing` documentation: `t.Fatalf` (and `t.FailNow`, which does the same without a message) is called from the test's goroutine, never from another one that the test has started. `runtime.Goexit` ends the goroutine **it's called from**: from another one, it would end that one, and the test would go on as if nothing had happened.
+A warning from the `testing` documentation: `t.Fatalf` (and `t.FailNow`, which does the same without a message) has to be called from the test's goroutine, never from another one that the test has started. `runtime.Goexit` ends the goroutine **it's called from**: from another one, it would end that one, and the test would go on as if nothing had happened.
 
-To clean up what a test leaves behind there's also `t.Cleanup(f)`: it sets `f` aside for when the test finishes, after its `defer`s (exercise 8).
+To clean up what a test leaves behind there's also `t.Cleanup(f)`: it writes `f` down for when the test finishes, after its `defer`s (exercise 8).
 
 ### 5 · What `go test` can do
 
 :::{tip} Predict
-Without `-v`, what does `go test` print if everything goes well? And if you run it twice in a row?
+Without `-v`, what does `go test` print if everything goes well? And what if you run it twice in a row?
 :::
 
 With the code in `tip.go` and the tests in `tip_test.go`, inside a module `kitchen` (all of this is in `checks/24-testing-a`):
@@ -250,7 +250,7 @@ coverage: 40.0% of statements
 ok  	kitchen	…
 ```
 
-Only 40%: in `tip.go` there's also a function `Shorten`, and no test calls it (exercise 4 gets to 100%). With `-coverprofile=c.out` and `go tool cover -html=c.out` you can see in color, line by line, what has been run. But the fact that a line has been run doesn't mean that it's right: 100% is no guarantee, and 40% is certainly a warning.
+Only 40%: in `tip.go` there's also a function `Shorten`, and no test calls it (exercise 4 gets to 100%). With `-coverprofile=c.out` and `go tool cover -html=c.out` you can see in color, line by line, what has been run. But just because a line has been run doesn't mean it's right: 100% is no guarantee, and 40% is certainly a warning.
 
 **`go vet`, built in.** Before it runs the tests, `go test` applies part of `go vet` (chapter 15): only the checks that are almost never wrong. A test with `t.Errorf("Tip(80) = %d", "eight")` doesn't even run:
 
@@ -258,7 +258,7 @@ Only 40%: in `tip.go` there's also a function `Shorten`, and no test calls it (e
 $ go test -count=1
 # kitchen
 # [kitchen]
-./vet_test.go:6:22:  (*testing.common).Errorf format %d has arg "eight" of wrong type string
+./vet_test.go:6:22: (*testing.common).Errorf format %d has arg "eight" of wrong type string
 FAIL	kitchen [build failed]
 ```
 
@@ -266,7 +266,7 @@ FAIL	kitchen [build failed]
 
 ```text
 # kitchen_test [kitchen.test]
-./outside_test.go:13:14:  name round not exported by package kitchen
+./outside_test.go:13:14: name round not exported by package kitchen
 FAIL	kitchen [build failed]
 ```
 
@@ -309,7 +309,7 @@ croq
 FAIL
 ```
 
-`Shorten` leaves three **bytes**, not four letters: the example was wrong, and `go test` caught it. That's why the examples in Go's documentation don't go stale: if the code changes and the example no longer gives what it says, the test fails. And the documentation (`go doc`, `pkg.go.dev`) shows them next to the function they name, `Tip` in `ExampleTip`.
+`Shorten` leaves three **bytes**, not four letters: the example was wrong, and `go test` caught it. That's why the examples in Go's documentation don't go stale: if the code changes and the example no longer gives what it says, the test fails. And the documentation at `pkg.go.dev` shows them next to the function they name, `Tip` in `ExampleTip`.
 
 Without the comment `// Output:`, the example is compiled but not run. With `// Unordered output:`, it's compared without looking at the order of the lines, for what comes out of a map.
 ::::
@@ -363,7 +363,7 @@ FAIL
 
 The fix is to count letters and not bytes: `[]rune(dish)` (exercise 5). *Fuzzing* arrived in Go 1.18, and Go was the first major language to bring it inside its own tool.
 
-But it doesn't find everything. With `Tip` and the property “never negative”, the same *fuzzing* ran for 30 seconds, more than two million tests, without finding anything. And there are bills that make it fail (exercise 7): they're so close to the edge that chance doesn't get there.
+But it doesn't find everything. With `Tip` and the property “if the bill isn't negative, the tip isn't either”, the same *fuzzing* ran for 30 seconds, more than two million tests, without finding anything. And there are bills that make it fail (exercise 7): they're so close to the edge that chance doesn't get there.
 ::::
 
 :::{admonition} The same idea in three languages
@@ -373,9 +373,9 @@ But it doesn't find everything. With `Tip` and the property “never negative”
 | A test | `func TestX(t *testing.T)` in a `_test.go` | a method `test_x` of a `unittest.TestCase` class | a function with `#[test]` |
 | Checking | `if got != want { t.Errorf(…) }`: no comparison functions | `self.assertEqual(got, want)` | `assert_eq!(got, want)` |
 | When it fails | `Errorf` goes on; `Fatalf` cuts it short | `assertEqual` cuts the test short (inside `subTest`, only that case) | `assert_eq!` cuts the test short: it's a panic |
-| Several cases | a table and `t.Run` | `with self.subTest(…)` | a loop, or a package from outside |
+| Several cases | a table and `t.Run` | `with self.subTest(…)` | a loop, or a third-party package |
 | Examples that are checked | `ExampleX` with `// Output:` | `doctest`, in the documentation | the examples in `///`, which `cargo test` runs |
-| Made-up inputs | `go test -fuzz`, built in | Hypothesis, a package from outside | `cargo fuzz`, a tool from outside |
+| Made-up inputs | `go test -fuzz`, built in | Hypothesis, a third-party package | `cargo fuzz`, a third-party tool |
 
 Checked with Go 1.27, Python 3.13 and Rust 1.97.
 :::
@@ -384,20 +384,20 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97.
 
 - **History.** Automated tests as we know them come from Smalltalk: Kent Beck described his small testing framework in “Simple Smalltalk Testing” (*The Smalltalk Report*, October 1994). As Martin Fowler tells it, the version for Java, **JUnit**, was born on a flight from Zurich to Atlanta, on the way to the 1997 OOPSLA conference, with Beck and Erich Gamma programming together ([“Xunit”](https://martinfowler.com/bliki/Xunit.html)). Go didn't copy that family: it has no `assert`, just `if` and `t.Errorf`, so that a test is ordinary code. And *fuzzing* arrived with Go 1.18, on March 15, 2022 ([“Go 1.18 is released!”](https://go.dev/blog/go1.18)).
 - **Math.** A test checks **one** case: it's a “there exists”. What you want to know is a “for all”: for every bill, the tip is right. No number of cases turns one into the other (that's why Dijkstra used to say that testing can show the presence of bugs, but never their absence). A property, like the one for *fuzzing*, is closer to the “for all”, but it's checked with a sample.
-- **Back of the envelope.** Why does *fuzzing* find half a letter right away, and not the bill that overflows? There are $2^{24}$ strings of three bytes, some 16.8 million: at the 70,000 tests per second it managed on this computer, it would go through all of them in 4 minutes. There are $2^{64}$ `int` bills: at the same rate, more than 8 million years. And only the 5 largest fail.
+- **Back of the envelope.** Why does *fuzzing* find half a letter right away, and not the bill that overflows? There are $2^{24}$ strings of three bytes, some 16.8 million: at the 70,000 tests per second it managed on this computer, it would go through all of them in 4 minutes. There are $2^{63}$ `int` bills from 0 up: at the same rate, more than 4 million years. And only the 5 largest fail.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
 {"libro":"rust","ruta":"/capitulos/pruebas","texto":"In Rust, cargo test, and Clippy, the red pencil in the margin."},
 {"libro":"python","ruta":"/chapters/testing-and-debugging","texto":"In Python, testing and debugging: assert, unittest and the tracebacks of the errors."},
 {"libro":"haskell","ruta":"/capitulos/quickcheck","texto":"In Haskell, QuickCheck: properties with made-up inputs, the ancestor of fuzzing."},
-{"libro":"c","ruta":"/chapters/testing","texto":"In C there's nothing inside the language: you put the tests together by hand."}
+{"libro":"c","ruta":"/chapters/testing","texto":"In C there's nothing built in: you put the tests together by hand."}
 ]}
 ```
 
 ## What is still missing
 
-Tests say whether the code does **what it should**. But two versions can do the same thing and take very different times: which of the two versions of `Shorten`, the one with bytes or the one with letters, is faster, and by how much? Looking at the clock once is no use: each run takes a slightly different time. To measure for real, `go test` has another kind of function, **benchmarks**, `BenchmarkX` (chapter 25).
+Tests say whether the code does **what it should**. But two versions can do the same thing and take very different amounts of time: which of the two versions of `Shorten`, the one with bytes or the one with letters, is faster, and by how much? Looking at the clock once doesn't help: each run takes a slightly different time. To measure for real, `go test` has another kind of function, **benchmarks**, `BenchmarkX` (chapter 25).
 
 ## Exercises
 
@@ -415,7 +415,7 @@ Tests say whether the code does **what it should**. But two versions can do the 
 
 ::::{div}
 :class: afondo
-7. **On the edge.** *Fuzzing* didn't find any bill with a negative tip. Think about it (chapter 3): for which bills does `(bill + 5) / 10` come out negative? Write a test that proves it, with `math.MaxInt`.
+7. **On the edge.** *Fuzzing* didn't find any bill with a negative tip. Think about it (chapter 3): for which bills, from 0 up, is `(bill + 5) / 10` negative? Write a test that proves it, with `math.MaxInt`.
 
 8. **Predict.** In what order are the lines printed?
 
@@ -463,7 +463,7 @@ Tests say whether the code does **what it should**. But two versions can do the 
 
    It passes: `"té"` is three bytes, and it isn't cut. The subtests are `TestShorten/egg`, `TestShorten/croquetas` and `TestShorten/té`.
 
-3. `TestTip/uneven_bill` and `TestTip/zero`: `e` is looked for anywhere in the name, not at the beginning, and `round` hasn't got one.
+3. `TestTip/uneven_bill` and `TestTip/zero`: `e` is looked for anywhere in the name, not just at the beginning, and `round` doesn't have one.
 
 4. `coverage: 100.0% of statements`: now both branches of `Shorten` are run, and `Tip` too.
 
@@ -493,4 +493,4 @@ Tests say whether the code does **what it should**. But two versions can do the 
 
 7. For the five largest ones, from `math.MaxInt - 4` to `math.MaxInt`: when you add 5, the `int` goes past the maximum and wraps around to the negatives (chapter 3). `Tip(math.MaxInt)` gives `-922337203685477580`. A test with `math.MaxInt - 5`, `math.MaxInt - 4` and `math.MaxInt` fails for the last two. One way to fix it: `bill/10 + (bill%10+5)/10`, which never adds up anything big.
 
-8. `it's burned`, `2: I turn off the heat`, `3: I clear the table`, `1: I wash the dishes`. `4: I plate it` doesn't come out: `t.Fatal` cuts the test short. First the goroutine's `defer`s are done, and then, once the test has finished, the `t.Cleanup`s, from the last one set aside to the first.
+8. `it's burned`, `2: I turn off the heat`, `3: I clear the table`, `1: I wash the dishes`. `4: I plate it` isn't printed: `t.Fatal` cuts the test short. First the goroutine's `defer`s are done, and then, once the test has finished, the `t.Cleanup`s, from the last one written down to the first.

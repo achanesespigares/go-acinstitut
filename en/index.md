@@ -5,7 +5,7 @@ subtitle: how your code thinks
 
 A book for learning Go by watching how each program thinks: line by line, with its memory in view and **with everything it does at once laid out side by side, lane by lane**. (*Mirar y ver* is Spanish for “to look and to see”.) It is part of a collection, with the books on [Python](https://python.antonychanes.com/en/), [R](https://r.antonychanes.com/en/), [Julia](https://julia.antonychanes.com/en/), SageMath, Lean 4, MATLAB, [SQL](https://sql.antonychanes.com/en/), [C](https://c.antonychanes.com/en/), Rust and Haskell, and it is made with the same method. Each idea starts from an everyday situation, is built with code and is checked by watching it run.
 
-Think of a restaurant on a Saturday night. The kitchen is making three dishes while the waiters take orders at two tables, and somebody is washing up. Nobody waits for anybody else to finish before getting on with their own work. And yet the dishes get to their table, because there's a place where they all meet: the pass, the window between the kitchen and the dining room.
+Think of a restaurant on a Saturday night. The kitchen is making three dishes while the waiters take orders at two tables, and somebody is scrubbing the pots. Nobody waits for anybody else to finish before starting on their own work. And yet the dishes get to their table, because there's a place where they all meet: the pass, the window between the kitchen and the dining room.
 
 Go was invented for programming like that. A program can have many tasks running, which in Go are called **goroutines**, and they pass things to each other through a pass called a **channel**. It takes very little writing: to start a task, you put the word `go` in front of it. The hard part is picturing what is going on, because several things are going on at once. In this book you can see it.
 
@@ -16,7 +16,7 @@ The whole book uses **Go 1.27**. You don't need to know how to program in any ot
 Like the IB programs, with their standard level and their higher level, this book has **two routes** that live side by side on the same pages.
 
 - The **core route** is the one everyone follows: the idea with a worked example, the program shown line by line and the exercises. It works for class and for learning on your own.
-- The **In depth** sections carry a black label. They tell you what Go does on the inside and how professionals work with it. You can skip them without losing the thread.
+- The **In depth** sections carry a black label. They tell you what Go does internally and how professionals work with it. You can skip them without losing the thread.
 
 Choose your route here. The whole book remembers your choice, and you can change it whenever you like from any chapter.
 
@@ -26,7 +26,7 @@ Choose your route here. The whole book remembers your choice, and you can change
 
 ## What is in it
 
-The book is complete: twenty-seven chapters, in five parts and two projects at the end. Start with [How to read this book](chapters/00-how-to-read.md). And to see your own programs from the inside, there's the [lab](chapters/lab.md). The whole table of contents:
+The book is complete: twenty-seven chapters. Twenty-five come in five parts, and the last two are projects. Start with [How to read this book](chapters/00-how-to-read.md). And to see your own programs from the inside, there's the [lab](chapters/lab.md). The whole table of contents:
 
 | Part | Chapters |
 |---|---|

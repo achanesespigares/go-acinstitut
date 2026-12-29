@@ -11,7 +11,7 @@ subtitle: if err != nil
 
 Table seven orders octopus, and there's none left. The kitchen doesn't throw the plate on the floor or close the restaurant. It sends the ticket back with a **note**: “no octopus left”. The waiter reads it and decides: offer something else, or tell the table.
 
-That note isn't a disaster. It's one more answer, and somebody has to read it.
+That note isn't a disaster. It's an answer like any other, and somebody has to read it.
 
 ## The question
 
@@ -64,9 +64,9 @@ func main() {
 {"archivo":"datos/trazas/12-errores-1.json","config":{"etiqueta":"error","idea":"Look at what's inside err: it isn't a string, it's a card with three fields.","titulo":"The ticket that comes back"}}
 ```
 
-`strconv.Atoi` returns `0` and a note. The note is a `*strconv.NumError`: a card with the function that failed (`Atoi`), what it was given (`"4z"`) and the reason. To print it, `fmt.Println` calls its `Error` method, and out comes `strconv.Atoi: parsing "4z": invalid syntax`.
+`strconv.Atoi` returns `0` and a note. The note is a `*strconv.NumError`: a card with the function that failed (`Atoi`), what it was given (`"4z"`) and the reason. To print it, `fmt.Println` calls its `Error` method, and you get `strconv.Atoi: parsing "4z": invalid syntax`.
 
-What matters is the order: you look at `err` first, and only if it's `nil` do you use `n`. When there's an error, `n` is `0`, and it doesn't mean anything.
+What matters is the order: you look at `err` first, and only if it's `nil` do you use `n`. When there's an error, don't look at `n`: here it's `0`, and it doesn't mean anything.
 
 ### 2 · Returning an error
 
@@ -108,7 +108,7 @@ func main() {
 
 That's how almost every Go function that can fail is written: the error comes **last** among the things it returns, and whoever calls it looks at it **right away**.
 
-### 3 · An error made to measure
+### 3 · A custom error
 
 Since `error` is an interface, any type with an `Error() string` method will do. That way a note can carry more than a string.
 
@@ -149,11 +149,11 @@ func main() {
 
 `serve` returns a `*SoldOut` inside an `error`. It prints `we only have 3 croquetas`. But the note also keeps how many were ordered, and whoever receives it can use that: you'll see it in section 6.
 
-Look at the end of `serve`: a plain `return nil`. It's exactly what chapter 11 recommended: if there's no error, `nil`, not a `nil` pointer inside the interface.
+Look at the end of `serve`: a plain `return nil`. It's exactly what chapter 11 recommended: if there's no error, return `nil`, not a `nil` pointer inside the interface.
 
 ### 4 · Passing the note up
 
-Quite often, whoever receives an error doesn't know what to do with it. What it does then is return it to its own caller, with a bit more context.
+Quite often, the function that receives an error doesn't know what to do with it. What it does then is return the error to its own caller, with a bit more context.
 
 ```go
 package main
@@ -231,7 +231,7 @@ func main() {
 {"archivo":"datos/trazas/12-errores-5.json","config":{"etiqueta":"if …; err","idea":"n and err only exist inside the if and its else.","titulo":"Handwritten tickets"}}
 ```
 
-`n` and `err` are born in the `if` and disappear when it closes. That way they aren't left lying around, and nobody uses by mistake an `n` that wasn't valid. It prints `skipping two` and, at the end, `5`.
+`n` and `err` are born in the `if` and disappear when it closes. That way they aren't left lying around, and nobody accidentally uses an `n` that wasn't valid. It prints `skipping two` and, at the end, `5`.
 
 ::::{div}
 :class: afondo
@@ -270,7 +270,7 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/12-errores-6.json","config":{"etiqueta":"errors.As","idea":"so starts out as nil. What does it point to afterward?","titulo":"What the note says"}}
+{"archivo":"datos/trazas/12-errores-6.json","config":{"etiqueta":"errors.As","idea":"The variable so starts out as nil. What does it point to afterward?","titulo":"What the note says"}}
 ```
 
 `errors.Is` asks whether **one particular error** is inside. `errors.As` asks whether there's **an error of a certain type** inside and, if there is, leaves it in the variable you pass it (that's why it receives `&so`, its address: chapter 9). Here `so` ends up pointing to the card inside, and the program prints `short by 2 croquetas`.
@@ -324,7 +324,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. In Go, `strconv.Atoi("4z")` on 
 
 ## Connections
 
-- **History.** On June 4, 1996, the first Ariane 5 broke up in the air on its maiden flight, about 40 seconds after its engine was ignited. According to [the inquiry board's report](https://csapp.cs.cmu.edu/2e/docs/ariane5rep.html), chaired by the mathematician Jacques-Louis Lions, the navigation computer converted a 64-bit number to a 16-bit integer, and it didn't fit: chapter 3. That conversion wasn't protected; nobody dealt with the error, and the computer shut itself down, as its specification told it to. The backup had shut down a fraction of a second earlier, for the same reason. After that, the main computer read as flight data what were in fact diagnostic messages.
+- **History.** On June 4, 1996, the first Ariane 5 broke up in the air on its maiden flight, about 40 seconds after its engine was ignited. According to [the report](https://csapp.cs.cmu.edu/2e/docs/ariane5rep.html) of the inquiry board, chaired by the mathematician Jacques-Louis Lions, the navigation computer converted a 64-bit number to a 16-bit integer, and it didn't fit: chapter 3. That conversion wasn't protected; nobody dealt with the error, and the computer shut itself down, as its specification told it to. The backup had shut down a fraction of a second earlier, for the same reason. After that, the main computer read as flight data what were in fact diagnostic messages.
 - **History, again.** In 2015, Rob Pike wrote [“Errors are values”](https://go.dev/blog/errors-are-values): since errors are values, you can program with them, and not just check whether they're `nil`.
 - **Math.** The square root isn't defined for negative numbers: it's a **partial function**. Returning a value and an error makes it total: there's an answer for every input, even if sometimes the answer is “it can't be done”.
 

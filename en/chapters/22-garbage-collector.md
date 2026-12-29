@@ -11,11 +11,11 @@ subtitle: Who empties the walk-in fridge
 
 In chapter 9 the kitchen had two places to keep things: each cook's **counter**, which is wiped clean when the recipe is finished (the stack), and the **walk-in fridge**, where whatever has to last longer is kept (the heap). The counter is no trouble. The fridge is: it keeps filling up with lunch boxes, and if nobody empties it, one day nothing else will fit.
 
-But which boxes can you throw away? Only the ones nobody has any use for anymore. So, every now and then, someone takes stock: they look at what is on the counters and on the kitchen's notice board, follow each label that says “this is in the fridge, shelf 3”, and mark everything they find. Whatever hasn't been marked is something nobody can ask for: out it goes.
+But which boxes can you throw away? Only the ones nobody has any use for anymore. So, every now and then, someone takes stock: they look at what is on the counters and on the kitchen's bulletin board, follow each label that says “this is in the fridge, shelf 3”, and mark everything they find. Whatever hasn't been marked is something nobody can ask for: out it goes.
 
 ## The question
 
-In Go nobody writes `free`, as in C, and you don't have to say when you're done with something either. Who frees the memory in the fridge, and how does it know that it's no longer used?
+In Go nobody writes `free`, the way you do in C, and you don't have to say when you're done with something either. Who frees the memory in the fridge, and how does it know that it's no longer used?
 
 ## The idea
 
@@ -23,7 +23,7 @@ Go's **garbage collector** takes stock in exactly that way.
 
 | | In the kitchen | In Go |
 |---|---|---|
-| the **roots** | what is on the counters and on the notice board | the variables on the stacks of all the goroutines, and the global ones |
+| the **roots** | what is on the counters and on the bulletin board | the variables on the stacks of all the goroutines, and the global ones |
 | the **arrows** | the labels that say where each box is | pointers, slices, maps… |
 | **alive** | a box you can get to by following labels from a counter | a value on the heap that you can get to from a root |
 | **garbage** | a box that no label leads to anymore | a value on the heap that you can't get to |
@@ -38,7 +38,7 @@ From this chapter on, the viewer shows the **walk-in fridge**: what is on the he
 ### 1 · What goes into the fridge
 
 :::{tip} Predict
-`onTheStack` returns a ticket; `inTheFridge`, the address of a ticket. Which of the two ends up in the fridge?
+`onTheStack` returns a ticket; `inTheFridge` returns the address of a ticket. Which of the two ends up in the fridge?
 :::
 
 ```go
@@ -70,7 +70,7 @@ func main() {
 {"archivo":"datos/trazas/22-recolector-1.json","config":{"etiqueta":"the heap","idea":"One ticket on the stack and another in the fridge.","titulo":"Counter or fridge?","camara":true}}
 ```
 
-Only the one for the stew. `onTheStack` returns a copy of the ticket, which stays on `main`'s stack, in `a`: when `main` finishes, it will disappear along with its frame, without anybody having to do anything. `inTheFridge` returns `&Ticket{…}`, the address of a ticket that has to go on existing once `inTheFridge` has finished: the compiler sends it to the fridge (chapter 9's escape analysis). In the fridge, `b` points to it.
+Only the stew ticket. `onTheStack` returns a copy of the ticket, which stays on `main`'s stack, in `a`: when `main` finishes, it will disappear along with its frame, without anybody having to do anything. `inTheFridge` returns `&Ticket{…}`, the address of a ticket that has to go on existing once `inTheFridge` has finished: the compiler sends it to the fridge (chapter 9's escape analysis). In the fridge, `b` points to it.
 
 The collector only works on the fridge. That's why what doesn't escape gives it no work, and in a program that asks for little on the heap, you hardly notice the collector.
 
@@ -110,7 +110,7 @@ func main() {
 {"archivo":"datos/trazas/22-recolector-2.json","config":{"etiqueta":"garbage","idea":"Two arrows, and then none.","titulo":"Nothing leads there anymore","camara":true}}
 ```
 
-With `p = nil` (step 6), the ticket is still alive: `q` points to it. It becomes garbage with `q = nil` (step 8), when you **can't get to it** from any variable anymore. But it doesn't disappear at that moment: it's still in the fridge until the collector goes by. And in this program it never does, because the program asks for so little that there's no need. When the program ends, all of its memory goes back to the system in one go.
+With `p = nil` (step 6), the ticket is still alive: `q` points to it. It becomes garbage with `q = nil` (step 8), when you **can't get to it** from any variable anymore. But it doesn't disappear at that moment: it's still in the fridge until the collector goes by. And in this program it never does, because the program asks for so little that there's no need. When the program ends, all of its memory goes back to the system all at once.
 
 In Go you don't say “I don't want this anymore”. It's enough to stop pointing to it.
 
@@ -153,14 +153,14 @@ func main() {
 {"archivo":"datos/trazas/22-recolector-3.json","config":{"etiqueta":"runtime.GC","idea":"The collector collects the ticket, and lets you know.","titulo":"Taking stock","camara":true}}
 ```
 
-At step 5 the collector goes by: it marks what can be reached from the variables and throws away the rest, the ticket for table 4. And then in comes a goroutine that the program didn't start, `cleanups`: it belongs to the runtime itself, and it calls `notify(4)`. `notify` leaves the 4 in the channel, and `main` prints it. The ticket really has been collected.
+At step 5 the collector goes by: it marks what can be reached from the variables and throws away the rest, the ticket for table 4. And then in comes a goroutine that the program didn't start, `cleanups`: it belongs to the runtime itself, and it calls `notify(4)`. `notify` hands over the 4 through the channel, and `main` prints it. The ticket really has been collected.
 
 `runtime.AddCleanup` arrived in Go 1.24. The cleanup doesn't receive the ticket (it no longer exists), but a value that you give it when you register it, here `p.Table`. If it received the ticket, or something that led to it, the ticket would still be alive because of the cleanup, and it would never be collected (exercise 4). And there's no guarantee that it gets called: if the program ends before the collector goes by, it isn't. It's for letting go of things outside Go (a file, memory from C), not for the logic of the program.
 
 ### 4 · Two that point to each other
 
 :::{tip} Predict
-Table 4 points to table 7, and 7 to 4. Then `a` and `b` become `nil`. Are they collected, if they still point to each other?
+Table 4 points to table 7, and 7 to 4. Then `a` and `b` become `nil`. Are they collected, even though they still point to each other?
 :::
 
 ```go
@@ -200,7 +200,7 @@ func main() {
 {"archivo":"datos/trazas/22-recolector-4.json","config":{"etiqueta":"cycle","idea":"Two tables side by side, and nobody who can get to them.","titulo":"Tables pushed together","camara":true,"nombres":{},"notas":{"10":"It has already let you know about table 4. Now `cleanups` calls `notify` again, with `number = 7`: the other table."}}}
 ```
 
-Both of them are collected (step 9). Each one has an arrow coming in, the one from the other, but the collector doesn't count arrows: it starts from the roots, and from the variables you can't get to either of them anymore. A loose **cycle** is garbage like any other.
+Both of them are collected (step 9). Each one has an arrow coming in from the other, but the collector doesn't count arrows: it starts from the roots, and from the variables you can't get to either of them anymore. A loose **cycle** is garbage like any other.
 
 Not every language does it this way. If each value kept count of how many point to it and was freed when the count got to zero (**reference counting**), these two tables would always have a count of 1, and they would never be freed. It happens in Python without its cycle collector, and in Rust with `Rc` (in the box below).
 
@@ -244,11 +244,11 @@ func main() {
 {"archivo":"datos/trazas/22-recolector-5.json","config":{"etiqueta":"slices","idea":"Three numbers holding on to a thousand.","titulo":"A little holds on to a lot","camara":true}}
 ```
 
-Not at the first `runtime.GC()` (step 6): `small` looks at the same array (chapter 6) and, as long as you can get to it, all of it, it can't be thrown away. Three numbers hold on to a thousand. With `slices.Clone`, `small` now looks at a new array, of 3, and nobody is left for the big one (step 7); at the second `runtime.GC()` it's collected (step 8).
+Not at the first `runtime.GC()` (step 6): `small` looks at the same array (chapter 6) and, as long as you can get to it, no part of it can be thrown away. Three numbers hold on to a thousand. With `slices.Clone`, `small` now looks at a new array, of 3, and nobody points to the big one anymore (step 7); at the second `runtime.GC()` it's collected (step 8).
 
 The same goes for text: a piece of a `string` looks at the same bytes (chapter 7). If you keep three letters from a 100 MB file, you keep the whole file. The solution is the same: make a copy of what you want to keep.
 
-**When the collector goes by.** In a normal program you don't call `runtime.GC()`: the collector gets going on its own when the heap has grown enough since last time. How much is decided by `GOGC`, which is 100: if 10 MB are left alive after a pass, the next one starts at around 20 MB, what is alive plus as much again (plus a bit more for the roots). With `GOGC=50`, at around 15; with `GOGC=off`, it never goes by. And since Go 1.19, `GOMEMLIMIT` also puts a cap on all the memory: if it's getting close, the collector goes by sooner.
+**When the collector goes by.** In a normal program you don't call `runtime.GC()`: the collector gets going on its own when the heap has grown enough since last time. How much is decided by `GOGC`, which is 100: if 10 MB are left alive after a pass, the next one starts at around 20 MB, what is alive plus as much again (plus a bit more for the roots). With `GOGC=50`, at around 15; with `GOGC=off`, it never goes by. And since Go 1.19, `GOMEMLIMIT` also puts a cap on all the memory: if the program gets close to the cap, the collector goes by sooner.
 
 **While the program goes on.** Go's collector doesn't stop the program to take stock: it marks while the goroutines are working (it's *concurrent*), and it only stops them for an instant, at the beginning and at the end. So as not to miss anything the program moves in the meantime, it uses the **three colors**: white (not looked at), gray (reached, but with arrows still to follow) and black (reached and checked). Whatever ends up white is garbage. And each time the program writes a pointer during the marking, a small **write barrier** lets the collector know. It doesn't move anything either: what is in the fridge stays on its shelf.
 ::::
@@ -268,7 +268,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97.
 ## Connections
 
 - **History.** The first garbage collector was John McCarthy's, for Lisp: he describes it in “Recursive functions of symbolic expressions and their computation by machine, Part I” (*CACM*, April 1960). The idea of collecting the garbage **while** the program is working, with the three colors, comes from Edsger Dijkstra, Leslie Lamport and three other authors: “On-the-fly garbage collection: an exercise in cooperation” (*CACM* 21(11), 1978, [EWD 630](https://www.cs.utexas.edu/~EWD/transcriptions/EWD06xx/EWD630.html)). Go's own, a concurrent one, arrived in Go 1.5 (August 2015); Rick Hudson told the story in his talk at ISMM 2018, on the Go blog ([“Getting to Go”](https://go.dev/blog/ismmkeynote)). And since Go 1.26, Go uses a new collector, Green Tea, which according to the release notes spends between 10 and 40% less on collecting, in programs that use it a lot ([Go 1.26 release notes](https://go.dev/doc/go1.26)).
-- **Math.** The heap is a **directed graph**: the values are the vertices, and the pointers, the edges. What is alive is the set of vertices that can be reached from the roots, and marking is a walk through the graph, as if it were a maze. Walking a graph takes time in proportion to what you reach: that's why marking costs as much as there is **alive**, not as much as there is garbage.
+- **Math.** The heap is a **directed graph**: the values are the vertices, and the pointers are the edges. What is alive is the set of vertices that can be reached from the roots, and marking is a walk through the graph, as if it were a maze. Walking a graph takes time in proportion to what you reach: that's why marking costs as much as there is **alive**, not as much as there is garbage.
 - **Back of the envelope.** With `GOGC = 100`, the heap gets up to twice what is alive before each pass: with 100 MB alive, up to around 200 MB. With `GOGC = 50`, up to around 150 MB, and the collector goes by twice as often. More memory, less work; less memory, more work.
 
 ```{anywidget} ../widgets/hilo.mjs
@@ -294,7 +294,7 @@ So far, every program in this book has been a single file, with a `package main`
 
 2. **Predict.** In section 2, `fmt.Println(p.Dish)` is added after `q = nil`. What happens?
 
-3. **Do the math.** After a pass of the collector, 40 MB are left alive. At around how many does the next one start, with `GOGC=100`? And with `GOGC=50` and `GOGC=200`? (Leaving out the roots.)
+3. **Do the math.** After a pass of the collector, 40 MB are left alive. At around how many MB does the next one start, with `GOGC=100`? And with `GOGC=50` and `GOGC=200`? (Leaving out the roots.)
 
 4. **Predict.** In section 3, the cleanup receives the whole ticket: `runtime.AddCleanup(p, notify, p)`, with `func notify(c *Ticket)`. What happens?
 
@@ -329,6 +329,6 @@ So far, every program in this book has been a single file, with a `package main`
    }
    ```
 
-7. `true` while `p` points to it, and `nil` after that: with `p = nil` you can't get to the ticket from any variable anymore (the weak pointer doesn't count), and the collector collects it. It's good for caches: keeping something as long as someone else is using it, without holding on to it.
+7. `true` while `p` points to it, and `false` after that, because by then `w.Value()` gives `nil`. With `p = nil` you can't get to the ticket from any variable anymore (the weak pointer doesn't count), and the collector collects it. It's good for caches: keeping something as long as someone else is using it, without holding on to it.
 
 8. `has the collector gone by? true`: the heap grows and the collector goes by several times. With `GOGC=off`, `false`: it never goes by, and the program is left with the 200 MB. That may be fine for a short program; in a server, the memory would run out.

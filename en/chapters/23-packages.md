@@ -1,6 +1,6 @@
 ---
 title: Packages and modules
-subtitle: Each station, its own counter
+subtitle: To each station its own counter
 ---
 
 ```{anywidget} ../widgets/rutas.mjs
@@ -13,7 +13,7 @@ As long as the restaurant was small, a single cook did everything. Now there are
 
 Before the first ticket, each station does its **mise en place**: it chops, measures and gets ready whatever it's going to need. And it does so in order: if the pastry station needs the cream that the cold station whips, the cold station goes first.
 
-What isn't made in-house comes from outside. The restaurant has a **list of suppliers**: the olive oil, from such and such a mill, and from this year's harvest at the earliest. And it keeps the **delivery slips**, with a seal that says exactly what arrived, to notice right away if one day they bring something else.
+What isn't made in-house comes from outside. The restaurant has a **list of suppliers**: the olive oil, from such and such a mill, and from this year's harvest at the earliest. And it keeps the **packing slips**, with a seal that says exactly what arrived, so that it notices right away if one day they bring something else.
 
 ## The question
 
@@ -28,11 +28,11 @@ So far, every program in this book has been a single file. How do you split a pr
 | **unexported** | what stays in the station | what starts with a lowercase letter: `served`, `doneness` |
 | **initialization** | the mise en place, before the first ticket | the package's variables and its `init`s, before `main` |
 | **module** | the restaurant, with its list of suppliers | a folder with a `go.mod` file |
-| **`go.sum`** | the delivery slips, with their seal | the fingerprint of what was downloaded from each module |
+| **`go.sum`** | the packing slips, with their seal | the fingerprint of what was downloaded from each module |
 
 A **package variable** is one that is declared outside every function. It doesn't live in any frame on the stack: it lasts for the whole program, and any function in the package can see it. From this chapter on, the viewer shows it in a box of its own, **package `main`**, and it also shows what Go does with it before it calls `main`.
 
-Several files and several packages, on the other hand, are something the viewer can't draw: it follows a single file. That part is shown with real modules, put together and compiled with `go` (everything that comes out here is in `checks/23-packages-a`).
+Several files and several packages, on the other hand, are something the viewer can't draw: it follows a single file. That part is shown with real modules, put together and compiled with `go` (almost everything you see here is in `checks/23-packages-a`).
 
 ## Building it
 
@@ -70,7 +70,7 @@ func main() {
 
 It prints `main: dishes is 2`. Before it calls `main`, Go **initializes the package**, and it does so in two stages:
 
-1. First, the **package variables**. The ones whose value is known when compiling, such as `menu`, already have it when the program starts. The ones whose value isn't, such as `dishes`, which calls `count`, are worked out now, in a function that Go writes for you, `main.init` (step 1). When `dishes` is worked out, the menu has two dishes.
+1. First, the **package variables**. The ones whose value is known at compile time, such as `menu`, already have it when the program starts. The ones whose value isn't, such as `dishes`, which calls `count`, are worked out now, in a function that Go writes for you, `main.init` (step 1). When `dishes` is worked out, the menu has two dishes.
 2. Then, the **`init`** functions that you've written (step 3). This one adds the flan, but `dishes` had already been worked out: it isn't worked out again.
 
 `init` receives nothing and returns nothing, and it can't be called: `init()` from `main` doesn't compile (`undefined: init`, in `checks/23-packages-c`). Go calls it, once, and only Go. It's for getting ready what doesn't fit in a single expression. If it does fit, a variable with its value is better: you can read it at a glance, without looking for where it changes.
@@ -107,9 +107,9 @@ func main() {
 {"archivo":"datos/trazas/23-paquetes-2.json","config":{"etiqueta":"order","idea":"The order is decided by who depends on whom.","titulo":"First whatever is needed"}}
 ```
 
-It prints `9 4 5 5`. The order isn't that of the lines: it's `d`, `b`, `c` and `a`.
+It prints `9 4 5 5`. They aren't worked out in the order of the lines, but in this one: `d`, `b`, `c` and `a`.
 
-`d = 3` is known when compiling: it's already 3 when the program starts. `a` is the first in the block, but it needs `c` and `b`, which don't have a value yet, so it waits. `b` calls `f`, which uses `d`, which is already there: so `b` goes, and `d` becomes 4 (steps 2 to 4). Then `c`, and `d` becomes 5. And at last `a`, which now has what it needs: 5 + 4 = 9 (steps 7 and 8).
+`d = 3` is known at compile time: it's already 3 when the program starts. `a` is the first in the block, but it needs `c` and `b`, which don't have a value yet, so it waits. `b` calls `f`, which uses `d`, which is already there: so `b` goes, and `d` becomes 4 (steps 2 to 4). Then `c`, and `d` becomes 5. And at last `a`, which now has what it needs: 5 + 4 = 9 (steps 7 and 8).
 
 Go's rule: at each step it works out the first variable, in the order in which they're written, that **doesn't depend on any that hasn't been worked out**. To know what a variable depends on, Go also looks inside the functions it calls (`b` depends on `d` through `f`). This example, with its four letters, is the one in the Go specification.
 
@@ -145,13 +145,13 @@ func main() {
 {"archivo":"datos/trazas/23-paquetes-3.json","config":{"etiqueta":"package variables","idea":"A variable outside every function, and another one that hides it.","titulo":"Two served"}}
 ```
 
-It prints `served: 10`, not 2. Look at the package's box: `served` goes up to 1 and to 2, while the frames of `serve` appear and are erased. A package variable isn't in any frame: it lasts for the whole program, and whoever names it can change it.
+It prints `served: 10`, not 2. Look at the package's box: `served` goes up to 1 and then to 2, while the frames of `serve` appear and are erased. A package variable isn't in any frame: it lasts for the whole program, and whoever names it can change it.
 
 But at step 6 **another** `served` appears, in the frame of `main`: `served := 10` declares a new variable, which hides the package's own (the “hidden” of chapter 2). From then on, inside `main`, `served` is `main`'s. `serve`, which is outside, still sees the package's and raises it to 2, but `main` prints its own: 10.
 
-With `served = 10`, without the colon, there would be no new variable: the package's would change (exercise 4).
+With `served = 10`, without the colon, there would be no new variable: you'd be changing the package's `served` (exercise 4).
 
-A package variable is convenient, but it has a price: any function in the package can change it, so when its value is odd, you have to look in all of them. And if several goroutines touch it, it needs a lock (chapter 18). That's why they aren't used much, and almost always for things that don't change.
+A package variable is convenient, but it has a price: any function in the package can change it, so when it has a strange value, you have to look in all of them. And if several goroutines touch it, it needs a lock (chapter 18). That's why they aren't used much, and when they are, it's almost always for things that don't change.
 
 ### 4 · Splitting the program into packages
 
@@ -253,7 +253,7 @@ That's why `kitchen` offers `Served()` and not the variable: from outside you ca
 ### 5 · The module: `go.mod`, `go get` and `go.sum`
 
 :::{tip} Predict
-Your module asks for version v1.2.0 of a module A. Another module that you use asks for v1.4.0 of A, and the latest one there is is v1.9.0. Which one does Go use?
+Your module asks for version v1.2.0 of a module A. Another module that you use asks for v1.4.0 of A, and the latest version is v1.9.0. Which one does Go use?
 :::
 
 A **module** is a set of packages that are published and versioned together: a folder with a `go.mod`. The `errgroup` from chapter 20 is in the module `golang.org/x/sync`. To use it, you ask for it with `go get`:
@@ -286,9 +286,9 @@ golang.org/x/sync v0.25.0/go.mod h1:sUUOizhqBxiL6pEWpqNLUiaJn1ShEbZ6BBqskPbjZm0=
 
 **Versions** have three numbers, `v1.4.2`: the last one goes up with fixes, the middle one with new things that don't break anything, and the first one when something no longer works as before. Go takes this seriously: within the same major version, the new has to work wherever the old one did. If a module breaks something and moves to v2, it changes its name: `example.com/kitchen/v2`. For Go it's another module, and a program can use both at once.
 
-**Which version is used.** Each `go.mod` says the **minimum** it needs of each module. Go gathers everybody's minimums and, for each module, picks the highest of those minimums: the lowest version that satisfies them all. In the “Predict”, v1.4.0. Not v1.9.0: nobody has asked for the latest one, and nobody has tried it with your program. It's called **minimal version selection**, and the beauty of it is that the result doesn't change because someone publishes something new tomorrow: the same list gives the same build. To move to the latest one, you ask for it: `go get golang.org/x/sync@latest`.
+**Which version is used.** Each `go.mod` says the **minimum** it needs of each module. Go gathers everybody's minimums and, for each module, picks the highest of those minimums: the lowest version that satisfies them all. In the “Predict”, v1.4.0. Not v1.9.0: nobody has asked for the latest one, and nobody has tried it with your program. It's called **minimal version selection**, and the beauty of it is that the result doesn't change just because someone publishes something new tomorrow: the same list gives the same build. To move to the latest one, you ask for it: `go get golang.org/x/sync@latest`.
 
-**`go.sum`.** Each line has a module, its version and a fingerprint (`h1:` is SHA-256): one for the module's files and another for its `go.mod`. If one day what is downloaded doesn't give the same fingerprint, `go` refuses to use it. The first time, besides, it checks it against a public database of fingerprints, `sum.golang.org`. Both files, `go.mod` and `go.sum`, are kept with the code.
+**`go.sum`.** Each line has a module, its version and a fingerprint (`h1:` is SHA-256): one for the module's files and another for its `go.mod`. If one day what is downloaded doesn't give the same fingerprint, `go` refuses to use it. And the first time, it also checks the fingerprint against a public database, `sum.golang.org`. Both files, `go.mod` and `go.sum`, are kept with the code.
 
 **`go mod tidy`.** Right after the `go get`, `go.mod` has `// indirect` after `golang.org/x/sync`, because `go get` doesn't look at the code. `go mod tidy` does: it adds what is imported and missing, takes out what isn't needed, and leaves the line clean. It's the command you'll use almost always.
 
@@ -299,7 +299,7 @@ $ GOTOOLCHAIN=local go build .
 go: go.mod requires go >= 1.99 (running go 1.27.5; GOTOOLCHAIN=local)
 ```
 
-(Without `GOTOOLCHAIN=local`, `go` would try to download that Go.) And it also decides which rules of the language apply. It's what you saw in chapter 13: a module with `go 1.21` still follows the old rule for the `for`, the one where all the passes share the variable, and from `go 1.22` on, each pass has its own. That way, a new Go doesn't change what old code does.
+(Without `GOTOOLCHAIN=local`, `go` would try to download that Go.) The `go` line also decides which rules of the language apply. It's what you saw in chapter 13: a module with `go 1.21` still follows the old rule for the `for`, the one where all the passes share the variable, and from `go 1.22` on, each pass has its own. That way, a new Go doesn't change what old code does.
 
 Since Go 1.16, everything is compiled as a module, whether there's a `go.mod` or not.
 
@@ -333,12 +333,12 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/23-paquetes-4.json","config":{"etiqueta":"several init","idea":"Two init, one after the other.","titulo":"Two mise en place"}}
+{"archivo":"datos/trazas/23-paquetes-4.json","config":{"etiqueta":"several init","idea":"Two init functions, one after the other.","titulo":"Two mise en place"}}
 ```
 
-Both are called, in the order in which they're written (step 3), and `main` opens with 8 tables. A package can have as many `init`s as it likes, even several in the same file: it's the only function name that can be repeated. (On the inside, Go calls them `init.0`, `init.1`…)
+Both are called, in the order in which they're written (step 3), and `main` opens with 8 tables. A package can have as many `init`s as it likes, even several in the same file: it's the only function name that can be repeated. (Internally, Go calls them `init.0`, `init.1`…)
 
-**With several files**, the order is that of the files as `go` gives them to the compiler, which is alphabetical. `zeta.go` and `alpha.go`, each with its own `init`:
+**With several files**, the order is the one in which `go` gives the files to the compiler: alphabetical. `zeta.go` and `alpha.go`, each with its own `init`:
 
 ```text
 $ go run .
@@ -410,7 +410,7 @@ Without cycles, there's always an order for initializing: first the ones that im
 | | Go | Python | Rust |
 |---|---|---|---|
 | The unit | the package: a folder | the module: a file; the package, a folder | the *crate*, and inside it its modules (`mod`) |
-| What can be seen from outside | what starts with a capital letter | everything: `_served` is private only by custom, and `kitchen._served` works | what is marked with `pub`; `p.doneness` without `pub` gives `E0616` |
+| What can be seen from outside | what starts with a capital letter | everything: `_served` is private only by convention, and `kitchen._served` works | what is marked with `pub`; `p.doneness` without `pub` gives `E0616` |
 | Before `main` | package variables and `init`s, in order | the module's code, the first time it's imported (a second `import` doesn't repeat it) | nothing: a `static` can only call `const` functions (`E0015`) |
 | Getting ready on first use | `sync.OnceValue` | `functools.cache` | `LazyLock` |
 | Versions | `go.mod` and `go.sum` | `pyproject.toml`, and a separate file with pinned versions | `Cargo.toml` and `Cargo.lock` |
@@ -421,8 +421,8 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97.
 ## Connections
 
 - **History.** Until 2018, the `go` command knew nothing about versions: code from outside lived under `GOPATH`, and `go get` brought in the latest there was. In February 2018 Russ Cox presented `vgo`, a prototype, in a series of articles on his blog, with **minimal version selection**. Modules came in, as an experiment, in Go 1.11 (August 24, 2018), and became the normal way in Go 1.16, in February 2021 ([“New module changes in Go 1.16”](https://go.dev/blog/go116-module-changes)).
-- **Math.** The `import`s form a **directed graph without cycles**: the packages are the vertices, and each `import`, an arrow. A graph like that always has a **topological order**, a line in which each vertex comes after all the ones it points to, and that's the order of initialization. With a cycle there isn't one: that's why Go doesn't allow them. And minimal version selection is a **maximum of minimums**: for each module, the highest of the minimums that the others ask for.
-- **Do the math.** You ask for `v1.2.0` of a module; two others that you use ask for `v1.4.0` and `v1.3.1`. Go picks the maximum of {1.2.0, 1.4.0, 1.3.1}: `v1.4.0`. Tomorrow `v1.9.0` comes out: Go still picks `v1.4.0`, because the minimums haven't changed. To move up, someone has to ask for it.
+- **Math.** The `import`s form a **directed graph without cycles**: the packages are the vertices, and each `import` is an arrow. A graph like that always has a **topological order**, a line in which each vertex comes after all the ones it points to, and that's the order of initialization. With a cycle there isn't one: that's why Go doesn't allow them. And minimal version selection is a **maximum of minimums**: for each module, the highest of the minimums that the others ask for.
+- **Back of the envelope.** You ask for `v1.2.0` of a module; two others that you use ask for `v1.4.0` and `v1.3.1`. Go picks the maximum of {1.2.0, 1.4.0, 1.3.1}: `v1.4.0`. Tomorrow `v1.9.0` comes out: Go still picks `v1.4.0`, because the minimums haven't changed. To move up, someone has to ask for it.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
@@ -473,7 +473,7 @@ Splitting the program into packages gives you something else: a package that onl
 
 5. **Paths.** A module `example.com/cafe` has the folders `grinder`, `bar` and `internal/prices`. What is the path of each package? Can `bar` import `prices`? And a module `example.com/other`?
 
-6. **Which version.** Your module asks for v1.2.0 of A and v1.0.0 of B. B asks for v1.5.0 of A. A exists up to v1.8.0. Which one does Go use? Then you do `go get A@v1.3.0`: does anything change?
+6. **Which version.** Your module asks for v1.2.0 of A and v1.0.0 of B. B asks for v1.5.0 of A. A exists up to v1.8.0. Which one does Go use? Then you write v1.3.0 by hand on A's line in `go.mod` and run `go mod tidy`: does anything change?
 
 ::::{div}
 :class: afondo
@@ -487,12 +487,12 @@ Splitting the program into packages gives you something else: a package that onl
    }
    ```
 
-8. **On first use.** Rewrite section 1 so that the menu gets ready with `sync.OnceValue` the first time it's asked for, and not in an `init`. With `fmt.Println("the kitchen opens")` at the beginning of `main`, which comes out first, “the kitchen opens” or “loading the menu”?
+8. **On first use.** Rewrite section 1 so that the menu is prepared with `sync.OnceValue` the first time it's asked for, and not in an `init`. With `fmt.Println("the kitchen opens")` at the beginning of `main`, which comes out first, “the kitchen opens” or “loading the menu”?
 ::::
 
 ## Answers
 
-1. First `price` (it's already 3 at the start, because it's known when compiling), then `servings` (it calls `count`, which sees `price = 3`) and finally `total`, which needs the other two. It prints:
+1. First `price` (it's already 3 at the start, because it's known at compile time), then `servings` (it calls `count`, which sees `price = 3`) and finally `total`, which needs the other two. It prints:
 
    ```text
    count: price is already 3
@@ -501,15 +501,15 @@ Splitting the program into packages gives you something else: a package that onl
 
 2. `[soup stew flan]`. The `init`s are called in the order in which they're written, and all of them before `main`, wherever they are.
 
-3. The first part, yes: it prints `4`. `New` is exported, and so is the field `Table`, even though the type isn't. The second part, no: `name ticket not exported by package kitchen`. From outside you can use a `ticket` that you're given, but you can't name the type. It compiles, but it's odd: if `New` is on offer, the type normally is too (`Ticket`).
+3. The first part, yes: it prints `4`. `New` is exported, and so is the field `Table`, even though the type isn't. The second part, no: `name ticket not exported by package kitchen`. From outside you can use a `ticket` that you're given, but you can't name the type. It compiles, but it's odd: if you export `New`, you normally export the type too (`Ticket`).
 
 4. `served: 11`. There's no new variable anymore: `served = 10` changes the package's own, which was 1; the second dish raises it to 11, and `main` prints the package's.
 
 5. `example.com/cafe/grinder`, `example.com/cafe/bar` and `example.com/cafe/internal/prices`. `bar` can import `prices`: it's inside `cafe`, the folder that contains `internal`. `example.com/other` can't: `use of internal package … not allowed`.
 
-6. v1.5.0: the highest of the minimums (1.2.0 and 1.5.0). Nobody asks for v1.8.0. With `go get A@v1.3.0` nothing changes: B still asks for v1.5.0, and Go can't go below that (for that it would have to take B down too).
+6. v1.5.0: the highest of the minimums (1.2.0 and 1.5.0). Nobody asks for v1.8.0. Writing v1.3.0 by hand changes nothing: B still asks for v1.5.0, and `go mod tidy` puts v1.5.0 back on the line. (`go get A@v1.3.0` does manage it, but at a price: it takes B down to a version that is happy with v1.3.0 or, if there isn't one, it takes B out of `go.mod`.)
 
-7. It doesn't compile: `initialization cycle for total`. To work out `total` you have to call `count`, and `count` uses `total`: it depends on itself. Go doesn't look at which branch it's used in; it's enough for it that the name is there.
+7. It doesn't compile: `initialization cycle for total`. To work out `total` you have to call `count`, and `count` uses `total`: it depends on itself. Go doesn't look at which branch it's used in: if the function names it, that's enough.
 
 8. For example:
 
@@ -525,4 +525,4 @@ Splitting the program into packages gives you something else: a package that onl
    }
    ```
 
-   “the kitchen opens” comes out first: the menu gets ready at the first `menu()`, and the second one doesn't load it again. It prints `2 2`.
+   “the kitchen opens” comes out first: the menu is prepared at the first `menu()`, and the second one doesn't load it again. It prints `2 2`.

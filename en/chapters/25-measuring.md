@@ -13,11 +13,11 @@ The new cook says that, with his knife, he chops onions faster. The head chef do
 
 And she writes something else down: **how many times he had to go to the walk-in fridge** for a bigger lunch box, because the one he had was too small. Each trip has a cost, and somebody will have to wash the boxes he leaves empty (the collector from chapter 22).
 
-In the end, she doesn't trust a single afternoon: she repeats the test on several days, with both knives, and only changes the kitchen's knife if the difference shows up **every** time.
+In the end, she doesn't rely on just one afternoon: she repeats the test on several days, with both knives, and only changes the kitchen's knife if the difference shows up **every** time.
 
 ## The question
 
-Chapter 24 left us with two versions of `Shorten` that do the same with the dishes on the menu: one cuts bytes and the other cuts letters. Which one is faster, and by how much? If each run takes a slightly different time, how do you measure so that the number means something?
+Chapter 24 left us with two versions of `Shorten` that do the same thing with the dishes on the menu: one cuts bytes and the other cuts letters. Which one is faster, and by how much? If each run takes a slightly different time, how do you measure so that the number means something?
 
 ## The idea
 
@@ -65,7 +65,7 @@ func BenchmarkTip(b *testing.B) {
 
 `bill := 95` runs **once**, and `Tip(bill)`, **three times**. `go test -bench .` looks for the functions that start with `Benchmark` (the `.` is a regular expression that matches them all) and calls `BenchmarkTip` just once, with a `*testing.B`, the stopwatch.
 
-Everything happens in `b.Loop()`. The first time it's called it **sets the stopwatch to zero**: what comes before the `for`, the setup, doesn't count. After that it returns `true` as long as there are passes left, and when it gets to the finish line it stops the stopwatch, writes down the passes in `b.N` and returns `false`. `testing` decides where the finish line is: normally, as many as fit in one second (`-benchtime=1s`, the default); here, three (`-benchtime=3x`).
+Everything happens in `b.Loop()`. The first time it's called it **sets the stopwatch to zero**: what comes before the `for`, the setup, doesn't count. After that it returns `true` as long as there are passes left, and when it reaches its target it stops the stopwatch, writes down the passes in `b.N` and returns `false`. `testing` decides what the target is: normally, as many passes as fit in one second (`-benchtime=1s`, the default); here, three (`-benchtime=3x`).
 
 The line that matters is the one with the name: `BenchmarkTip`, the passes and how long **each one** took, on average. On this computer, without `-benchtime`:
 
@@ -73,7 +73,7 @@ The line that matters is the one with the name: `BenchmarkTip`, the passes and h
 BenchmarkTip-2   	1000000000	         0.5310 ns/op
 ```
 
-A billion passes (the most that `testing` makes), at half a nanosecond each. The `-2` is the number of processors the program uses (`GOMAXPROCS`); with `-cpu=1`, as in the viewer, it doesn't come out. The lines above (`goos`, `goarch`, `cpu`) say **where** it was measured, because a measurement without its machine doesn't say anything.
+A billion passes (the most that `testing` makes), at half a nanosecond each. The `-2` is the number of processors the program uses (`GOMAXPROCS`); with `-cpu=1`, as in the viewer, it isn't there. The lines above (`goos`, `goarch`, `cpu`) say **where** it was measured, because a measurement without its machine doesn't say anything.
 
 `b.Loop` arrived with Go 1.24, in February 2025. Before that you had to do it by hand.
 
@@ -110,12 +110,12 @@ In this style the stopwatch goes from the moment the function starts: the setup 
 
 Both styles use `b.N`, but in different ways: with `b.Loop`, `b.N` is 0 while the passes are being made and gets filled in at the end (in the viewer above: 1 before the loop, 0 while it goes around and 3 at the end). They don't mix: a `for b.Loop()` loop shouldn't look at `b.N`.
 
-Today you write it with `b.Loop`, but you'll see `b.N` in almost all the code written before 2025. And there's a difference that you can't see in the viewer, in the real time (section 8).
+Today you write it with `b.Loop`, but you'll see `b.N` in almost all the code written before 2025. And there's one more difference, in the real times, that the viewer can't show you (section 8).
 
 ### 3 · The trips to the fridge
 
 :::{tip} Predict
-`dishes` starts out empty, with no room. To put in five dishes with `append`, how many times do you have to go to the fridge for a new place? What is its capacity at the end?
+`dishes` starts out empty, with no room. To put in five dishes with `append`, how many times do you have to go to the fridge for more room? What is its capacity at the end?
 :::
 
 ```go
@@ -165,12 +165,12 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/25-medir-4.json","config":{"etiqueta":"make","idea":"Asking right away for the lunch box you're going to need.","titulo":"A lunch box just the right size","camara":true}}
+{"archivo":"datos/trazas/25-medir-4.json","config":{"etiqueta":"make","idea":"Asking up front for the lunch box you're going to need.","titulo":"A lunch box just the right size","camara":true}}
 ```
 
-**None.** `make` asks right away for an array with room for 5 dishes, even though none of them is in it yet (length 0, capacity 5), and each `append` writes in the next place, without copying anything. At the end, the capacity is just right, 5. And that array doesn't even go to the fridge: the compiler knows that `len(menu)` is 5 (the menu is written right there), and since `dishes` doesn't leave `main` (only its length and its capacity are looked at), it leaves it on the counter, on `main`'s stack (chapter 9's escape analysis). With `go build -gcflags=-m` it says so: `make([]string, 0, 5) does not escape`.
+**None.** `make` asks up front for an array with room for 5 dishes, even though none of them is in it yet (length 0, capacity 5), and each `append` writes in the next slot, without copying anything. At the end, the capacity is just right, 5. And that array doesn't even go to the fridge: the compiler knows that `len(menu)` is 5 (the menu is written right there), and since `dishes` doesn't leave `main` (only its length and its capacity are looked at), it leaves it on the counter, on `main`'s stack (chapter 9's escape analysis). With `go build -gcflags=-m` it says so: `make([]string, 0, 5) does not escape`.
 
-If `dishes` left the function (if it were returned, for example) or its size weren't known when compiling, it would be a trip to the fridge. Just one.
+If `dishes` left the function (if it were returned, for example) or its size weren't known at compile time, it would be a trip to the fridge. Just one.
 
 It's the most repeated piece of performance advice in Go: **if you know how many there are going to be, set the room aside**. But a piece of advice isn't a measurement. How much do you really gain?
 
@@ -222,7 +222,7 @@ Look at what we **haven't** done: compare two numbers on their own. A measuremen
 ### 6 · Comparing for real: -count and benchstat
 
 :::{tip} Predict
-A `Receipt` that writes the 100 dishes one per line, adding strings with `+=`. It's changed for one with `strings.Builder` (chapter 7). Does it show?
+A `Receipt` that writes the 100 dishes one per line, adding strings with `+=`. You replace it with one that uses `strings.Builder` (chapter 7). Can you tell the difference?
 :::
 
 The recipe for comparing two versions: measure the old one **ten times**, save the result, change the code, measure the new one ten times and give it all to **`benchstat`**:
@@ -249,7 +249,7 @@ Receipt   100.000 ± 0%   8.000 ± 0%  -92.00% (p=0.000 n=10)
 
 For each version it gives the **median** of the ten measurements and, after the `±`, how much it can move (the confidence interval of the median). Then, the difference (`-93.45%`: about fifteen times faster) and **p**: the probability of seeing a difference like that if both versions were equally fast. If p is less than 0.05, the difference is taken as real. If not, `benchstat` prints `~`: no difference was seen. Comparing the same `Shorten` with itself gives `~ (p=0.425 n=10)`, as it should.
 
-The version with `+=` allocates a new string **on every pass** of the `for`: 100 allocations. And each one copies everything there was: almost 46 KiB asked for to write a receipt of 890 bytes (you'll see it in exercise 4). `strings.Builder` keeps growing like an `append`: 8 allocations.
+The version with `+=` allocates a new string **on every pass** of the `for`: 100 allocations. And each one copies everything there was: in all, that's almost 46 KiB of memory to write a receipt of 890 bytes (you'll see it in exercise 4). `strings.Builder` keeps growing like an `append`: 8 allocations.
 
 ::::{div}
 :class: afondo
@@ -277,7 +277,7 @@ Showing nodes accounting for 590ms, 50.00% of 1180ms total
       40ms  3.39% 50.00%       60ms  5.08%  runtime.(*spanSet).push
 ```
 
-Two columns. **`flat`** is the time the function spends doing its own work; **`cum`** (cumulative), its own plus that of all the functions it calls. `runtime.concatstrings`, the function that does each `+=`, is in 99% of the samples: almost all the program does is add strings. Inside it, `memmove` is the copying of the bytes. And the rest of the list is **the collector**: `scanObject` and `scanblock` mark what is still alive, `sweep` sweeps up the garbage (chapter 22). The hundred strings that are thrown away on each pass have to be washed up.
+Two columns. **`flat`** is the time the function spends doing its own work; **`cum`** (cumulative), its own plus that of all the functions it calls. `runtime.concatstrings`, the function that does each `+=`, is in 99% of the samples: almost all the program does is add strings. Inside it, `memmove` is the copying of the bytes. And the rest of the list is **the collector**: `scanObject` and `scanblock` mark what is still alive, `sweep` sweeps up the garbage (chapter 22). The hundred strings that are thrown away on each pass have to be washed.
 
 You read a profile from top to bottom, looking for the function **of yours** with the highest `cum`, and then you look at what it does inside. With `-memprofile mem.out` you get the same thing for allocations, and `go tool pprof -http=:8080 cpu.out` shows it in the browser, as a graph too. Samples are just that, samples: with 118 of them, a function that shows up in one or two may be a coincidence.
 ::::
@@ -299,7 +299,7 @@ BenchmarkTip-2   	1000000000	         0.1336 ns/op    (with b.N)
 
 0.13 nanoseconds is less than a processor cycle lasts (at 2.3 GHz, a cycle is 0.43 ns): nothing is being calculated there. The compiler **puts** `Tip` inside the loop (`go test -gcflags=-m` says so: `inlining call to Tip`), sees that `(95 + 5) / 10` always gives 10 and that nobody uses the result, and deletes the calculation. What you measure with `b.N` is an empty `for`.
 
-Before `b.Loop`, to avoid this, people stored the result in a package variable, a “sink” that the compiler can't throw away. `b.Loop` does it on its own: in a `for b.Loop()`, the compiler **keeps** the arguments and the results of the calls, even if nobody uses them. That's why with `b.Loop` you get half a nanosecond: the time it takes to really do the calculation.
+Before `b.Loop`, to avoid this, people stored the result in a package variable, a “sink” that the compiler can't throw away. `b.Loop` does it on its own: in a `for b.Loop()`, the compiler **keeps** the arguments and the results of the calls, even if nobody uses them. That's why with `b.Loop` you get half a nanosecond: the loop isn't empty anymore. But it's almost empty: the compiler already knows that it always gives 10, and all each pass does is store that 10.
 
 The lesson holds for any language with an optimizer (in the C book, chapter 21): a measurement that is too good to be true is usually a measurement of nothing.
 ::::
@@ -344,7 +344,7 @@ func main() {
 }
 ```
 
-It prints `10` and `9`. You need a C compiler (`gcc`) and `CGO_ENABLED=1`, which is the default if Go finds one. With `CGO_ENABLED=0`, the file isn't compiled: `build constraints exclude all Go files`. The types aren't Go's: a C `int` is `C.int`, and a C string is a pointer to bytes that end in a zero (chapter 7 of the C book). That's why `C.CString` **copies** the string to C memory, allocated with `malloc`, which Go's collector doesn't see: you have to free it by hand with `C.free`. If you forget, it's lost. And the executable no longer carries everything inside, like the lunch box from chapter 1: `file` says that it's *dynamically linked*, with the system's C library.
+It prints `10` and `9`. You need a C compiler (`gcc`) and `CGO_ENABLED=1`, which is the default if Go finds one. With `CGO_ENABLED=0`, the file isn't compiled: `build constraints exclude all Go files`. The types aren't Go's: a C `int` is `C.int`, and a C string is a pointer to bytes that end in a zero (chapter 8 of the C book). That's why `C.CString` **copies** the string to C memory, allocated with `malloc`, which Go's collector doesn't see: you have to free it by hand with `C.free`. If you forget, it's lost. And the executable no longer carries everything inside, the way the lunch box from chapter 1 did: `file` says that it's *dynamically linked*, with the system's C library.
 
 And the price of crossing over? With benchmarks, on this computer:
 
@@ -364,12 +364,12 @@ That's why cgo is worth it for doing **a lot** of work in C at one time (a libra
 :class: seealso
 | | Go | Python | Rust |
 |---|---|---|---|
-| Measuring | `BenchmarkX(b *testing.B)` and `go test -bench`, built in | the `timeit` module: `python -m timeit 'code'` | `#[bench]` only in *nightly*; in stable, a package from outside, such as `criterion` |
+| Measuring | `BenchmarkX(b *testing.B)` and `go test -bench`, built in | the `timeit` module: `python -m timeit 'code'` | `#[bench]` only in *nightly*; in stable, a third-party package, such as `criterion` |
 | How many passes | `testing` decides, until they fill a second | so does `timeit`: until they fill about 0.2 seconds, and it repeats 5 times | so does `criterion`, with statistics |
-| Keeping the calculation from being deleted | `b.Loop` keeps calls and results | not needed: Python doesn't delete anything | `std::hint::black_box(x)` |
+| Keeping the calculation from being deleted | `b.Loop` keeps calls and results | not needed: Python hardly deletes anything | `std::hint::black_box(x)` |
 | Allocations | `-benchmem` | `tracemalloc` | nothing built in: a counter or a tool |
 | Comparing | `-count=10` and `benchstat` | by hand | `criterion` compares with the previous measurement |
-| Where the time goes | `-cpuprofile` and `go tool pprof` | `cProfile` | `perf`, `valgrind`… from outside |
+| Where the time goes | `-cpuprofile` and `go tool pprof` | `cProfile` | `perf`, `valgrind`… third-party tools |
 | Calling C | cgo: `import "C"`, and each call pays for crossing over | `ctypes`, or an extension written in C | `extern "C"`, and calling is `unsafe`; crossing over costs next to nothing |
 
 Checked with Go 1.27, Python 3.13 and Rust 1.97.
@@ -378,8 +378,8 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97.
 ## Connections
 
 - **History.** The most quoted sentence about performance is Donald Knuth's, in “Structured Programming with go to Statements” (*Computing Surveys*, December 1974): premature optimization is the root of all evil. But the paragraph goes on: you shouldn't pass up the 3% of the code that is critical, and to find it you have to **measure**, because by eye you almost always get it wrong. `pprof` comes from the performance tools that Google wrote for C++ (the *gperftools*), where it was a Perl program. Go 1 already came with a copy, and since 2014, with a version rewritten in Go. `b.Loop` arrived with Go 1.24, in February 2025 ([“More predictable benchmarking with testing.B.Loop”](https://go.dev/blog/testing-b-loop)).
-- **Math.** A measurement is a random number: the real time plus some noise that changes every time. That's why you repeat it and sum it up. `benchstat` uses the **median**, which doesn't move if one measurement shoots up (a program that got in the way), and the **Mann-Whitney U** test: it sorts the 20 measurements of the two versions together and looks at whether those of one of them tend to end up in front. It doesn't assume that the noise has any particular shape, so it works for times, which don't follow a bell curve. And a trap: if you repeat until a difference comes out, it will end up coming out, by chance (exercise 8).
-- **Back of the envelope.** Adding with `+=` costs as much as all the copies add up to: if each dish takes up $b$ bytes, pass $k$ copies $k \cdot b$, and in total $b\,(1 + 2 + \dots + n) = b\,n(n+1)/2$. With 100 dishes, about 50 times the final receipt; with 1000, about 500. It grows with $n^2$: it's **quadratic**. By doubling the capacity, as `append` and `strings.Builder` do, what gets copied never goes over $2n\,b$: it grows with $n$.
+- **Math.** A measurement is a random number: the real time plus some noise that changes every time. That's why you repeat it and sum it up. `benchstat` uses the **median**, which doesn't move if one measurement shoots up (a program that got in the way), and the **Mann-Whitney U** test: it sorts the 20 measurements of the two versions together and looks at whether those of one of them tend to end up in front. It doesn't assume that the noise has any particular shape, so it works for times, which don't follow a bell curve. And there's a trap: if you keep repeating until you get a difference, you'll end up getting one, by chance (exercise 8).
+- **Back of the envelope.** Adding with `+=` costs as much as all the copies add up to: if each dish takes up $b$ bytes, pass $k$ copies $k \cdot b$, and in total $b\,(1 + 2 + \dots + n) = b\,n(n+1)/2$. With 100 dishes, about 50 times the final receipt; with 1000, about 500. It grows with $n^2$: it's **quadratic**. If you double the capacity, as `append` and `strings.Builder` do, what gets copied never goes over $2n\,b$: it grows with $n$.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
@@ -468,4 +468,4 @@ Now you know how to measure a function and find out where its time goes. But eve
 
 7. `flat`, 60 ms: the time in `scanObject`'s own code. `cum`, 190 ms: that time plus that of the functions it calls (such as `typePointers.next`, which looks for the pointers in each object). The collector gets going on its own when the fridge has grown enough since last time (chapter 22): the `Receipt` with `+=` throws away so much that it wakes it up again and again, and its work shows up in the profile mixed with the program's.
 
-8. No. If they repeat until it comes out, it's almost certain to come out in the end: with a threshold of 0.05, about **5 out of every 100** comparisons of two identical versions show a “difference” by chance. The honest thing is to decide beforehand how many times you're going to measure (the `benchstat` documentation advises 10 or, better, 20) and stick with whatever comes out.
+8. No. If they keep repeating until a difference shows up, one is almost certain to show up in the end: with a threshold of 0.05, about **5 out of every 100** comparisons of two identical versions show a “difference” by chance. The honest thing is to decide beforehand how many times you're going to measure (the `benchstat` documentation advises 10 or, better, 20) and stick with whatever you get.

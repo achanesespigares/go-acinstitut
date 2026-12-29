@@ -1,6 +1,6 @@
 ---
 title: Maps
-subtitle: Going straight to the name
+subtitle: Going straight there, by name
 ---
 
 ```{anywidget} ../widgets/rutas.mjs
@@ -9,7 +9,7 @@ subtitle: Going straight to the name
 
 ## Starting point
 
-At closing time, someone goes over the day's tickets to find out how much each dish has been ordered. They don't make a list and go through the whole thing every time. They have a notebook with **one line per dish**: “bravas” comes up, they go straight to the line for bravas and add a tally mark. If the dish didn't have a line yet, they start one.
+At closing time, someone goes over the day's tickets to find out how many times each dish has been ordered. They don't make a list and go through the whole thing every time. They have a notebook with **one line per dish**: “bravas” comes up, they go straight to the line for bravas and add a tally mark. If the dish didn't have a line yet, they start one.
 
 A restaurant's coat check does the same. They don't look at every hanger for your coat: with your claim check they go **straight** to yours.
 
@@ -50,7 +50,7 @@ func main() {
 {"archivo":"datos/trazas/08-mapas-1.json","config":{"etiqueta":"map","idea":"Watch the table for orders: when a new key appears and when only its value changes.","titulo":"The notebook of orders"}}
 ```
 
-`map[string]int{}` creates an empty map. And `orders[c]++` does all the work: if the dish isn't there yet, its value is 0, and it adds 1 to it. It's the zero value from chapter 2, working in your favor again.
+`map[string]int{}` creates an empty map. And `orders[c]++` does all the work: if the dish isn't there yet, its value is 0, and Go adds 1 to it. It's the zero value from chapter 2, working in your favor again.
 
 When it prints a whole map, `fmt.Println` sorts the keys. In the viewer's table they're sorted too, so that they're easier to read. But inside the map there is no order: you'll see it in section 6.
 
@@ -158,11 +158,11 @@ func main() {
 {"archivo":"datos/trazas/08-mapas-5.json","config":{"etiqueta":"function","idea":"The two prices variables point to the same table. Compare their bytes.","titulo":"One euro more"}}
 ```
 
-Yes. `raise` receives a copy of the variable, but that copy is the address of the table, and the table is the same one. As with slices, what is copied is the pointer, not what it points to.
+Yes. `raise` receives a copy of the variable, but that copy is the address of the table, and the table is the same one. As with slices, what gets copied is the address, not what is at that address.
 
 ### 6 · No order
 
-Going through a map with `for … range` gives you all its pairs, but **in any order at all**, and Go changes it on purpose each time you go through it. That way nobody writes a program that depends on an order that isn't promised.
+Going through a map with `for … range` gives you all its pairs, but **in no particular order**, and Go changes the order on purpose each time. That way nobody writes a program that depends on an order that isn't promised.
 
 If you need an order, you sort the keys and go through those:
 
@@ -187,13 +187,13 @@ func main() {
 {"archivo":"datos/trazas/08-mapas-6.json","config":{"etiqueta":"order","idea":"maps.Keys gives the keys; slices.Sorted puts them in alphabetical order.","titulo":"The menu, in order"}}
 ```
 
-`maps.Keys` gives the keys, in any order at all, and `slices.Sorted` returns them in a sorted slice. That slice is always gone through in the same way.
+`maps.Keys` gives the keys, in no particular order, and `slices.Sorted` returns them in a sorted slice. Going through that slice always gives the same order.
 
 So that it can always show you the same thing, the viewer runs the programs with fixed randomness. On your computer, the order of a `range` over a map will change from one run to the next: exercise 8 checks it.
 
 ::::{div}
 :class: afondo
-### 7 · On the inside
+### 7 · Inside a map
 
 **Not everything works as a key.** The key has to be something you can compare with `==`: numbers, strings, booleans, arrays… A slice doesn't work:
 
@@ -233,7 +233,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. Since Python 3.7, a dictionary 
 ## Connections
 
 - **Math.** A map is a **function** from a finite set, the set of its keys, to the set of values. And two keys landing in the same place in the table happens sooner than you'd think: it's the **birthday paradox**, which says that with 23 people it's already more likely than not that two of them share a birthday. That's why every *hash* table is designed for collisions.
-- **History.** In January 1953, Hans Peter Luhn, of IBM, proposed in an internal memo sorting information into **buckets** to find it quickly: it's the origin of *hash* tables. [IEEE Spectrum](https://spectrum.ieee.org/hans-peter-luhn-and-the-birth-of-the-hashing-algorithm) tells the story. Before computers, Luhn had worked in the textile industry.
+- **History.** In January 1953, Hans Peter Luhn, of IBM, proposed, in an internal memo, sorting information into **buckets** so that it could be found quickly: that's the origin of *hash* tables. [IEEE Spectrum](https://spectrum.ieee.org/hans-peter-luhn-and-the-birth-of-the-hashing-algorithm) tells the story. Before computers, Luhn had worked in the textile industry.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
@@ -245,7 +245,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. Since Python 3.7, a dictionary 
 
 ## What is still missing
 
-Each dish has a name, a price, allergens and whether it's on the set menu. You can make a map for each thing: `price["bravas"]`, `allergens["bravas"]`… But the day you change the name of a dish you'll have to change it in four places. Couldn't you keep **everything about a dish together**, on a single card?
+Each dish has a name, a price, allergens and whether it's on the set menu. You can make a map for each thing: `price["bravas"]`, `allergens["bravas"]`… But the day you change the name of a dish you'll have to change it in every one of them. Couldn't you keep **everything about a dish together**, on a single card?
 
 But first, a question you've been carrying around since chapter 5: how does a function change a variable that belongs to whoever calls it, if it only gets copies? Slices and maps do it because they have an **address** inside. That's the next chapter.
 

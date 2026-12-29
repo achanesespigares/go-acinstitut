@@ -48,10 +48,10 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/06-slices-1.json","config":{"etiqueta":"array","idea":"Look at the addresses: each value is 8 bytes after the one before. And the backup, somewhere else.","titulo":"Four values in a row"}}
+{"archivo":"datos/trazas/06-slices-1.json","config":{"etiqueta":"array","idea":"Look at the addresses: each value is 8 bytes after the one before. And the backup is somewhere else.","titulo":"Four values in a row"}}
 ```
 
-The four values start at 0, like any variable in Go. They're **side by side** in memory: each `int` takes up 8 bytes, so value 1 is 8 bytes after value 0. That's why it's so fast to get to the one you want: you just add.
+The four values start at 0, like any variable in Go. They're **side by side** in memory: each `int` takes up 8 bytes, so the one at position 1 is 8 bytes after the one at position 0. That's why it's so fast to get to the one you want: you just add.
 
 And `backup := sales` **copies the whole array**, all four values. Changing the copy doesn't touch the original.
 
@@ -80,7 +80,7 @@ func main() {
 {"archivo":"datos/trazas/06-slices-2.json","config":{"etiqueta":"panic","idea":"The condition of the for says <=. How many passes does it make?","titulo":"The table that doesn't exist"}}
 ```
 
-It makes five passes, and on the fifth it asks for value 4, which doesn't exist. Go checks each position before reading it and, if it's out of range, it **panics**: `index out of range [4] with length 4`. In C, the same program would read whatever was in the memory next door, without a warning.
+It makes five passes, and on the fifth it asks for position 4, which doesn't exist. Go checks each position before reading it and, if it's out of range, it **panics**: `index out of range [4] with length 4`. In C, the same program would read whatever was in the memory next door, without a warning.
 
 If the position were a fixed number, `sales[4]`, it wouldn't even compile.
 
@@ -108,7 +108,7 @@ func main() {
 {"archivo":"datos/trazas/06-slices-3.json","config":{"etiqueta":"slice","idea":"sales isn't the numbers: it's 24 bytes that say where the array is, how many you can see and how many fit.","titulo":"The sales of each table"}}
 ```
 
-Look at the bytes of `sales`: there are 24, three numbers of 8. The first is the address of the array underneath; the second, `len`; the third, `cap`. The values are in the array, somewhere else.
+Look at the bytes of `sales`: there are 24, three numbers of 8. The first is the address of the array underneath, the second is `len` and the third is `cap`. The values are in the array, somewhere else.
 
 `for i, c := range sales` goes through the slice, giving on each pass the position, `i`, and the value, `c`. If you only want the values, `for _, c := range sales`.
 
@@ -137,7 +137,7 @@ func main() {
 {"archivo":"datos/trazas/06-slices-4.json","config":{"etiqueta":"append","idea":"Look at the address of the array underneath. Does it change both times?","titulo":"A longer rail"}}
 ```
 
-The first time it didn't fit: the array was of 3. Go allocates one of 6, somewhere else, copies the three values and adds the fourth. It's the new rail. The second time there was a free slot, and the 40 goes on the next hook, with no move.
+The first time it didn't fit: the array only had room for 3. Go allocates one with room for 6, somewhere else, copies the three values and adds the fourth. That's the new rail. The second time there was a free slot, and the 40 goes on the next hook, with no move.
 
 That's why `append` returns the slice: the window may now be looking at another array.
 
@@ -167,9 +167,9 @@ func main() {
 {"archivo":"datos/trazas/06-slices-5.json","config":{"etiqueta":"[1:3]","idea":"evening has no array of its own: its window opens onto the one sales has.","titulo":"The evening shift"}}
 ```
 
-Yes. `evening` doesn't copy anything: it's another window onto **the same array**. Its position 0 is position 1 of `sales`. When you change it, what both of them see changes.
+Yes. `evening` doesn't copy anything: it's another window onto **the same array**. Its position 0 is position 1 of `sales`. When you change it, both of them see the change.
 
-Its length is 2, which is `3 - 1`. Its capacity, 4: the slots from where it starts to the end of the array.
+Its length is 2, which is `3 - 1`. Its capacity is 4: the slots from where it starts to the end of the array.
 
 ### 6 · What a function gets is the window
 
@@ -201,7 +201,7 @@ func main() {
 
 `[125 100 85]`. It's true that `tip` receives a copy, but a copy **of the window**: the 24 bytes with the address, `len` and `cap`. The array underneath is the same one, and what the function changes can be seen from `main`.
 
-With an array, `[3]int`, it wouldn't happen: it would be copied whole, as in section 1.
+With an array, `[3]int`, that wouldn't happen: the whole array would be copied, as in section 1.
 
 ::::{div}
 :class: afondo
@@ -225,7 +225,7 @@ func main() {
 {"archivo":"datos/trazas/06-slices-7.json","config":{"etiqueta":"growing","idea":"Count how many times it moves, and what size each new array is.","titulo":"Tickets, one at a time"}}
 ```
 
-A slice with nothing in it, `var tickets []int`, is `nil`: it has no array. The first `append` allocates one of 1; then one of 2, of 4 and of 8. While the slice is small, Go **doubles** the capacity in each move. From 256 on it grows more slowly, toward one quarter more each time: it's in the function `nextslicecap` in Go's code.
+A slice with nothing in it, `var tickets []int`, is `nil`: it has no array. The first `append` allocates one with room for 1; then come arrays with room for 2, for 4 and for 8. While the slice is small, Go **doubles** the capacity in each move. From 256 on it grows more slowly, toward one quarter more each time: the rule is in the function `nextslicecap`, in Go's source code.
 
 The viewer shows the program without optimizations. Compiled as usual, since Go 1.26 the compiler can set aside a 32-byte space on the stack for the first `append`, if the slice doesn't leave the function: room for four `int`s, and the first moves disappear. You'll see it in exercise 8.
 
@@ -250,8 +250,8 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. Watch out for the fourth row: i
 
 ## Connections
 
-- **Math.** Doubling the capacity is cheap. To put in 8 values one at a time, the moves copy 1 + 2 + 4 = 7. In general, 1 + 2 + 4 + … + $2^{k-1}$ = $2^k - 1$: it never reaches the number of values. It's the geometric series, and that's why `append` is, on average, as fast as writing in a free slot.
-- **History.** Why do we count from 0, and why does `[1:3]` include the 1 but not the 3? In 1982, Edsger W. Dijkstra gave his reasons in a short note, [Why numbering should start at zero](https://www.cs.utexas.edu/~EWD/transcriptions/EWD08xx/EWD831.html). With the start inside and the end outside, the length is the difference between the two numbers, and two parts in a row fit together without overlapping: `[0:3]` and `[3:5]`.
+- **Math.** Doubling the capacity is cheap. To put in 8 values one at a time, the moves copy 1 + 2 + 4 = 7. In general, 1 + 2 + 4 + … + $2^{k-1}$ = $2^k - 1$: it never reaches twice the number of values. It's the geometric series, and that's why an `append` costs, on average, the same no matter how many values there are.
+- **History.** Why do we count from 0, and why does `[1:3]` include the 1 but not the 3? In 1982, Edsger W. Dijkstra gave his reasons in a three-page handwritten note, [Why numbering should start at zero](https://www.cs.utexas.edu/~EWD/transcriptions/EWD08xx/EWD831.html). With the start inside and the end outside, the length is the difference between the two numbers, and two parts in a row fit together without overlapping: `[0:3]` and `[3:5]`.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
@@ -297,7 +297,7 @@ The names of the dishes are rows too, rows of letters. But try it: `len("croquet
 
 ::::{div}
 :class: afondo
-7. **An `append` that doesn't arrive.** What does it print?
+7. **An `append` that never gets there.** What does it print?
 
    ```text
    func another(sales []int) {
@@ -375,8 +375,8 @@ The names of the dishes are rows too, rows of letters. But try it: `len("croquet
 
 ::::{div}
 :class: afondo
-7. `[120 95 80]`. The array was full, so `append` moves to a new one, but it only changes the window in `another`, which is a copy. The one in `main` is still looking at the old array, the one of 3. That's why functions that add things return the slice, as `append` itself does.
-8. With Go 1.27, 10 times, with capacities 4, 8, 16, 32, 64, 128, 256, 512, 848 and 1280. The first array is already of 4: it's the space set aside on the stack from section 7. And from 256 on it no longer doubles.
+7. `[120 95 80]`. The array was full, so `append` moves to a new one, but it only changes the window in `another`, which is a copy. The one in `main` is still looking at the old array, the one with room for 3. That's why functions that add things return the slice, as `append` itself does.
+8. With Go 1.27, 10 times, with capacities 4, 8, 16, 32, 64, 128, 256, 512, 848 and 1280. The first array already has room for 4: it's the space set aside on the stack from section 7. And from 256 on it no longer doubles.
 
    ```text
    var s []int

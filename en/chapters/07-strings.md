@@ -11,7 +11,7 @@ subtitle: Bytes, letters and runes
 
 You order a jamón sandwich (*jamón* is Spanish cured ham) and the kitchen ticket comes out like this: `jamÃ³n`. You typed five letters and the printer has put six. It isn't a typo: it's the clue to this chapter.
 
-For the computer, a text isn't a row of letters, but of **bytes**, numbers from 0 to 255. Ordinary letters take up one. The ó, two. If whoever reads them doesn't know that those two go together, they take them for two separate letters, and you get `Ã` and `³`.
+For the computer, a text isn't a row of letters, but of **bytes**, numbers from 0 to 255. Ordinary letters take up one. The ó takes up two. If whoever reads them doesn't know that those two go together, they take them for two separate letters, and you get `Ã` and `³`.
 
 ## The question
 
@@ -19,7 +19,7 @@ What is inside a string, and how do you go through it letter by letter?
 
 ## The idea
 
-A `string` in Go is a **row of bytes that can't be changed**. Internally it looks like a slice: the address of its bytes and how many there are, `len`. No `cap`, because it doesn't grow.
+A `string` in Go is a **row of bytes that can't be changed**. Internally it looks like a slice: the address of its bytes and how many there are, `len`. There's no `cap`, because it doesn't grow.
 
 Those bytes follow a rule, **UTF-8**, which says how each letter is written:
 
@@ -55,7 +55,7 @@ func main() {
 
 `len` counts **bytes**: 8. And `dish[0]` isn't the letter c, but its byte, 99 (`63` in hexadecimal). To see it as a letter again you have to convert it: `string(first)`.
 
-Look at the bytes of `dish` too: there are 16, two numbers of 8. The address where the letters are, and how many there are. Like a slice, but without `cap`.
+Look at the bytes of `dish` too: there are 16, two numbers of 8. They're the address where the letters are and how many bytes there are. It's like a slice, but without `cap`.
 
 ### 2 · The ó takes up two
 
@@ -129,7 +129,7 @@ func main() {
 {"archivo":"datos/trazas/07-textos-4.json","config":{"etiqueta":"does not compile","idea":"Single quotes, 'J', make a rune. Double quotes, \"J\", a string.","titulo":"The capital letter that won't go in","traduce":{"cannot assign to dish[0] (neither addressable nor a map index expression)":"`dish[0]` can't be changed: the bytes of a string are off limits"}}}
 ```
 
-The bytes of a `string` are read-only. That way, two strings can share the same bytes without fear of one changing them on the other. You'll see it in section 6.
+The bytes of a `string` are read-only. That way, two strings can share the same bytes without any risk of one of them changing the other's bytes. You'll see it in section 6.
 
 ### 5 · To change it, a row of runes
 
@@ -181,7 +181,7 @@ func main() {
 {"archivo":"datos/trazas/07-textos-6.json","config":{"etiqueta":"+","idea":"Compare the address of the bytes of dish and of order before and after the +=.","titulo":"The order that grows"}}
 ```
 
-`order[:6]` is a slice of the string, but **in bytes**: the 6 of `jamón`. It doesn't copy anything: `dish` looks at the same bytes as `order`.
+`order[:6]` is a part of the string, as with slices, but counted **in bytes**: the 6 of `jamón`. It doesn't copy anything: `dish` looks at the same bytes as `order`.
 
 Then, `+=` can't make those bytes longer, because they can't be changed. It makes a new string, somewhere else, and `order` now looks there. `dish` is still looking at the same bytes as ever, which nobody has touched.
 
@@ -211,7 +211,7 @@ func main() {
 {"archivo":"datos/trazas/07-textos-7.json","config":{"etiqueta":"strings","idea":"\"3\" isn't the number 3: it's a string of one byte, 33. strconv.Atoi converts it.","titulo":"A double serving"}}
 ```
 
-`strings.Fields` splits the string at the spaces and gives a `[]string`. `strconv.Atoi` turns `"3"` into the number 3. If the string weren't a number, it would return 0 and, in its second result, an error, which here is thrown away with `_`. In chapter 12 you learn to look at it.
+`strings.Fields` splits the string at the spaces and gives a `[]string`. `strconv.Atoi` turns `"3"` into the number 3. If the string weren't a number, `Atoi` would return 0 and, in its second result, an error, which here is thrown away with `_`. In chapter 12 you'll learn to check it.
 
 ::::{div}
 :class: afondo
@@ -234,7 +234,7 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/07-textos-8.json","config":{"etiqueta":"emoji","idea":"Look at how each letter starts: 6x or 7x for the ordinary ones, f0 for the one with four bytes.","titulo":"A four-byte tapa"}}
+{"archivo":"datos/trazas/07-textos-8.json","config":{"etiqueta":"emoji","idea":"Look at how each letter starts: 6x or 7x for the ordinary ones, 20 for the space, f0 for the one with four bytes.","titulo":"A four-byte tapa"}}
 ```
 
 `utf8.RuneCountInString` counts letters, not bytes: 8, compared with the 11 bytes that `len` gives.
@@ -259,8 +259,8 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. Python counts letters; Rust and
 
 ## Connections
 
-- **History.** UTF-8 was designed in a restaurant. One night in September 1992, Ken Thompson drew it on the paper placemat of a New Jersey diner, with Rob Pike watching. Pike tells the story in [the history of UTF-8](https://www.cl.cam.ac.uk/~mgk25/ucs/utf-8-history.txt). Years later, the two of them invented Go with Robert Griesemer: that's why Go is UTF-8 from top to bottom.
-- **Math.** UTF-8 is a **prefix code**: no beginning of a letter can be mistaken for a part of another. It's the same property that Huffman codes have, the ones used to compress files, and it's what lets you read without separators. With 4 bytes there's room for more than a million different letters.
+- **History.** UTF-8 was designed in a restaurant. One night in September 1992, Ken Thompson drew it on a paper placemat in a New Jersey diner, with Rob Pike watching. Pike tells the story in [the history of UTF-8](https://www.cl.cam.ac.uk/~mgk25/ucs/utf-8-history.txt). Years later, the two of them invented Go with Robert Griesemer: that's why Go is UTF-8 from top to bottom.
+- **Math.** UTF-8 is a **prefix code**: no whole letter is the beginning of another one. It's the same property that Huffman codes have, the ones used to compress files, and it's what lets you read without separators. With 4 bytes there's room for more than a million different letters.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
@@ -272,7 +272,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. Python counts letters; Rust and
 
 ## What is still missing
 
-At closing time you want to know how many times each dish has been ordered. With what you know, you'd keep two slices, one with the names and another one with the counts, and for each ticket you'd have to go through the names until you found the dish. With three hundred dishes, three hundred comparisons per ticket. Couldn't you go **straight to the name**, like someone looking up a word in a dictionary?
+At closing time you want to know how many times each dish has been ordered. With what you know, you'd keep two slices, one with the names and another one with the counts, and for each ticket you'd have to go through the names until you found the dish. With three hundred dishes, three hundred comparisons per ticket. Couldn't you go **straight there, by name**, like someone looking up a word in a dictionary?
 
 ## Exercises
 

@@ -19,7 +19,7 @@ import codigo  # noqa: E402
 
 
 # trozos sueltos que en español están por casualidad en lo grabado: nombres de goroutines, herramientas y letras de los que habla el texto
-SUELTOS = {"Vec", "closer", "perf", "á", "¿"}
+SUELTOS = {"Vec", "new(5)", "closer", "perf", "á", "¿"}
 
 
 def cadenas(x):

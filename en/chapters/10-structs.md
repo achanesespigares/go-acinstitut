@@ -9,7 +9,7 @@ subtitle: The card for each dish
 
 ## Starting point
 
-In a kitchen, each dish has its **card**: a piece of cardboard with the name, the price and whether it has gluten. It's all together. When the chef raises a price, they change that card, and not three lists that have to be kept in the same order.
+In a kitchen, each dish has its **card**: a piece of cardboard with the name, the price and whether it has gluten. It's all together. When the head chef raises a price, she changes that card, and not three lists that have to be kept in the same order.
 
 And the card also says what you do with the dish: how to raise its price, or whether it can be served to someone with celiac disease.
 
@@ -61,7 +61,7 @@ func main() {
 
 In `tortilla` nothing has been said about `Gluten`, and it's `false`. In `empty` nothing has been said about anything: each field has its **zero value**, like any variable from chapter 2. That's why `empty` is printed as `{ 0 false}`: an empty string, a 0 and a `false`.
 
-Look at the bytes. `Name` takes up 16, the address of the letters and how many there are (chapter 7); `Price`, 8; `Gluten`, 1. That's 25, but the card takes up **32**. The 7 at the end are **padding**: Go makes the size of each card a multiple of 8, so that in a row of cards the 8-byte fields always land on an address that is a multiple of 8, which is how the processor reads them fastest. Whatever is in the padding is never used.
+Look at the bytes. `Name` takes up 16, the address of the letters and how many there are (chapter 7); `Price` takes up 8, and `Gluten` takes up 1. That's 25, but the card takes up **32**. The 7 at the end are **padding**: Go makes the size of a card with 8-byte fields a multiple of 8, so that in a row of cards those fields always land on an address that is a multiple of 8, which is how the processor reads them fastest. Whatever is in the padding is never used.
 
 You can ask for the size with the `unsafe` package: `unsafe.Sizeof(tortilla)` gives `32`, and `unsafe.Offsetof(tortilla.Gluten)`, where the field starts, gives `24`.
 
@@ -102,7 +102,7 @@ The `Name` of both of them looks at the same letters, because what is copied is 
 
 ### 3 · A function that changes the card
 
-For a function to change a card that belongs to someone else, you pass it the address, as in chapter 9.
+For a function to change a card that belongs to whoever calls it, you pass it the card's address, as in chapter 9.
 
 ```go
 package main
@@ -132,7 +132,7 @@ func main() {
 
 `p` is a `*Dish`, an address. Strictly, you should write `(*p).Price`: go to the card and get its price. But it's so common that Go lets you write `p.Price` and puts in the `*` for you.
 
-Passing the address has another advantage: 8 bytes are copied, and not the whole card. With big cards, you notice.
+Passing the address has another advantage: 8 bytes are copied, and not the whole card. With big cards, that makes a difference.
 
 ### 4 · Methods
 
@@ -305,7 +305,7 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/10-struct-7.json","config":{"etiqueta":"embedding","idea":"The address of today and the one of today.Dish: compare them.","titulo":"The dish of the day"}}
+{"archivo":"datos/trazas/10-struct-7.json","config":{"etiqueta":"embedding","idea":"Compare the address of today with the address of today.Dish.","titulo":"The dish of the day"}}
 ```
 
 `Dish` is inside `Special` without a field name: it's **embedded**. Its field is called the same as its type, `today.Dish`, but there's no need to write it: `today.Price` is `today.Dish.Price`, and `today.Raise(1)` is `today.Dish.Raise(1)`. The fields and methods of `Dish` are **promoted** to `Special`. It prints `lentils 10 Thursday`.
@@ -352,7 +352,7 @@ type Dish struct {
 }
 ```
 
-With these tags, the tortilla comes out as `{"name":"tortilla","price":8}`: with the names in lowercase, and without `Gluten`, because `"-"` says to skip it. `json` only sees the fields that start with a capital letter; one called `price` wouldn't come out, with or without a tag.
+With these tags, the tortilla is written as `{"name":"tortilla","price":8}`: with the names in lowercase, and without `Gluten`, because `"-"` says to skip it. `json` only sees the fields that start with a capital letter; one called `price` would be left out, with or without a tag.
 ::::
 
 :::{admonition} The same idea in three languages

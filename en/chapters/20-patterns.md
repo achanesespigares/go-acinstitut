@@ -17,7 +17,7 @@ They're recipes for organizing, not for food: they work for any dish.
 
 ## The question
 
-All the pieces are here now: goroutines, channels, `select`, `sync.WaitGroup`, locks and contexts. How do you put them together to split up a big job among many goroutines, without losing anything, without mixing up the results and without leaving any of them stuck?
+All the pieces are here now: goroutines, channels, `select`, `sync.WaitGroup`, locks and contexts. How do you put them together to split up a big job among many goroutines, without losing anything, without getting the results out of order and without leaving any of them stuck?
 
 ## The idea
 
@@ -33,14 +33,14 @@ There are a few ways of putting them together that come up again and again: the 
 | results in order | each ticket in its own box | each goroutine writes to its own index of a *slice* |
 | the first error stops them all | the rotten potato | `context.WithCancelCause`, from chapter 19 |
 
-And one rule that holds for all of them: **each channel is closed by whoever hands over through it**, and only when it's finished (chapter 16). That way, whoever picks up knows that nothing else is going to come.
+And one rule that holds for all of them: **each channel is closed by whoever hands over through it**, and only once there's nothing left to hand over (chapter 16). That way, whoever picks up knows that nothing else is going to come.
 
 ## Building it
 
 ### 1 · The line of stations: a *pipeline*
 
 :::{tip} Predict
-Each stage is a function that starts a goroutine and returns its output channel. In what order does `main` print the two vegetables? Can the carrot start being peeled before `main` has printed the potato?
+Each stage is a function that starts a goroutine and returns its output channel. In what order does `main` print the two vegetables? Can `peel` start on the carrot before `main` has printed the potato?
 :::
 
 ```go
@@ -94,7 +94,7 @@ func main() {
 {"archivo":"datos/trazas/20-patrones-1.json","config":{"etiqueta":"pipeline","idea":"Three stages in a chain. Do they work at the same time?","titulo":"Bring, peel, chop","nombres":{"goroutine 1":"bring","goroutine 2":"peel","goroutine 3":"chop"}}}
 ```
 
-Each stage picks up from one channel, does its part and hands over through another: `bring` hands over to `peel`, `peel` to `chop`, and `chop` to `main`. The three functions don't do the work: they **set it up**. They start their goroutine and return the output channel right away, of type `<-chan string`, a channel for picking up only (chapter 16). That's why the line in `main` reads like the chain itself: `chop(peel(bring(...)))`.
+Each stage picks up from one channel, does its part and hands over through another: `bring` hands over to `peel`, `peel` to `chop`, and `chop` to `main`. The three functions don't do the work: they **set it up**. They start their goroutine and, right away, return the output channel, of type `<-chan string`: a channel for picking up only (chapter 16). That's why the line in `main` reads like the chain itself: `chop(peel(bring(...)))`.
 
 The stages work at the same time, each one on a different vegetable. At step 28, `peel` is already handing over the peeled carrot, and `main` hasn't printed the potato yet: it does so at step 30.
 
@@ -153,7 +153,7 @@ In the first line of `cook`, the arrows say what it does with each channel: from
 ### 3 · Merging: *fan-in*
 
 :::{tip} Predict
-The hot kitchen puts out a dish every 2 seconds (broth and stew), and the cold one, every 3 (salad and gazpacho). `merge` pours both of them into a single channel. In what order do they get to the pass?
+The hot kitchen puts out a dish every 2 seconds (broth and stew), and the cold one puts one out every 3 (salad and gazpacho). `merge` pours both of them into a single channel. In what order do they get to the pass?
 :::
 
 ```go
@@ -243,10 +243,10 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/20-patrones-4.json","config":{"etiqueta":"semaphore","idea":"Four pizzas and two ovens.","titulo":"In line for the oven","nombres":{"goroutine 1":"pizza 1","goroutine 2":"pizza 2","goroutine 3":"pizza 3","goroutine 4":"pizza 4"},"notas":{"13":"`pizza 1` leaves `{}` in the channel `ovens`, without waiting for anybody: there's 1 of 2. `{}` is `struct{}{}`, an empty token: what counts is the slot it takes up."}}}
+{"archivo":"datos/trazas/20-patrones-4.json","config":{"etiqueta":"semaphore","idea":"Four pizzas and two ovens.","titulo":"In line for the oven","nombres":{"goroutine 1":"pizza 1","goroutine 2":"pizza 2","goroutine 3":"pizza 3","goroutine 4":"pizza 4"},"notas":{"13":"`pizza 1` leaves `{}` in the channel `ovens`, without waiting for anybody: it holds 1 of 2. `{}` is `struct{}{}`, an empty token: what counts is the slot it takes up."}}}
 ```
 
-`ovens` is a channel with 2 slots that works as a **semaphore**. To go into the oven, a pizza leaves a token in the channel; on its way out, it picks one up. The first two leave their token and go in. The third one finds the channel full and has to wait, as with the full shelf of chapter 16, until a pizza comes out and leaves a slot. There are never more than 2 pizzas inside, and it's all done after **2 seconds**.
+`ovens` is a channel with 2 slots that works as a **semaphore**. To go into the oven, a pizza leaves a token in the channel; on its way out, it picks one up. The first two leave their token and go in. The third one finds the channel full and has to wait, as with the full shelf of chapter 16, until a pizza comes out and frees a slot. There are never more than 2 pizzas inside, and it's all done after **2 seconds**.
 
 The token is `struct{}{}`, which the viewer writes as `{}`: a value of type `struct{}`, a *struct* without fields, which takes up no memory. It carries nothing inside, because the only thing that matters is the slot it takes up.
 
@@ -345,7 +345,7 @@ Each goroutine takes along the `i` and the `c` of its own pass (chapter 15). It'
 ### 7 · The first error stops them all
 
 :::{tip} Predict
-Two peelers take potatoes from the same sack, and peeling one takes a second. The third potato is rotten. What does `main` print? Is any of the peelers left peeling the remaining potatoes?
+Two peelers take potatoes from the same sack, and peeling one takes a second. The third potato is rotten. What does `main` print? Does either of the peelers go on peeling the potatoes that are left?
 :::
 
 ```go
@@ -391,7 +391,7 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/20-patrones-7.json","config":{"etiqueta":"first error","idea":"One rotten potato stops both peelers.","titulo":"Stop, there's a rotten one!","nombres":{"peel":"peeler 1","peel 2":"peeler 2"},"notas":{"48":"`ctx.Done()` is already closed: `peeler 2` goes into that case and returns, without peeling that potato. Before it leaves, it does what it had pending, `wg.Done()`, which takes one off `wg` in `main`: there are none left. Next up: `main`."}}}
+{"archivo":"datos/trazas/20-patrones-7.json","config":{"etiqueta":"first error","idea":"One rotten potato stops both peelers.","titulo":"Stop, there's a rotten one!","nombres":{"peel":"peeler 1","peel 2":"peeler 2"},"notas":{"48":"`ctx.Done()` is already closed: `peeler 2` goes into that case and returns, without peeling that potato. Before it leaves, it does what it had pending, `wg.Done()`, which takes one off `wg` in `main`: none left. Next up: `main`."}}}
 ```
 
 Both peelers share the same context, `ctx`, and both have `stop`, the function that cancels it with a reason (chapter 19). While they peel, each of them looks at `ctx.Done()` in a `select`. The one that finds the rotten potato calls `stop` with the error and leaves. The other one finds out at its next `select`, drops the potato it had in its hand and leaves too. Nobody touches the ones still in the sack. `main` waits for both of them and prints the reason, which it gets from `context.Cause(ctx)`: `stopped: there was a rotten potato`.
@@ -428,7 +428,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97.
 
 ## What is still missing
 
-In this part there have been up to six goroutines at once, and a real server has thousands. But the computer only has a few cores. Who decides which goroutine works at any given moment, and on which core? Why does a goroutine cost so little and a system thread so much? It's Go's **scheduler**, and with it begins the last part of the book: Go on the inside, and Go as a professional.
+In this part there have been up to six goroutines at once, and a real server has thousands. But the computer only has a few cores. Who decides which goroutine works at any given moment, and on which core? Why does a goroutine cost so little and a system thread so much? It's Go's **scheduler**, and with it begins the last part of the book: on the inside, and like a professional.
 
 ## Exercises
 
@@ -453,9 +453,9 @@ In this part there have been up to six goroutines at once, and a real server has
 
 ## Answers
 
-1. 3 seconds: $\lceil 7/3 \rceil = 3$ rounds, and in the third one only one of them peels. With 4 cooks, 2 seconds: $\lceil 6/4 \rceil = 2$, and in the second round two cooks have nothing to do.
+1. 3 seconds: $\lceil 7/3 \rceil = 3$ rounds, and in the third round only one cook peels. With 4 cooks, 2 seconds: $\lceil 6/4 \rceil = 2$, and in the second round two cooks have nothing to do.
 
-2. `wash` is like `peel`, with something else added:
+2. `wash` is like `peel`, but it adds a different word:
 
    ```text
    func wash(in <-chan string) <-chan string {
@@ -495,7 +495,7 @@ In this part there have been up to six goroutines at once, and a real server has
    }
    ```
 
-   With `len(t)` it would come out as `[5 3 3]`: each `é` takes up two bytes.
+   With `len(t)` you'd get `[5 3 3]`: each `é` takes up two bytes.
 
 7. For example:
 

@@ -102,7 +102,7 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/16-canales-2.json","config":{"etiqueta":"hand to hand","idea":"Look at the lane for cook between second 1 and second 3.","titulo":"The cook with the plate in his hand"}}
+{"archivo":"datos/trazas/16-canales-2.json","config":{"etiqueta":"hand to hand","idea":"Look at cook's lane between second 1 and second 3.","titulo":"The cook with the plate in his hand"}}
 ```
 
 `cook` gets to `done <- "broth"` at second 1, and can't let go of it: on a channel without a shelf, handing over **waits for someone to pick up**. It stays like that, plate in hand, until `main` gets to `<-done` at second 3. Then the broth goes from one to the other, and they both move on.
@@ -141,12 +141,12 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/16-canales-3.json","config":{"etiqueta":"several","idea":"They're started in one order. Do they come out in the same one?","titulo":"The complete order"}}
+{"archivo":"datos/trazas/16-canales-3.json","config":{"etiqueta":"several","idea":"They're started in one order. Do they come out in the same one?","titulo":"The complete ticket"}}
 ```
 
 Out come vegetables, bread and broth: **in the order in which they finish**, not the one in which they were started. Many goroutines can hand over through one channel, and `main` picks up whatever arrives first.
 
-This is the answer to what was still missing in chapter 15: the head chef receives each dish, the actual dish, to put it on a plate. And since she knows there are three of them, picking up three times is also waiting for them all to finish: it takes 3 seconds, as with the `WaitGroup`.
+This is the answer to what was still missing in chapter 15: the head chef receives each dish, the actual dish, to put it on a plate. And since she knows there are three of them, picking up three times also means waiting for them all to finish: it takes 3 seconds, as with the `WaitGroup`.
 
 ### 4 · Nobody on the other side
 
@@ -220,7 +220,7 @@ func main() {
 
 Picking up from a channel that is closed and empty doesn't wait: it gives the zero value of the type, `""`, and the second variable, `ok`, says `false`, “nobody handed this over”. It prints `"" false`. It's the same two-answer question as with maps, `v, ok := m[k]` (chapter 8).
 
-The one who hands over does the closing, and only if the one who picks up needs to know that it's over. A channel that isn't closed is no mistake: the collector cleans it up when nobody uses it (chapter 22).
+The one who hands over does the closing, and only if the one who picks up needs to know that it's over. Not closing a channel isn't an error: the collector cleans it up when nobody uses it anymore (chapter 22).
 
 ### 6 · The shelf: a buffered channel
 
@@ -290,7 +290,7 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/16-canales-7.json","config":{"etiqueta":"full","idea":"The broth and the bread fit. And the wine?","titulo":"No room for the wine"}}
+{"archivo":"datos/trazas/16-canales-7.json","config":{"etiqueta":"full","idea":"The broth and the bread fit. What about the wine?","titulo":"No room for the wine"}}
 ```
 
 The broth and the bread fit on the shelf. The wine doesn't: `kitchen` waits **for a slot to open up**, from the beginning until second 1, when `main` takes the broth off. The wine goes into that slot, and `kitchen` can move on: it closes the channel and finishes.
@@ -323,7 +323,7 @@ func main() {
 
 `chan<- string` is a channel for **handing over only**, and `<-chan string`, one for picking up only. `main` passes `kitchen` its ordinary `chan string`, and Go converts it on its own: inside `kitchen`, that channel is only good for handing over. Picking up from it doesn't compile.
 
-It lets the first line of a function say what it does with the channel, and it lets the compiler watch over that. It's the usual thing in a big program: `func kitchen(dishes chan<- string)` hands over, `func diningRoom(dishes <-chan string)` picks up.
+That way, the first line of a function says what the function does with the channel, and the compiler makes sure of it. It's the usual thing in a big program: `func kitchen(dishes chan<- string)` hands over, `func diningRoom(dishes <-chan string)` picks up.
 
 There are two things you can't do, and you find out at runtime, with a panic: **handing over through a closed channel** (`panic: send on closed channel`) and **closing it twice** (`panic: close of closed channel`). And a channel without `make`, which is `nil`, makes both the one who hands over and the one who picks up wait forever.
 ::::
@@ -376,7 +376,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. All three pass values from one 
 
 4. **Fixing the deadlock.** Fix the program from section 4 in both ways: with a buffer, and with another goroutine that hands over.
 
-5. **Adding up what comes in.** Three goroutines hand over the prices 8, 6 and 12 through a `chan int` channel. `main` picks up three times and prints the total.
+5. **Adding up what comes in.** Three goroutines hand over the prices 8, 6 and 12 through a `chan int`. `main` picks up three times and prints the total.
 
 6. **Predict.** What happens?
 
@@ -396,7 +396,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. All three pass values from one 
    fmt.Println(<-c)
    ```
 
-8. **A chain of goroutines.** Write `func peel(in <-chan string, out chan<- string)`, which picks up each vegetable, hands over `"peeled: " + v` and, when it finishes, closes `out`. In `main`, one goroutine hands over `"potato"` and `"carrot"` through a channel and closes it, another one does `peel`, and `main` prints what comes out.
+8. **A chain of goroutines.** Write `func peel(in <-chan string, out chan<- string)`, which picks up each vegetable, hands over `"peeled: " + v` and, when it finishes, closes `out`. In `main`, one goroutine hands over `"potato"` and `"carrot"` through a channel and closes it, another one runs `peel`, and `main` prints what comes out.
 ::::
 
 ## Answers

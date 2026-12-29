@@ -9,9 +9,9 @@ subtitle: What it can do
 
 ## Starting point
 
-At the end of the night, the **register** charges each table's bill: two dishes, a beer, a set menu. The register doesn't care what each thing is. It only asks each one the same question: “how much are you?”.
+At the end of the night, the **register** charges each table's bill: two dishes, a beer, a set menu. The register doesn't care what each thing is. It only asks each one the same question: “how much do you cost?”
 
-Anything that can answer that question can be charged. A new dessert, which the register has never seen, is charged just the same, as long as it can tell its price.
+Anything that can answer that question can be charged. A new dessert, which the register has never seen, is charged just the same, as long as it can say what its price is.
 
 ## The question
 
@@ -85,12 +85,12 @@ func main() {
 
 `total` knows nothing about dishes or drinks: it receives a `[]Billable`. On the first pass, `c` holds a `Dish`, and `c.Price()` calls the `Price` of `Dish`. On the second it holds a `Drink`, and the same line calls the `Price` of `Drink`, which charges one euro more because it's large. It prints `11`.
 
-Notice that the field is called `Euros` and the method, `Price`. A `struct` can't have a field and a method with the same name.
+Notice that the field is called `Euros` and the method is called `Price`. A `struct` can't have a field and a method with the same name.
 
-### 2 · An interface on the inside
+### 2 · What an interface is like inside
 
 :::{tip} Predict
-`c` starts out with nothing. How many bytes does it take up, and what is in them?
+`c` starts out with nothing in it. How many bytes does it take up, and what is in them?
 :::
 
 ```go
@@ -135,12 +135,12 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/11-interfaces-2.json","config":{"etiqueta":"16 bytes","idea":"Look at the two halves of c: what changes in each one when something else is assigned to it.","titulo":"What the register carries"}}
+{"archivo":"datos/trazas/11-interfaces-2.json","config":{"etiqueta":"16 bytes","idea":"Look at the two halves of c: what changes in each one when something else is assigned to it.","titulo":"What the register holds"}}
 ```
 
-An interface value always takes up **16 bytes**, whatever it holds. The first 8 say **what type** the thing inside is, and where its methods are; the next 8, **where** the value is. That's why an interface can hold a card of 24 bytes or one of 40: the card is kept somewhere else, and the interface only points to it.
+An interface value always takes up **16 bytes**, whatever it holds. The first 8 say **what type** the thing inside is, and where its methods are; the next 8 say **where** the value is. That's why an interface can hold a card of 24 bytes or one of 40: the card is kept somewhere else, and the interface only points to it.
 
-At the beginning, both halves are zero: no type and no value. That empty interface is `nil`. When a `Dish` is assigned to it, Go stores a copy of the card somewhere else, and `c` holds the type and that address. `c.Price()` looks at the type, finds its method and calls it.
+At the beginning, both halves are zero: no type and no value. An interface like that is `nil`. When a `Dish` is assigned to it, Go stores a copy of the card somewhere else, and `c` holds the type and that address. `c.Price()` looks at the type, finds its method and calls it.
 
 ### 3 · What `fmt.Println` receives
 
@@ -179,7 +179,7 @@ func main() {
 
 `fmt.Println` checks whether what it gets has a method `String() string`. If it does, it calls it, and prints what it returns: `tortilla, 8 €`. That method makes up the interface `fmt.Stringer`, and `Dish` satisfies it without saying so.
 
-This settles what was left pending in chapter 9. With `go build -gcflags=-m`, the compiler tells you several things about this program, and among them are these two lines:
+This ties up the loose end from chapter 9. With `go build -gcflags=-m`, the compiler tells you several things about this program, and among them are these two lines:
 
 ```text
 ./program.go:19:13: ... argument does not escape
@@ -315,10 +315,10 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/11-interfaces-6.json","config":{"etiqueta":"iota","idea":"Three numbered options, and a switch that is missing one.","titulo":"Where is the order?","notas":{"16":"It isn't `InKitchen`. And the `switch` has no more cases: it ends without going into any of them, and `String` goes on to the line after it. Nobody warns you that `Served` is missing."}}}
+{"archivo":"datos/trazas/11-interfaces-6.json","config":{"etiqueta":"iota","idea":"Three numbered options, and a switch that is missing one.","titulo":"How far along is the ticket?","notas":{"16":"It isn't `InKitchen`. And the `switch` has no more cases: it ends without going into any of them, and `String` goes on to the line after it. Nobody warns you that `Served` is missing."}}}
 ```
 
-It compiles without a complaint, and prints `0 ordered`, `1 in the kitchen` and `2 State(2)`: the state `Served` slips through the `switch` without a case and gets to the last line.
+It compiles without a complaint, and prints `0 ordered`, `1 in the kitchen` and `2 State(2)`: the state `Served` has no `case`, so it slips through the `switch` and gets to the last line.
 
 Many languages have a type for “one of these options and no other” (a sum type: the `enum` in Rust or Swift). Go doesn't. What it does is **number** the options. `type State int` is a new type, with an `int` inside. In a `const` block, `iota` is 0 on the first line, 1 on the second, 2 on the third…, and the lines that say nothing repeat the one above: `InKitchen` is `State = iota` with `iota` = 1. And with the method `String`, `fmt.Println` prints the name and not the number (section 3).
 
@@ -329,7 +329,7 @@ $ exhaustive ./...
 main.go:14:2: missing cases in expression switch: Served
 ```
 
-Two habits help. A `default` that makes some noise (that prints `State(7)`, as here, or that panics) makes what shouldn't happen visible. And the `String` method of a type with many options isn't written by hand: [`stringer`](https://pkg.go.dev/golang.org/x/tools/cmd/stringer) generates it, with `//go:generate stringer -type=State`.
+Two habits help. A `default` that makes some noise (that prints `State(7)`, as here, or that panics) makes visible what shouldn't happen. And the `String` method of a type with many options isn't written by hand: [`stringer`](https://pkg.go.dev/golang.org/x/tools/cmd/stringer) generates it, with `//go:generate stringer -type=State`.
 
 ::::{div}
 :class: afondo
@@ -392,14 +392,14 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/11-interfaces-8.json","config":{"etiqueta":"panic","idea":"In chapter 8, a slice as a key didn't compile. And now?","titulo":"The order that doesn't fit in the notebook"}}
+{"archivo":"datos/trazas/11-interfaces-8.json","config":{"etiqueta":"panic","idea":"In chapter 8, a slice as a key didn't compile. What about now?","titulo":"The order that doesn't fit in the notebook"}}
 ```
 
 In chapter 8, `map[[]string]int` didn't compile: a slice can't be compared, so it can't be a key. With `map[any]int`, the key is an `any`, and an `any` can be compared. The compiler doesn't know what will be inside, and it lets it through. The program finds out when it runs, and it panics: `hash of unhashable type []string`.
 
 That's the price of `any`: what the compiler used to check is now checked at runtime. That's why it's better to use interfaces with methods, which say something, and leave `any` for when anything really will do, as in `fmt.Println`.
 
-**Checking that a type satisfies an interface.** Since nobody declares that they satisfy an interface, a change in a method can break that without anyone noticing until it's used. To have the compiler watch over it from the start, you write a line that does nothing else: `var _ Billable = Dish{}`.
+**Checking that a type satisfies an interface.** Since a type never declares that it satisfies an interface, a change to one of its methods can make it stop satisfying it, and nobody notices until the type is used. To have the compiler watch over it from the start, you write a line that does nothing else: `var _ Billable = Dish{}`.
 ::::
 
 :::{admonition} The same idea in three languages
@@ -521,5 +521,5 @@ In chapter 7, `strconv.Atoi` returned two things: a number and something of type
 ::::{div}
 :class: afondo
 7. `false`: `find` returns an interface with type `*Dish` and value `nil`. With `return nil` it prints `true`.
-8. `16 24`. The interface takes up 16 bytes, the type and the address; the card, 24, the string and the integer. The card doesn't fit in the interface: it's kept somewhere else.
+8. `16 24`. The interface takes up 16 bytes: the type and the address. The card takes up 24: the string and the integer. The card doesn't fit in the interface: it's kept somewhere else.
 ::::

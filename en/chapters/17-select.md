@@ -11,7 +11,7 @@ subtitle: Waiting for several
 
 The head chef has two windows in front of her: the one for the hot kitchen and the one for the cold kitchen. Each one has its own bell. She doesn't stand there looking at just one of them: she sees to **whichever rings first**. And she carries a kitchen timer: if the broth for table 4 isn't out in three minutes, she serves them some bread in the meantime.
 
-Sometimes she just has a look: she checks whether there's anything on the shelf and, if there's nothing, she gets on with something else, without waiting.
+Sometimes she just takes a look: she checks whether there's anything on the shelf and, if there's nothing, she moves on to something else, without waiting.
 
 ## The question
 
@@ -109,7 +109,7 @@ func main() {
 {"archivo":"datos/trazas/17-select-2.json","config":{"etiqueta":"time.After","idea":"The broth and the timer are racing. Which one gets there first?","titulo":"If it isn't out in three minutes"}}
 ```
 
-`time.After(3 * time.Second)` returns a channel through which, once 3 seconds have gone by, the time arrives. It's one more case of the `select`: after 3 seconds it's ready, before the broth is, and `main` prints `the broth is taking too long: I'll serve bread`.
+`time.After(3 * time.Second)` returns a channel that delivers the current time once 3 seconds have gone by. It's one more case of the `select`: after 3 seconds it's ready, before the broth is, and `main` prints `the broth is taking too long: I'll serve bread`.
 
 Look at what happens to `cook`: when it finally has the broth, after 5 seconds, it will try to hand it over, and there won't be anybody on the other side. Here it doesn't matter, because `main` finishes, and the program with it. In a program that goes on running, that goroutine would be left waiting forever, taking up memory: it's a **leak**. The fix is simple (exercise 3), and chapter 19 comes back to it.
 
@@ -147,7 +147,7 @@ func main() {
 
 The first time, `shelf` is empty: the case isn't ready and, since there's a `default`, the `select` **doesn't wait**: it goes to `default` and prints `nothing yet`. The second time, the broth is already on the shelf, and it goes into the case: `there is broth`.
 
-With `default`, a `select` never waits. It's good for checking whether there's something there and going on working if there isn't, and also for trying to hand something over without getting stuck (exercise 4).
+With `default`, a `select` never waits. It's good for checking whether there's something there and getting back to work if there isn't, and also for trying to hand something over without getting stuck (exercise 4).
 
 ### 4 · A loop and a closing signal
 
@@ -189,12 +189,12 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/17-select-4.json","config":{"etiqueta":"for + select","idea":"main repeats the select. What gets it out?","titulo":"Until the kitchen closes"}}
+{"archivo":"datos/trazas/17-select-4.json","config":{"etiqueta":"for + select","idea":"main repeats the select. What gets main out of the loop?","titulo":"Until the kitchen closes"}}
 ```
 
 `for { select { … } }` is the way to see to several channels again and again. `main` receives the broth and the bread through `dishes`, and finishes when `kitchen` closes `closing`: picking up from a closed channel doesn't wait (chapter 16), so that case becomes ready, `main` prints `kitchen closed` and leaves with `return`.
 
-Notice that nothing is handed over through `closing`: **it gets closed**. A value that is handed over is picked up by a single goroutine; a closing is seen by all the ones waiting on that channel, at the same time. That's why closing a channel is the way to tell many goroutines that it's over.
+Notice that nothing is handed over through `closing`: **it gets closed**. A value that is handed over is picked up by a single goroutine; when a channel is closed, all the goroutines waiting on it see it, at the same time. That's why closing a channel is the way to tell many goroutines that it's over.
 
 ### 5 · An empty `select`
 
@@ -221,14 +221,14 @@ fatal error: all goroutines are asleep - deadlock!
 goroutine 1 [select (no cases)]:
 ```
 
-It's used on purpose in programs that start goroutines that work without end (a server, for example) and don't want `main` to finish.
+It's used on purpose in programs that start goroutines meant to run forever (a server, for example) and don't want `main` to finish.
 
 ::::{div}
 :class: afondo
 ### 6 · Two ready at once
 
 :::{tip} Predict
-Both shelves have a dish before it gets to the `select`. Which one does it go into?
+Both shelves have a dish before `main` gets to the `select`. Which case does it go into?
 :::
 
 ```go
@@ -255,14 +255,14 @@ func main() {
 
 If several cases are ready, the `select` **picks one at random**, with the same probability for each: [the Go specification](https://go.dev/ref/spec#Select_statements) says so. It isn't the first one written, or the one that became ready earlier.
 
-In the viewer it picks `<-hot`, and it always comes out like that because its randomness is fixed. On your computer it may be either one: that's why this program only prints what doesn't change, `left on the shelves: 1`. If you repeat it a thousand times, each case comes out about half of the time.
+In the viewer it picks `<-hot`, and it always will, because the viewer's randomness is fixed. On your computer it may be either one: that's why this program only prints what doesn't change, `left on the shelves: 1`. If you repeat it a thousand times, each case comes up about half of the time.
 
 The randomness is there on purpose: if the `select` always looked at the first case, a channel that always had something would leave the others unattended. If you need to give priority to one of them, you have to write it yourself (exercise 8).
 
 ### 7 · Switching a case off: the `nil` channel
 
 :::{tip} Predict
-Both kitchens close their channel when they finish. `main` sets the channel that closes to `nil`. Why doesn't it go around in circles forever?
+Both kitchens close their channel when they finish. When a channel closes, `main` sets it to `nil`. Why doesn't `main` go around in circles forever?
 :::
 
 ```go
@@ -329,7 +329,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. In Go, waiting for several thin
 ## Connections
 
 - **History.** In 1975, Edsger Dijkstra published in *Communications of the ACM* [“Guarded commands, nondeterminacy and formal derivation of programs”](https://www.cs.utexas.edu/~EWD/transcriptions/EWD04xx/EWD472.html): commands with a **guard**, a condition, in front of them, and an `if` that picks among the ones whose guard is true, without saying which one if there are several. Three years later, Hoare used those guards in [“Communicating Sequential Processes”](https://www.cis.upenn.edu/~lee/07cis505/Lec/78Hoa.pdf) with something new: the guard could be **picking up from another process**. That's a `select`: each `case` is a guard, and if several hold, it picks any of them.
-- **Math.** In chapter 15, waiting for all the tasks to finish took the **maximum** of their times; here, waiting for the first one takes the **minimum**: $\min(2, 1) = 1$ second in section 1. And with two cases ready, each one comes out with probability $\tfrac{1}{2}$: the probability that one of them never comes out in 20 passes is $2 \cdot (\tfrac{1}{2})^{20}$, about two in a million.
+- **Math.** In chapter 15, waiting for all the tasks to finish took the **maximum** of their times; here, waiting for the first one takes the **minimum**: $\min(2, 1) = 1$ second in section 1. And with two cases ready, each one comes up with probability $\tfrac{1}{2}$: the probability that one of them never comes up in 20 passes is $2 \cdot (\tfrac{1}{2})^{20}$, about two in a million.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
@@ -339,7 +339,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. In Go, waiting for several thin
 
 ## What is still missing
 
-So far, the goroutines don't share anything: they pass each other dishes through channels, and each dish has a single owner at a time. But sometimes it's simpler for all of them to write in **the same** notebook: a ticket counter, a map of the tables that are taken. What happens if two goroutines write to the same variable at the same time?
+So far, the goroutines don't share anything: they pass each other dishes through channels, and each dish has a single owner at a time. But sometimes it's simpler for all of them to write in **the same** notebook: a running count of the tickets, a map of the tables that are taken. What happens if two goroutines write to the same variable at the same time?
 
 ## Exercises
 
@@ -363,7 +363,7 @@ So far, the goroutines don't share anything: they pass each other dishes through
    }
    ```
 
-5. **Counting with a limit.** A goroutine hands over a dish every second, without end. Write a `main` that counts the dishes that arrive in 3 and a half seconds, with a single `time.After` before the `for`, and prints the total.
+5. **Counting with a limit.** A goroutine hands over a dish every second and never stops. Write a `main` that counts the dishes that arrive in 3 and a half seconds, with a single `time.After` before the `for`, and prints the total.
 
 6. **Predict.** What does it print, and what happens after that?
 
@@ -392,7 +392,7 @@ So far, the goroutines don't share anything: they pass each other dishes through
    }
    ```
 
-   And version B, just the same but with `limit := time.After(2 * time.Second)` before the `for` and `case <-limit:` inside it.
+   Version B is just the same, but with `limit := time.After(2 * time.Second)` before the `for` and `case <-limit:` inside it.
 
 8. **Priority.** `urgent` and `normal` are two channels. Write a function that, if both of them have something, always picks up from `urgent` first. (Hint: two `select`s, one of them with `default`.)
 ::::
@@ -405,7 +405,7 @@ So far, the goroutines don't share anything: they pass each other dishes through
 
 3. `hot := make(chan string, 1)`. With a slot on the shelf, `cook` leaves the broth there and finishes, even if nobody ever picks it up. The channel, with the broth inside, is cleaned up by the collector when nobody uses it.
 
-4. `putting down broth` and `the shelf is full: bread waits`. The first `case` fits; the second one doesn't, and `default` keeps `main` from getting stuck.
+4. `putting down broth` and `the shelf is full: bread waits`. The first dish fits; the second one doesn't, and `default` keeps `main` from getting stuck.
 
 5. For example:
 

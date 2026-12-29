@@ -19,7 +19,7 @@ Can a function remember something between one call and the next, without using a
 
 ## The idea
 
-In Go, a function is **one more value**, like a number or a string: you can store it in a variable, pass it to another function and return it. And a function written inside another one can use the variables outside it. When it does, it **takes them along**: not a copy, but the variables themselves. That function, together with what it takes along, is called a **closure**.
+In Go, a function is **just another value**, like a number or a string: you can store it in a variable, pass it to another function and return it. And a function written inside another one can use the variables outside it. When it does, it **takes them along**: not a copy, but the variables themselves. That function, together with what it takes along, is called a **closure**.
 
 | You write | What it means |
 |---|---|
@@ -63,7 +63,7 @@ func main() {
 {"archivo":"datos/trazas/13-closures-1.json","config":{"etiqueta":"func","idea":"Look at what f holds in each call to apply: it isn't a number, it's a function.","titulo":"The menu, doubled and halved"}}
 ```
 
-`apply` doesn't know what it's going to do with each price: `f` tells it, and `f` is a function. The first time, `f` is `double`, and out comes `[16 12 24]`. The second time, it's the function without a name that `main` stored in `half`, and out comes `[4 3 6]`.
+`apply` doesn't know what it's going to do with each price: `f` tells it, and `f` is a function. The first time, `f` is `double`, and you get `[16 12 24]`. The second time, it's the function without a name that `main` stored in `half`, and you get `[4 3 6]`.
 
 Look at the type: `func(int) int` means “a function that receives an `int` and returns an `int`”. Any function with that shape will do, whether it has a name or not. If it doesn't have one, Go gives it one, `main.main.func1`: the package, the function it's written in and a number. The viewer shortens it to `main.func1`, the first function without a name written inside `main`.
 
@@ -100,7 +100,7 @@ func main() {
 
 `dispenser` creates `n`, returns a function that uses it, and finishes. Its frame is erased, but `n` isn't lost: since the function inside takes it along, Go has put it **on the heap** (chapter 9), not on the stack. Every time `meat` is called, it sees the same `n`, which goes 1, 2, 3. The card for `meat` shows it: the function, and the `n` it takes along, on the heap.
 
-`fish` comes from another call to `dispenser`, which created another `n`. That's why it starts at 1: it prints `1 2 3` and then `1`. To each dispenser, its own count.
+`fish` comes from another call to `dispenser`, which created another `n`. That's why it starts at 1: it prints `1 2 3` and then `1`. Each dispenser has its own count.
 
 ### 3 · The same variable, not a copy
 
@@ -123,10 +123,10 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/13-closures-3.json","config":{"etiqueta":"capture","idea":"Inside fits, budget isn't a copy: it's at the same address as in main.","titulo":"What your pocket can take"}}
+{"archivo":"datos/trazas/13-closures-3.json","config":{"etiqueta":"capture","idea":"Inside fits, budget isn't a copy: it's at the same address as in main.","titulo":"What fits in your pocket"}}
 ```
 
-With 10 euros, a dish of 8 fits and one of 12 doesn't: `true false`. Then `main` raises the budget to 15, and now `fits(12)` gives `true`, although nobody has touched `fits`. It's what happened in chapter 12 with the function in the `defer`, which changed the `err` of `charge`: it sees the variable outside, and it can read it and change it.
+With 10 euros, an 8-euro dish fits and a 12-euro one doesn't: `true false`. Then `main` raises the budget to 15, and now `fits(12)` gives `true`, although nobody has touched `fits`. It's what happened in chapter 12 with the function in the `defer`, which changed the `err` of `charge`: it sees the variable outside, and it can read it and change it.
 
 ### 4 · Each pass, its own variable
 
@@ -162,7 +162,7 @@ It prints `table 3 ready`, `table 5 ready` and `table 7 ready`. Each pass of the
 
 In the viewer, the card for `alert` shows it: each alert carries **a copy** of its `table`, stored inside it. Since nobody changes `table` after the alert is created, storing its value is enough for Go: it comes to the same thing as taking the variable along. That's also why the `table` of each pass can take up the same box on the stack as the one from the pass before: nobody needs the old one anymore.
 
-It wasn't always like this. Until Go 1.22, from February 2024, there was **a single** `table` for the whole loop, and its value changed on each pass. The three alerts took along the same variable, and by the time they were called it was 7: all three said `table 7 ready`. It was one of the most repeated mistakes in Go. A program whose `go.mod` says it's from before 1.22 still follows the old rule: that way, updating Go doesn't change what it means.
+It wasn't always like this. Until Go 1.22, released in February 2024, there was **a single** `table` for the whole loop, and its value changed on each pass. The three alerts took along the same variable, and by the time they were called it was 7: all three said `table 7 ready`. It was one of the most common mistakes in Go. A program whose `go.mod` says it's from before 1.22 still follows the old rule: that way, updating Go doesn't change what it means.
 
 ### 5 · Looping over a function
 
@@ -244,7 +244,7 @@ func main() {
 {"archivo":"datos/trazas/13-closures-6.json","config":{"etiqueta":"break","idea":"The break is in main, but it's the iterator that notices: yield returns false to it.","titulo":"Up to the third one"}}
 ```
 
-`yield` returns a `bool`: `true` if the loop wants more, `false` if it doesn't. With 1 and 2, the body serves them and returns `true`. With 3 it does `break`, and `yield` returns `false`: the iterator prints `the dispenser stops` and finishes with `return`.
+`yield` returns a `bool`: `true` if the loop wants more, `false` if it doesn't. With 1 and 2, the body serves them and returns `true`. With 3 it gets to the `break`, and `yield` returns `false`: the iterator prints `the dispenser stops` and finishes with `return`.
 
 That's why every iterator has to look at what `yield` returns. If it went on calling it after a `false`, the program would panic.
 
@@ -292,7 +292,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. In Python, `[f() for f in [lamb
 ## Connections
 
 - **History.** The word *closure* comes from Peter Landin, who used it in 1964 in “The mechanical evaluation of expressions”: he was describing a machine for evaluating expressions, and that's what he called a function together with the variables it needs from outside. That's what a closure closes: the function is complete, with no loose ends.
-- **History, again.** On February 29, 2020, Let's Encrypt, which gives out certificates so that websites can use `https`, found a mistake in its program, written in Go: when it checked a request with several domains, it checked just one of them, several times. It affected about three million certificates, 2.6% of the ones in use, and it announced that it would revoke them. In the [post](https://go.dev/blog/loopvar-preview) announcing the change in Go 1.22, David Chase and Russ Cox use it as an example: the program stored `&v`, the address of the variable of a `for`, which was the same on every pass.
+- **History, again.** On February 29, 2020, Let's Encrypt, which gives out certificates so that websites can use `https`, found a bug in its program, written in Go: when it checked a request with several domains, it checked just one of them, several times. It affected about three million certificates, 2.6% of the ones in use, and it announced that it would revoke them. In the [post](https://go.dev/blog/loopvar-preview) announcing the change in Go 1.22, David Chase and Russ Cox use it as an example: the program stored `&v`, the address of the variable of a `for`, which was the same on every pass.
 - **Math.** A family of functions such as $f_a(x) = a \cdot x$ gives a different function for each $a$: $f_2$ doubles and $f_3$ triples. A function that returns a closure is just that: you give it $a$, and it returns $f_a$, with the $a$ stored inside.
 
 ```{anywidget} ../widgets/hilo.mjs
@@ -413,5 +413,5 @@ The `apply` from section 1 only works for slices of `int`. To double prices with
    fmt.Println(total)
    ```
 
-   It prints `28`. The order doesn't matter here: a sum gives the same in any order.
+   It prints `28`. The order doesn't matter here: a sum gives the same result in any order.
 ::::

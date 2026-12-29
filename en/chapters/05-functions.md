@@ -9,9 +9,9 @@ subtitle: A recipe with a name
 
 ## Starting point
 
-In a restaurant kitchen, the chef shouts: “One bravas for table four!”. (Bravas are fried potatoes in a spicy sauce.) Nobody asks how they're made. The recipe is written on a card, with its name, and whoever makes it only needs to know **who it's for** and **how many servings**. They make it in their own corner of the counter and they hand back a dish.
+In a restaurant kitchen, the head chef shouts: “One bravas for table four!” (Bravas are fried potatoes in a spicy sauce.) Nobody asks how they're made. The recipe is written on a card, with its name, and whoever makes it only needs to know **who it's for** and **how many servings**. They make it in their own corner of the counter and they hand back a dish.
 
-The next day, another ticket: “One bravas for table nine!”. The same card, with different data. Nobody writes the recipe again.
+The next day, another ticket: “One bravas for table nine!” It's the same card, with different data. Nobody writes the recipe again.
 
 ## The question
 
@@ -66,11 +66,11 @@ func main() {
 {"archivo":"datos/trazas/05-funciones-1.json","config":{"etiqueta":"func","idea":"Watch the stack: when it's called, gcd's frame goes on top of main's. When it's done, it disappears.","titulo":"Euclid, with a name"}}
 ```
 
-Two: the one for `main`, at the bottom, waiting, and the one for `gcd`, on top, working. Like a **stack of plates**: the one you use is the top one.
+Two: the one for `main`, at the bottom, waiting, and the one for `gcd`, on top, working. They're like a **stack of plates**: the one you use is the top one.
 
 The second call starts from scratch. Its `a` and its `b` are new, and it remembers nothing about the first one.
 
-Notice the order, too. Go starts printing line 15, sees that it's missing a piece of data, goes to `gcd` to get it, and comes back **halfway through the line** to finish it.
+Notice the order, too. Go starts running line 15, sees that it's missing a piece of data, goes to `gcd` to get it, and comes back **halfway through the line** to finish it.
 
 ### 2 · It takes a copy
 
@@ -112,7 +112,7 @@ and then `servings = double(servings)`. There's another way to change the variab
 
 ### 3 · Two results
 
-Splitting 10 servings into groups of 3 gives two answers: how many tables and how many servings are left over. In Go, a function can return both at once.
+Splitting 10 servings into groups of 3 gives two answers: how many tables you can serve and how many servings are left over. In Go, a function can return both at once.
 
 ```go
 package main
@@ -224,7 +224,7 @@ Before stopping, Go does what is pending. That's why, as soon as you open someth
 
 ### 7 · A function that calls itself
 
-There's another way to tell Euclid's story. The greatest common divisor of `a` and `b` is that of `b` and the remainder; and if `b` is 0, it's `a`. That, written just as it sounds, is a function that uses itself: a **recursive** function.
+There's another way to tell Euclid's story. The greatest common divisor of `a` and `b` is also the greatest common divisor of `b` and the remainder; and if `b` is 0, it's `a`. That, written just as it sounds, is a function that uses itself: a **recursive** function.
 
 :::{tip} Predict
 How many `gcd` frames will there be at once, at most?
@@ -253,13 +253,13 @@ func main() {
 
 Three frames of `gcd`, each with its own `a` and its own `b`. The top one finds the answer, 12, and passes it to the one below, which returns it as it is, and so on down to `main`.
 
-There's no loop, and yet it repeats. What matters is that each call is **smaller** than the one before, and that there is a case that doesn't call again: here, `b == 0`.
+There's no loop, and yet the steps repeat. What matters is that each call is **smaller** than the one before, and that there is a case where the function doesn't call itself again: here, `b == 0`.
 
 ::::{div}
 :class: afondo
 ### 8 · Details for professionals
 
-**`defer` writes down the values on the spot.** What is done at the end is done with the data from when the `defer` was written, not with the data from the end.
+**`defer` writes down the values on the spot.** What is done at the end is done with the data from when the `defer` was written down, not with the data from the end.
 
 ```go
 package main
@@ -300,7 +300,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. In Python, 1000 is the default 
 ## Connections
 
 - **Math.** A recursive function is a definition by recurrence, like the ones you prove things about by induction: the case that stops is the base case, and the smaller call, the induction step. The line `return gcd(b, a%b)` is exactly the theorem you saw in chapter 4.
-- **History.** The call stack has inventors. In the mid-1950s, Friedrich L. Bauer and Klaus Samelson came up with a memory in Munich in which the last thing in is the first thing out, and they patented it. They called it *Keller*, cellar. In 1988, Bauer received the IEEE's [Computer Pioneer Award](https://history.computer.org/pioneers/bauer.html) for it.
+- **History.** The call stack has inventors. In the mid-1950s, in Munich, Friedrich L. Bauer and Klaus Samelson came up with a memory in which the last thing in is the first thing out, and they patented it. They called it *Keller*, cellar. In 1988, Bauer received the IEEE's [Computer Pioneer Award](https://history.computer.org/pioneers/bauer.html) for it.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
@@ -351,7 +351,7 @@ The restaurant has twelve tables, and at closing time you want the sales of each
    }
    ```
 
-6. **Factorial.** The factorial of 5 is $5 \cdot 4 \cdot 3 \cdot 2 \cdot 1$. Write it as a recursive function, knowing that the factorial of $n$ is $n$ times that of $n - 1$, and that the factorial of 0 is 1.
+6. **Factorial.** The factorial of 5 is $5 \cdot 4 \cdot 3 \cdot 2 \cdot 1$. Write it as a recursive function, knowing that the factorial of $n$ is $n$ times the factorial of $n - 1$, and that the factorial of 0 is 1.
 
 ::::{div}
 :class: afondo
@@ -391,7 +391,7 @@ The restaurant has twelve tables, and at closing time you want the sales of each
 
    `fmt.Println(isEven(7), isEven(10))` prints `false true`.
 
-2. It prints 4 and then 5. The first call works with a copy and its result isn't kept anywhere. The second one's is.
+2. It prints 4 and then 5. The first call works with a copy and its result isn't kept anywhere. The second call's result is.
 3. One line is enough:
 
    ```text

@@ -13,19 +13,19 @@ Choose an example from the book or write your own, and press **Run**. There's no
 {"config":{"ejemplo":"15-goroutines-3"}}
 ```
 
-Everything happens in your browser. The first time you press **Run**, the page downloads **the whole of Go**: the real compiler and the real linker, the same ones `go build` uses, converted to WebAssembly, which is the machine language of browsers, and the standard library, already compiled. It comes to about **22 MB**, which the browser keeps for next time. From that moment on, your program doesn't leave your computer: it's compiled here, in a few seconds, and it runs here. It's **Go 1.27.5**, the same one as in this book. The version is on the viewer's label.
+Everything happens in your browser. The first time you press **Run**, the page downloads **all of Go**: the real compiler and the real linker, the same ones `go build` uses, converted to WebAssembly, which is the machine language of browsers, and the standard library, already compiled. It comes to about **22 MB**, which the browser keeps for next time. From that moment on, your program doesn't leave your computer: it's compiled here, in a few seconds, and it runs here. It's **Go 1.27.5**, the same one as in this book. The version is on the viewer's label.
 
-But before compiling it, the lab puts a **notice** in front of each statement, on the same line, so that the line numbers don't change. When the program gets to a notice, the notice asks Go about all the goroutines: what state each one is in (running, ready or waiting, and for what) and which line each of its functions is on. It notes that down among what the program prints, and moves on. At the end, the lab separates those snapshots from what your program prints, puts them in order and draws them with the viewer from the chapters.
+But before compiling it, the lab puts a **notice** in front of each statement, on the same line, so that the line numbers don't change. When the program gets to a notice, the notice asks Go about all the goroutines: what state each one is in (running, ready or waiting, and for what) and which line each of its functions is on. It writes that down in the middle of what the program prints, and moves on. At the end, the lab separates those snapshots from what your program prints, puts them in order and draws them with the viewer from the chapters.
 
 In the browser, Go doesn't run on Linux but on WebAssembly. The lab changes three things so that it behaves as it does on your computer and in the book:
 
-- A **make-believe clock**, the same one as in the book: a `time.Sleep(3 * time.Second)` doesn't wait three seconds, the clock jumps. That's why the times come out exact and the program finishes right away.
+- A **make-believe clock**, the same one as in the book: a `time.Sleep(3 * time.Second)` doesn't wait three seconds: the clock jumps. That's why the times come out exact and the program finishes right away.
 - **A single burner** (`runtime.GOMAXPROCS(1)`, chapter 21): one goroutine running at a time, as in the chapters. In WebAssembly there's no other option.
-- The **turns**, as on Linux: the goroutine that has just been started cuts in line (the one in `runnext`, chapter 21), and printing on the screen doesn't give up the turn to another one.
+- The **turns**, as on Linux: the goroutine that has just been started cuts in line (the one in `runnext`, chapter 21), and printing on the screen doesn't hand the turn to another one.
 
 What the lab doesn't have is the **memory**: the variables, the bytes, the walk-in fridge from chapter 22. To look inside the memory you need Delve, the debugger, and Delve only works on your computer. That's how the traces in the chapters were made. Here you see the goroutines, the lines, the clock and what gets printed.
 
-To know whether the lab tells the same story as the book, it's checked with all the programs in the chapters. Each one is compiled and run as it is here, with the notices, and compared with its Delve trace. Today's figure is below the viewer. The output, the ending and the clock always have to come out the same. The steps, almost always. When they don't, it's almost always because the goroutines take turns in a different order: in chapters 1 to 20, the book gives out the turns in order of arrival, and real Go lets the last one to arrive cut in line.
+To know whether the lab tells the same story as the book, it's checked with all the programs in the chapters. Each one is compiled and run as it is here, with the notices, and compared with its Delve trace. Today's figure is below the viewer. The output, the ending and the clock always have to come out the same. The steps almost always do. When they don't, it's usually because the goroutines take turns in a different order: in chapters 1 to 20, the book gives out the turns in order of arrival, and real Go lets the last one to arrive cut in line.
 
 The buttons do the same thing as on your computer:
 

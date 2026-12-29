@@ -23,7 +23,7 @@ Besides its arguments, a function can have **type parameters**: types left blank
 
 | You write | What it means |
 |---|---|
-| `func apply[T any](xs []T, f func(T) T) []T` | `T` is a type left blank; `any`, that any type will do |
+| `func apply[T any](xs []T, f func(T) T) []T` | `T` is a type left blank; `any` means that any type will do |
 | `apply(prices, double)` | Go infers that `T` is `int` from what it receives |
 | `func largest[T cmp.Ordered](xs []T) T` | `T` has to be a type that can be ordered with `<` and `>` |
 | `type Stack[T any] struct { … }` | a type with a type left blank: `Stack[string]`, `Stack[int]`… |
@@ -62,9 +62,9 @@ func main() {
 {"archivo":"datos/trazas/14-genericos-1.json","config":{"etiqueta":"[T any]","idea":"Look at the name of the frame in each call: it isn't the same apply.","titulo":"One recipe for everything"}}
 ```
 
-It's the `apply` from chapter 13 with `T` instead of `int`. The first call gives it a `[]int`, and Go infers that `T` is `int`: out comes `[16 12 24]`. The second gives it a `[]string`, and `T` is `string`: out comes `[BREAD WINE]`.
+It's the `apply` from chapter 13 with `T` instead of `int`. The first call gives it a `[]int`, and Go infers that `T` is `int`: you get `[16 12 24]`. The second gives it a `[]string`, and `T` is `string`: you get `[BREAD WINE]`.
 
-Look at the frame. It doesn't say `apply`, but `apply[go.shape.int]` and, later, `apply[go.shape.string]`. When compiling, Go has made **a copy of `apply` for each shape of data** it's given: one for integers and another for strings. Inside, everything has its real type: `xs` is a `[]int` or a `[]string`.
+Look at the frame. It doesn't say `apply`, but `apply[go.shape.int]` and, later, `apply[go.shape.string]`. At compile time, Go has made **a copy of `apply` for each shape of data** it's given: one for integers and another for strings. Inside, everything has its real type: `xs` is a `[]int` or a `[]string`.
 
 ### 2 · What you can't do with just any type
 
@@ -132,11 +132,11 @@ func main() {
 {"archivo":"datos/trazas/14-genericos-3.json","config":{"etiqueta":"cmp.Ordered","idea":"With strings, > compares in alphabetical order: tortilla comes after octopus.","titulo":"The most expensive and the last one on the menu"}}
 ```
 
-`cmp.Ordered` is the **constraint**: it lets through integers, floats and strings, which are the types that can be compared with `<` and `>`. With it, `x > m` compiles. Out comes `12` and, with the strings, `tortilla`, the last one in alphabetical order.
+`cmp.Ordered` is the **constraint**: it lets through integers, floats and strings, which are the types that can be compared with `<` and `>`. With it, `x > m` compiles. It prints `12` and, with the strings, `tortilla`, the last one in alphabetical order.
 
 And if somebody tries `largest([]Dish{…})`, now the error comes up in the call, which is where the mistake is: `Dish does not satisfy cmp.Ordered`.
 
-### 4 · A constraint made to measure
+### 4 · A custom constraint
 
 A constraint is an interface, like the ones in chapter 11. But, besides methods, it can say **which types** will do, separated by `|`:
 
@@ -169,9 +169,9 @@ func main() {
 {"archivo":"datos/trazas/14-genericos-4.json","config":{"etiqueta":"~int","idea":"total always starts at the zero value of its type: 0 for float64 and 0 for Euros.","titulo":"The bill, in whatever you like"}}
 ```
 
-`Number` accepts `int` and `float64`. The tilde, `~int`, means “`int` **or any type made from `int`**”, such as `Euros`. Without the tilde, `sum([]Euros{…})` wouldn't compile: `Euros` isn't `int`, even though on the inside it is.
+`Number` accepts `int` and `float64`. The tilde, `~int`, means “`int` **or any type made from `int`**”, such as `Euros`. Without the tilde, `sum([]Euros{…})` wouldn't compile: `Euros` isn't `int`, even though underneath that's what it is.
 
-`var total T` is a variable of the type left blank, and it starts, like all of them, at its zero value (chapter 2). Out come `3.75` and `26`.
+`var total T` is a variable of the type left blank, and it starts, like every variable, at its zero value (chapter 2). It prints `3.75` and `26`.
 
 ### 5 · A type with a type left blank
 
@@ -250,9 +250,9 @@ func main() {
 {"archivo":"datos/trazas/14-genericos-6.json","config":{"etiqueta":"go.shape","idea":"Look at the name of the frame in each call: two of them come up twice.","titulo":"Molds"}}
 ```
 
-Two. `int` and `Euros` share `first[go.shape.int]`: on the inside they're the same, eight bytes with an integer. And all pointers, whatever they point to, share `first[go.shape.*uint8]`: a pointer takes up eight bytes with an address, whether it points to a string or to a number.
+Two. `int` and `Euros` share `first[go.shape.int]`: internally they're the same, eight bytes with an integer. And all pointers, whatever they point to, share `first[go.shape.*uint8]`: a pointer takes up eight bytes with an address, whether it points to a string or to a number.
 
-That's how Go has compiled generics since version 1.18. For each **shape** of data (how much it takes up and where its pointers are, which is what the garbage collector cares about) it makes one copy of the function. Whatever changes between types of the same shape, such as which method to call, it looks up at runtime in a **dictionary** that it passes behind the scenes. Rust makes one copy for each type, and Python, none.
+That's how Go has compiled generics since version 1.18. For each **shape** of data it makes one copy of the function. Two types have the same shape if they're made from the same basic type, such as `int` and `Euros`, or if both of them are pointers. Whatever changes between types of the same shape, such as which method to call, it looks up at runtime in a **dictionary** that it passes behind the scenes. Rust makes one copy for each type, and Python makes none.
 
 ### 7 · When Go can't guess
 
@@ -277,7 +277,7 @@ func main() {
 {"archivo":"datos/trazas/14-genericos-7.json","config":{"etiqueta":"cannot infer","idea":"empty doesn't receive anything Go could infer T from.","titulo":"The lunch box without a label","traduce":{"in call to empty, cannot infer T (declared at ./program.go:5:12)":"in the call to `empty`, there's no way to infer what `T` is (the type left blank on line 5)"}}}
 ```
 
-It doesn't compile: nothing in `empty()` says what type `T` is. You have to write it, in square brackets: `orders := empty[string]()`. It's filling in the label by hand.
+It doesn't compile: nothing in `empty()` says what type `T` is. You have to write it, in square brackets: `orders := empty[string]()`. That's like filling in the label by hand.
 ::::
 
 :::{admonition} The same idea in three languages
@@ -287,14 +287,14 @@ It doesn't compile: nothing in `empty()` says what type `T` is. You have to writ
 | A generic function | `func first[T any](xs []T) T` | `def first[T](xs: list[T]) -> T` | `fn first<T: Copy>(xs: &[T]) -> T` |
 | Asking for what you need | an interface: `cmp.Ordered` | not needed: you find out at runtime | a *trait*: `T: PartialOrd` |
 | If the type won't do | it doesn't compile | it fails at runtime, if it gets to that line | it doesn't compile |
-| How many copies it compiles | one per shape of data | none: it doesn't compile | one per type |
+| How many copies it compiles | one per shape of data | none: there's no compile step | one per type |
 
 Checked with Go 1.27, Python 3.13 and Rust 1.97. In Python, the types in square brackets are only for the reader and for tools such as `mypy`: `first(5)` does get to run, and it fails with `TypeError: 'int' object is not subscriptable`. In Rust, `a > b` with a `T` without constraints gives the error `E0369`, like section 2.
 :::
 
 ## Connections
 
-- **History.** Generics arrived with Go 1.18, on [March 15, 2022](https://go.dev/blog/go1.18), more than twelve years after Go was made public. The Go team announced them as the biggest change in its history, and they had been what the people using it asked for most.
+- **History.** Generics arrived with Go 1.18, on [March 15, 2022](https://go.dev/blog/go1.18), more than twelve years after Go was made public. The Go team announced them as the biggest change in the history of the language, and they had been what Go users asked for most.
 - **History, again.** Before that, so as not to get it wrong, Rob Pike wrote to Philip Wadler, one of the authors of Haskell and of Java's generics, to ask whether he'd like to help them get polymorphism right. Out of that came [Featherweight Go](https://arxiv.org/abs/2005.11710) (2020), a small mathematical model of Go with generics, in which they proved that the design held up before programming it.
 - **Math.** “For every set $A$, the identity function $\mathrm{id}_A(x) = x$”. That sentence defines many functions at once, one for each $A$: that's what `func id[T any](x T) T` does. And since `id` knows nothing about `T`, the only thing it can do is return $x$: the type alone already says what the function does.
 
@@ -308,7 +308,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. In Python, the types in square 
 
 ## What is still missing
 
-So far, the program does a single thing at a time: when `main` calls `apply`, it waits for it to finish. But in a real kitchen, while the broth is boiling, someone chops the vegetables and someone else washes up. Can a program do several things at once?
+So far, the program does a single thing at a time: when `main` calls `apply`, it waits for it to finish. But in a real kitchen, while the broth is boiling, someone chops the vegetables and someone else does the dishes. Can a program do several things at once?
 
 ## Exercises
 

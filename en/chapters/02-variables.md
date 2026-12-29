@@ -27,7 +27,7 @@ A **variable** is a bowl: a place in memory for keeping something. It has three 
 
 The name and the type never change. The value changes whenever you like.
 
-And Go always washes up. When a variable is born, all its bytes are zero. What that means for each type is called the **zero value**.
+And Go always washes its bowls. When a variable is born, all its bytes are zero. What that means for each type is called the **zero value**.
 
 | Type | Holds | Takes up | Its zero value |
 |---|---|---|---|
@@ -126,7 +126,7 @@ Notice that `=` is not the equals sign from math. There, $x = x + 12.5$ has no s
 
 ### 4 · Three sevens
 
-The type is not a detail. Here there are three sevens: an integer, a number with decimals and a string.
+The type isn't a minor detail. Here there are three sevens: an integer, a number with decimals and a string.
 
 :::{tip} Predict
 Will all three be stored the same way in memory?
@@ -152,7 +152,7 @@ func main() {
 
 Line 9 prints `7 7 7`. In the terminal they look the same, and in memory they're nothing alike: look at their bytes.
 
-The type is what tells Go how to read them. To ask about it there is `fmt.Printf` with `%T`: it prints a text and replaces each `%T` with a type. The `\n` at the end is the line break, which `Printf` doesn't add on its own.
+The type is what tells Go how to read them. To ask Go for the type, there's `fmt.Printf` with `%T`: it prints a string and replaces each `%T` with a type. The `\n` at the end is the line break, which `Printf` doesn't add on its own.
 
 ### 5 · Each thing in its bowl
 
@@ -186,7 +186,7 @@ You can't switch types halfway through either. If `diners` was born with a 4, `d
 
 ### 6 · Swapping two bowls at once
 
-Ana is in the kitchen and Luis is in the dining room, and they want to trade places. With two full bowls you'd need a third one, empty, to make the swap. Not in Go: you can give several variables a value in one go.
+Ana is in the kitchen and Luis is in the dining room, and they want to trade places. With two full bowls you'd need a third one, empty, to make the swap. Not in Go: you can give several variables a value all at once.
 
 ```go
 package main
@@ -227,7 +227,7 @@ func main() {
 {"archivo":"datos/trazas/02-variables-7.json","config":{"etiqueta":"does not compile","idea":"A constant isn't a bowl: it's a label stuck to a number.","titulo":"One table too many","traduce":{"cannot assign to tables (neither addressable nor a map index expression)":"`tables` can't be given another value, because it's a constant"}}}
 ```
 
-The message, `cannot assign to tables`, is clear up to the parenthesis. What is inside it amounts to this: `tables` has no place in memory where the 12 could be stored. When it compiles, wherever it says `tables` Go writes a 10.
+The message, `cannot assign to tables`, is clear up to the parenthesis. What is inside it amounts to this: `tables` has no place in memory where the 12 could be stored. At compile time, wherever the program says `tables`, Go writes a 10.
 
 And there's still the rule of the counter, the one from chapter 1. A variable that nobody uses won't let you compile: `declared and not used`. Watch out for this: giving it a value **is not using it**. Using it means reading it, as when you print it or do some math with it.
 
@@ -235,7 +235,7 @@ And there's still the rule of the counter, the one from chapter 1. A variable th
 :class: afondo
 ### 8 · Two variables with the same name
 
-Braces mark a **block**, and a variable lives until the block it was born in closes. If inside a block you use `:=` with a name that already existed outside, you don't change the one outside. You create another one that **shadows** it.
+Braces mark a **block**, and a variable lives until the block it was born in closes. If inside a block you use `:=` with a name that already existed outside, you don't change the one outside. You create another one that **shadows** it, that is, hides it.
 
 :::{tip} Predict
 Which two numbers does it print?
@@ -258,18 +258,18 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/02-variables-8.json","config":{"etiqueta":"blocks","idea":"Two variables, two addresses, a single name.","titulo":"The bowl that covers another one"}}
+{"archivo":"datos/trazas/02-variables-8.json","config":{"etiqueta":"blocks","idea":"Two variables, two addresses, a single name.","titulo":"The bowl that hides another one"}}
 ```
 
-Inside, 6; outside, 10, which hasn't noticed a thing. It's one of the most common slips in Go: you meant to type `=` and you typed `:=`.
+Inside, it's 6; outside, it's still 10: the outer variable hasn't noticed a thing. It's one of the most common slips in Go: you meant to type `=` and you typed `:=`.
 
 ### 9 · Untyped constants
 
-In chapter 1 something was left pending: why does `7 / 2.0` compile, if an integer and a decimal don't mix?
+Chapter 1 left a loose end: why does `7 / 2.0` compile, if an integer and a decimal don't mix?
 
 Because a number written as it is, like the `7`, doesn't have a type yet. It's an **untyped constant**: just a number, which takes whatever type is needed in each place. Next to `2.0` it acts as a decimal, and the result is 3.5. When you store it in a variable with `:=`, the type is settled.
 
-And as long as it has no type, it has no limit. `const huge = 1 << 100` is $2^{100}$, a number with 31 digits that doesn't fit in any `int`. It compiles, and you can do math with it, as long as what ends up in a variable is reasonable.
+And as long as it has no type, it has almost no limit. `const huge = 1 << 100` is $2^{100}$, a number with 31 digits that doesn't fit in any `int`. It compiles, and you can do math with it, as long as what ends up in a variable is reasonable.
 ::::
 
 :::{admonition} The same idea in three languages
@@ -287,13 +287,13 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. Three answers to the same quest
 
 ## Connections
 
-- **Math.** 0 is the **identity element** of addition: adding it changes nothing. The empty string is the identity for joining strings, and `false`, for “or”. That's why you can start adding things up from the zero value without preparing anything.
-- **Security.** In C, an unwashed bowl holds what the last person left in it, and it can be something nobody was meant to see. According to [Microsoft](https://www.microsoft.com/en-us/msrc/blog/2020/05/solving-uninitialized-stack-memory-on-windows), that was behind between 5 and 10% of the security flaws it published in 2017 and 2018. Its remedy was to have the compiler wash many of those variables on its own.
+- **Math.** 0 is the **identity element** of addition: adding it changes nothing. The empty string is the identity for joining strings, and `false` is the one for “or”. That's why you can start adding things up from the zero value without preparing anything.
+- **Security.** In C, an unwashed bowl holds what the last person left in it, and it can be something nobody was meant to see. According to [Microsoft](https://www.microsoft.com/en-us/msrc/blog/2020/05/solving-uninitialized-stack-memory-on-windows), that was the cause of 5 to 10% of the security flaws it published in 2017 and 2018. Its remedy was to have the compiler wash many of those variables on its own.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"c","ruta":"/chapters/variables","texto":"Every value takes up bytes, and here nobody washes up: a variable without a value holds whatever was there before."},
-{"libro":"python","ruta":"/chapters/variables-assignment","texto":"Here there are no bowls, but labels: the same name can be stuck to a number today and to a string tomorrow."},
+{"libro":"c","ruta":"/chapters/variables","texto":"Every value takes up bytes, and here nobody washes the bowls: a variable without a value holds whatever was there before."},
+{"libro":"python","ruta":"/chapters/variables-assignment","texto":"Here there are no bowls, only labels: the same name can be stuck to a number today and to a string tomorrow."},
 {"libro":"rust","ruta":"/capitulos/variables","texto":"A variable that, unless you say otherwise, can't vary."},
 {"libro":"cpp","texto":"It inherits C's bowls, and adds `constexpr`: calculations done before the program runs."},
 {"libro":"haskell","ruta":"/capitulos/nombres","texto":"Nothing varies here: there isn't even an `=` that changes a value."}
@@ -302,7 +302,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. Three answers to the same quest
 
 ## What is still missing
 
-An `int` takes up 8 bytes, and not one more. And with 8 bytes you can't write just any number, the same way a bowl can't hold just any amount of soup. What happens when a number doesn't fit? Does Go complain, or does it overflow?
+An `int` takes up 8 bytes, and not one more. And with 8 bytes you can't write just any number, the same way a bowl can't hold just any amount of soup. What happens when a number doesn't fit? Does Go complain, or does the bowl overflow?
 
 ## Exercises
 
@@ -324,7 +324,7 @@ An `int` takes up 8 bytes, and not one more. And with 8 bytes you can't write ju
    fmt.Println(price, dish)
    ```
 
-3. **Which type?** Say the type of each value: `7`, `7.0`, `"7"`, `7 > 5`. Check it with `%T`.
+3. **Which type?** Give the type of each value: `7`, `7.0`, `"7"`, `7 > 5`. Check it with `%T`.
 
 4. **The wheel.** If `a`, `b` and `c` are 1, 2 and 3, what are they after `a, b, c = b, c, a`?
 

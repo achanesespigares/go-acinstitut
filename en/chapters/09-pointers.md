@@ -9,9 +9,9 @@ subtitle: And where each piece of data goes
 
 ## Starting point
 
-A dish leaves the kitchen and the chef doesn't give the waiter a copy of the table: the chef says “**for table seven**”. With that number, the waiter goes to the real table, and what they leave there is what the person sitting at it finds.
+A dish leaves the kitchen and the head chef doesn't give the waiter a copy of the table: she says “**for table seven**”. With that number, the waiter goes to the real table, and what they leave there is what the person sitting at it finds.
 
-In the kitchen, besides, each cook works on their own stretch of **counter**, which is wiped clean when the recipe is finished. What has to last longer, a sauce for the whole night, isn't left on the counter: it goes in the **walk-in fridge**, where it stays even if the cook leaves.
+And in the kitchen, each cook works on their own stretch of **counter**, which is wiped clean when the recipe is finished. What has to last longer, a sauce for the whole night, isn't left on the counter: it goes in the **walk-in fridge**, where it stays even if the cook leaves.
 
 ## The question
 
@@ -25,7 +25,7 @@ Every variable lives at an **address** in memory. A **pointer** is a variable th
 |---|---|---|
 | `&servings` | “the address of `servings`” | an `*int` |
 | `p := &servings` | “`p` points to `servings`” | `p` holds that address |
-| `*p` | “what is where `p` points” | the `int` in `servings` |
+| `*p` | “what's in the place `p` points to” | the `int` in `servings` |
 | `var p *int` | a pointer without an address | it's `nil` |
 
 If a function receives a pointer, it receives a copy of the address. But with that copy it gets to the real place.
@@ -53,7 +53,7 @@ func main() {
 {"archivo":"datos/trazas/09-punteros-1.json","config":{"etiqueta":"&","idea":"The bytes of p are the address of servings, written backward: compare them.","titulo":"For table seven"}}
 ```
 
-Look at the bytes of `p`: they're the address of `servings`, with the last bytes first, which is how the processor stores numbers. And `*p = 8` doesn't change `p`: it changes what is where it points, which is `servings`.
+Look at the bytes of `p`: they're the address of `servings`, with the last bytes first, which is how the processor stores numbers. And `*p = 8` doesn't change `p`: it changes what's in the place it points to, which is `servings`.
 
 ### 2 · `double`, at last
 
@@ -167,7 +167,7 @@ func main() {
 
 In C this would be a serious mistake: returning the address of something that is in a frame about to be erased. Not in Go. The compiler sees that `register` has to outlive its function, and it puts it **on the heap** from the very beginning, not on the stack. That's why the viewer marks it that way, and that's why `p` still points to an `int` that exists, even though it no longer has a name.
 
-That decision is called **escape analysis**, and you can see it. With `go build -gcflags=-m`, the compiler tells you what it has decided:
+That decision is called **escape analysis**, and you can see it. With `go build -gcflags=-m`, the compiler tells you what it has decided. Among other lines, you get these:
 
 ```text
 $ go build -gcflags=-m program.go
@@ -177,7 +177,7 @@ $ go build -gcflags=-m program.go
 ./program.go:13:14: *p escapes to heap
 ```
 
-The first line is the one that matters: `register` has been moved to the heap. The other two are about what `fmt.Println` receives, and they'll make sense in chapter 11. If a variable doesn't leave its function, it stays on the stack, which is faster: nobody has to come and collect it afterward.
+The first one is the one that matters: `register` has been moved to the heap. The other two are about what `fmt.Println` receives, and they'll make sense in chapter 11. If a variable doesn't leave its function, it stays on the stack, which is faster: nobody has to come and collect it afterward.
 
 `new(int)` is another way of creating an `int` without a name and keeping its address: `p := new(int)` is the same as `x := 0; p := &x`.
 
@@ -207,7 +207,7 @@ func main() {
 {"archivo":"datos/trazas/09-punteros-6.json","config":{"etiqueta":"append","idea":"Before the append, p points to sales[0]. And afterward?","titulo":"The ticket on the old rail"}}
 ```
 
-`p` pointed to box 0 of the array. But the `append` didn't fit, and it moved to a new array (chapter 6). `p` still points to the old one, which is no longer the one `sales` has. It prints `120 1`. Keeping the address of a box in a slice that can grow is asking for trouble.
+`p` pointed to box 0 of the array. But the 60 didn't fit, and `append` moved everything to a new array (chapter 6). `p` still points to the old one, which is no longer the one `sales` has. It prints `120 1`. Keeping the address of a box in a slice that can grow is asking for trouble.
 
 ### 7 · No math with addresses
 
@@ -260,7 +260,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. In Python, every variable is al
 
 ## What is still missing
 
-For each dish you want to keep its name, its price and whether it has gluten. With what you know, that would be three maps, or three slices that have to be kept in the same order. And a function that changes the price of a dish would need to receive… what, exactly? You need a **card** with several things on it, which travels as one piece, and whose address you can pass as a whole.
+For each dish you want to keep its name, its price and whether it has gluten. With what you know, that would be one map for each thing, or three slices that have to be kept in the same order. And a function that changes the price of a dish would need to receive… what, exactly? You need a **card** with several things on it, which travels as one piece, and which you can pass whole, with just its address.
 
 ## Exercises
 
@@ -345,7 +345,7 @@ For each dish you want to keep its name, its price and whether it has gluten. Wi
    }
    ```
 
-5. It doesn't compile: `cannot take address of 5`. A 5 written like that doesn't live anywhere. You have to store it in a variable first.
+5. It doesn't compile: `cannot take address of 5`. A 5 written like that doesn't live anywhere. You have to store it in a variable first or, since Go 1.26, ask for `new(5)`, which creates an `int` with that value.
 6. You ask first:
 
    ```text

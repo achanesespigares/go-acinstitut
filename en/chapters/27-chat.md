@@ -9,7 +9,7 @@ subtitle: The expediter at the pass
 
 ## Starting point
 
-In a big kitchen, in the middle of service, nobody talks from station to station. There's someone at the **pass**, the expediter, who receives the tickets from the dining room and **calls them out**: “Two bravas and one croquetas!”. All the stations hear it at once, and each one answers “Heard!”. If the grill has something to say, it tells the expediter, and the expediter calls it out for everybody. Whoever comes in halfway through service starts hearing from that moment on; whoever leaves stops hearing.
+In a big kitchen, in the middle of service, nobody talks from station to station. There's someone at the **pass**, the expediter, who receives the tickets from the dining room and **calls them out**: “Two bravas and one croquetas!” All the stations hear it at once, and each one answers “Heard!”. If the grill has something to say, it tells the expediter, and the expediter calls it out for everybody. Whoever comes in halfway through service starts hearing from that moment on; whoever leaves stops hearing.
 
 That's what a **chat** is. Each person connects from their own computer, and what one of them writes, everybody reads. Nobody talks to anybody directly: it all goes through a goroutine in the middle, the **room**, which repeats it. And there's a problem that any expediter knows: if a station never answers, does the expediter stand there waiting for it, with the whole kitchen at a standstill?
 
@@ -24,13 +24,13 @@ How do you write a program that serves several people connected over the network
 | **the expediter** | receives and calls out for everybody | a goroutine, `room`, with a `select` (chapter 17) |
 | **what comes in** | tickets, who joins, who leaves | three channels: `messages`, `joining` and `leaving` |
 | **the stations that are listening** | a list of them, in the expediter's head | a slice of channels, one per person, that only `room` touches |
-| **each person** | hearing and talking at the same time | two goroutines: one reads what they write, the other writes them what is called out |
+| **each person** | hearing and talking at the same time | two goroutines: one reads what they write, the other sends them what is called out |
 | **the door** | whoever arrives comes in | `net.Listen` and `Accept`: one connection per person |
 | **the deaf station** | the expediter is left waiting | an unbuffered channel blocks `room`; with a buffer and a `select` with `default`, it doesn't |
 
-The list of who is there is kept by **a single goroutine**, the `room`, and nobody else touches it: there's no need for a lock (chapter 18). The others ask it for things through channels. It's the pattern from chapter 20 taken to a whole program: don't communicate by sharing memory; share memory by communicating.
+The list of who is there is kept by **a single goroutine**, the `room`, and nobody else touches it: there's no need for a lock (chapter 18). The others ask it for things through channels. It's the motto from chapter 16 taken to a whole program: don't communicate by sharing memory; share memory by communicating.
 
-The design is that of the chat server in *The Go Programming Language*, by Donovan and Kernighan (chapter 8), the classic Go book, with a kitchen added.
+The design comes from the chat server in *The Go Programming Language*, by Donovan and Kernighan (chapter 8), the classic Go book, with a kitchen added.
 
 ## Building it
 
@@ -94,9 +94,9 @@ func main() {
 {"archivo":"datos/trazas/27-chat-1.json","config":{"etiqueta":"room","idea":"A goroutine that receives everything and repeats it to everybody.","titulo":"The expediter","nombres":{"screen":"Ana's screen","screen 2":"Luis's screen"}}}
 ```
 
-Both of them read both lines, their own included: the room repeats to **everybody**. Ana's come out first because in the viewer there's only one burner: when the room passes the line to Ana's screen, the screen gets going and prints it, and Luis's waits its turn (chapter 21). With several burners, the order between screens isn't promised; the order of the lines on the same screen is.
+Both of them read both lines, their own included: the room repeats them to **everybody**. Ana's come out first because in the viewer there's only one burner: when the room passes the line to Ana's screen, the screen gets going and prints it, and Luis's waits its turn (chapter 21). With several burners, the order between screens isn't promised; the order of the lines on the same screen is.
 
-Notice what **isn't** there. The list `clients` is a variable of `room`, and nobody else sees it: joining means sending your channel through `joining`, and talking, sending a `Message` through `messages`. The `select` sees to whatever comes first, one thing at a time, so two goroutines never touch the list at the same time. No lock and no race.
+Notice what **isn't** there. The list `clients` is a variable of `room`, and nobody else sees it: joining means sending your channel through `joining`, and talking means sending a `Message` through `messages`. The `select` sees to whatever comes first, one thing at a time, so two goroutines never touch the list at the same time. No lock and no race.
 
 Each screen is a goroutine that loops over its channel with `for … range` and prints what it gets. And since `room` never finishes (a `for` without a condition), `main` waits for a second before finishing, so that the screens can print.
 
@@ -213,7 +213,7 @@ func main() {
 }
 ```
 
-It prints `echo: hello`. A person who is connected does two things **at the same time** and in no fixed order: they write whenever they like, and they get lines when others write. A single goroutine can't wait for both things: if it's waiting for the person to write (`reader.Scan()`), it can't write them what the others say. So each connection has two. `serve` **reads**: each line that comes in through the connection. `write` **writes**: everything it gets through its channel `out`. Between the two of them, the channel.
+It prints `echo: hello`. A person who is connected does two things **at the same time** and in no fixed order: they write whenever they like, and they get lines when others write. A single goroutine can't wait for both things: if it's waiting for the person to write (`reader.Scan()`), it can't send them what the others say. So each connection has two. `serve` **reads**: each line that comes in through the connection. `write` **writes**: everything it gets through its channel `out`. Between the two of them is the channel.
 
 A network connection, in Go, is a `net.Conn`: something you can read from and write to, like a file. `net.Pipe()` gives you the two ends of a connection **in memory**, without a network: what is written at one end is read at the other. That way you can test it without a network. With a real connection, the code of `serve` and `write` is exactly the same: it doesn't know whether there's a `Pipe` on the other side or a person on another continent.
 
@@ -363,7 +363,7 @@ func main() {
 {"archivo":"datos/trazas/27-chat-3.json","config":{"etiqueta":"deadlock","idea":"A client that doesn't read stops the room, and everybody else.","titulo":"The expediter, waiting"}}
 ```
 
-No. The room is left waiting to hand over the first line to the client that is asleep, through an unbuffered channel: until it picks it up, the room doesn't move on. And while it waits, it doesn't see to `messages`, so `main` is left waiting too, at the second message. Since there's nobody else here, Go sees it: `all goroutines are asleep - deadlock!`. In the real chat you wouldn't see anything: `main` is still at the door, and everybody else is hanging without knowing why.
+No. The room is left waiting to hand over the first line to the client that is asleep, through an unbuffered channel: until the client picks it up, the room doesn't move on. And while it waits, it doesn't see to `messages`, so `main` is left waiting too, at the second message. Since there's nobody else here, Go sees it: `all goroutines are asleep - deadlock!`. In the real chat you wouldn't see anything: `main` is still at the door, and everybody else is hanging without knowing why.
 
 Over the network the same thing happens: if someone stops reading their connection (their computer freezes, or they lose the signal in a tunnel), before long their `write` is left waiting at `Fprintln`, their channel stops emptying and **the whole room comes to a standstill**. One slow person can't be allowed to stop everybody.
 
@@ -398,7 +398,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97.
 
 - **History.** One of the first chats for several people at once was *Talkomatic*, on the PLATO system at the University of Illinois, written by Doug Brown and David R. Woolley in the fall of 1973: up to five people per channel, each with their own piece of the screen, and every letter appeared on the others' screens as it was being typed. The chat in this chapter follows the one by Donovan and Kernighan, *The Go Programming Language* (Addison-Wesley, 2015), which uses it as an example of goroutines and channels.
 - **Math.** With $n$ people, if each one talked directly to every other one you'd need $n(n-1)/2$ connections: 45 with ten people, 4950 with a hundred. With the room in the middle, $n$: it's a **star**, a graph with one node in the center and all the others joined only to it. In exchange, everything goes through the center.
-- **Back of the envelope.** If ten people write one line per second, the room hands over $10 \times 10 = 100$ lines per second; with a thousand people, a million. What the room does grows with the square of the number of people: that's why big chats are split into small rooms.
+- **Back of the envelope.** If ten people each write one line per second, the room hands over $10 \times 10 = 100$ lines per second; with a thousand people, a million. What the room does grows with the square of the number of people: that's why big chats are split into small rooms.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
@@ -419,7 +419,7 @@ What is still missing in this last chapter is in the chat itself: what if a mill
 
 2. **Predict.** In the one from section 2, Luis leaves **after** Ana asks. What does Luis's screen print?
 
-3. **Write.** In `serve`, have the line `/quit` leave the room in the same way as closing the connection.
+3. **Write.** In `serve`, make the line `/quit` take the person out of the room, just as closing the connection does.
 
 4. **Write.** In section 3, have `serve` answer in capital letters (`strings.ToUpper`, chapter 7). What does `main` print with `"hello"`?
 
@@ -431,7 +431,7 @@ What is still missing in this last chapter is in the chat itself: what if a mill
 :class: afondo
 7. **Predict.** With the fix from section 5, a buffer of 2 and the client asleep, Ana writes three lines. How many does the one asleep have in their channel? Which ones?
 
-8. **Measure.** How much does a person who is asleep take up in the chat? Start a hundred thousand goroutines waiting on a channel and look at `runtime.NumGoroutine()` and the memory with `runtime.ReadMemStats` (chapter 21).
+8. **Measure.** How much does a person who is asleep take up in the chat? Start a hundred thousand goroutines waiting on a channel and look at `runtime.NumGoroutine()` and the memory with `runtime.ReadMemStats` (chapter 22).
 ::::
 
 ## Answers
@@ -451,7 +451,7 @@ What is still missing in this last chapter is in the chat itself: what if a mill
    }
    ```
 
-   What comes after the `for` (`leaving <- out`, the announcement and the `defer`) is the same as if the person had closed.
+   What comes after the `for` (`leaving <- out`, the announcement and the `defer`) is the same as if the person had closed the connection.
 
 4. With `out <- strings.ToUpper("echo: " + text)` it prints `ECHO: HELLO`.
 

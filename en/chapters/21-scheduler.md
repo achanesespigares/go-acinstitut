@@ -9,7 +9,7 @@ subtitle: Who is cooking at any given moment
 
 ## Starting point
 
-In the kitchen there are many open tickets and few burners. A ticket only moves forward when someone has it on a burner; in the meantime, it waits on the rail next to it, in order. If a ticket has to wait for the oven to heat up, it's set aside, and the burner is left for another one. And the one who hands out the work is the head chef, who looks at the rails and decides what comes next.
+In the kitchen there are many open tickets and few burners. A ticket only moves forward when someone has it on a burner; in the meantime, it waits on the rail next to the burner, in order. If a ticket has to wait for the oven to heat up, it's set aside, and the burner is left for another one. And the one who hands out the work is the head chef, who looks at the rails and decides what comes next.
 
 In Go, the tickets are the goroutines, and the head chef is the **scheduler**: a part of the runtime, the code that Go puts into every executable (chapter 1).
 
@@ -23,16 +23,16 @@ Go's scheduler works with three pieces, each of them called by a letter:
 
 | Letter | What it is | In the kitchen |
 |---|---|---|
-| **G** | a goroutine: its stack and where it's up to | a ticket |
+| **G** | a goroutine: its stack and how far it has gotten | a ticket |
 | **M** | an operating system thread (*machine*) | a flesh-and-blood cook |
 | **P** | a logical processor: the permission to run Go code, with its queue of goroutines that are ready | a burner with its rail |
 
-A goroutine only moves forward when an M has it on a P: a cook, with the ticket on a burner. There are as many Ps as `GOMAXPROCS` says, which by default is the number of cores. The goroutines are many; the Ps, few; and the Ms, as many as it takes.
+A goroutine only moves forward when an M has it on a P: a cook, with the ticket on a burner. There are as many Ps as `GOMAXPROCS` says, which by default is the number of cores. There are many goroutines, few Ps, and as many Ms as it takes.
 
 The rules of this chapter fit in three lines:
 
 - **Waiting doesn't take up the burner.** A goroutine that is waiting (for a channel, a lock, the clock) leaves its P free for another one.
-- **Working does.** A goroutine that works without waiting keeps the burner until it finishes, gives it up or Go takes it away.
+- **Working does.** A goroutine that works without waiting keeps the burner until it finishes, until it gives the burner up or until Go takes it away.
 - **Each burner has its own queue**, and there's also a **global** one, for the whole kitchen.
 
 In this chapter, all the programs start with `runtime.GOMAXPROCS(1)`: a single burner, so that you can see the whole queue. And above the goroutines, the viewer shows who is on the burner, the burner's queue and the global one.
@@ -74,11 +74,11 @@ func main() {
 {"archivo":"datos/trazas/21-planificador-1.json","config":{"etiqueta":"the queue","idea":"Three goroutines and a single burner.","titulo":"Whose turn is it?","nombres":{"cook":"broth","cook 2":"stew","cook 3":"bread"}}}
 ```
 
-It prints bread, broth and stew: the last one to arrive goes first. A `go` doesn't get the new goroutine running: it puts it in the burner's queue. But in a special place, the first one, which in the runtime is called `runnext`: the new one **cuts in line**, and the one that was there goes to the end of the queue (steps 6 and 7). Meanwhile, `main` keeps the burner, until it's left waiting at `wg.Wait()` (step 8). Only then does another one get its turn: `bread`, the one that had cut in.
+It prints bread, broth and stew: the last one to arrive goes first. A `go` doesn't get the new goroutine running: it puts it in the burner's queue. But in a special place, the first one, which in the runtime is called `runnext`: the new one **cuts in line**, and the one that was there goes to the back of the queue (steps 6 and 7). Meanwhile, `main` keeps the burner, until it's left waiting at `wg.Wait()` (step 8). Only then does another one get its turn: `bread`, the one that had cut in.
 
 Why does the new one cut in? Because very often the goroutine that has just been started (or woken up) is the one that will be needed right away: the other half of a pair passing things to each other through a channel. That way they work one after the other, as if they were a single one (you'll see it in section 5).
 
-Mind you, Go **doesn't promise** this order. It's how the scheduler works today, with a single burner. With several, another burner could take the broth and start at the same time.
+Careful, though: Go **doesn't promise** this order. It's how the scheduler works today, with a single burner. With several, another burner could take the broth and start at the same time.
 
 ### 2 · Giving up the burner: `runtime.Gosched`
 
@@ -117,9 +117,9 @@ func main() {
 {"archivo":"datos/trazas/21-planificador-2.json","config":{"etiqueta":"Gosched","idea":"Two goroutines that give up the burner to each other.","titulo":"Your turn","nombres":{"stir":"broth","stir 2":"stew"}}}
 ```
 
-They take turns: stew 1, broth 1, stew 2 and broth 2. `runtime.Gosched()` gives up the burner without waiting for anything: the goroutine is still ready, but it goes to the end of a queue. And not the burner's, but the **global** one, for the whole kitchen (step 11). At step 15 the burner's queue is empty, and the burner goes to look for work in the global one: it takes `stew` and, while it's at it, it also brings `broth` over to its own queue.
+They take turns: stew 1, broth 1, stew 2 and broth 2. `runtime.Gosched()` gives up the burner without waiting for anything: the goroutine is still ready, but it gets in line. And not in the burner's queue, but in the **global** one, for the whole kitchen (step 11). At step 15 the burner's queue is empty, and the burner goes to look for work in the global one: it takes `stew` and, while it's at it, it also brings `broth` over to its own queue.
 
-A burner looks at the global queue when its own is empty, and also every 61 turns even if it has work, so that no goroutine stays there forever. In a real program you almost never need `Gosched`: the scheduler already splits up the burner on its own.
+A burner looks at the global queue when its own is empty, and also every 61 turns even if it has work, so that no goroutine stays there forever. In a real program you almost never need `Gosched`: the scheduler already hands out turns on the burner on its own.
 
 ### 3 · Waiting doesn't take up the burner
 
@@ -210,7 +210,7 @@ func main() {
 {"archivo":"datos/trazas/21-planificador-4.json","config":{"etiqueta":"working","idea":"A loop that doesn't wait for anything.","titulo":"Beating without letting go"}}
 ```
 
-Only when `beat` finishes. From step 7 to step 17, `chop` is ready, first in the queue, and it can't do anything: there's only one burner, and `beat` doesn't let go of it, because it doesn't wait for anything.
+Only when `beat` finishes. From step 7 to step 16, `chop` is ready, first in the queue, and it can't do anything: there's only one burner, and `beat` doesn't let go of it, because it doesn't wait for anything.
 
 With three passes it doesn't matter. With a billion, it does. That's why, since Go 1.14, Go **takes the burner away** from a goroutine that has had it for more than 10 milliseconds in a row, even if it's in a loop without any calls (this is called *preemption*): it interrupts it with a system signal and sends it to the global queue, like a `Gosched`. Before Go 1.14, a loop like that could leave all the others without a burner forever.
 
@@ -258,7 +258,7 @@ func main() {
 ```
 
 ```{anywidget} ../widgets/traza-go.mjs
-{"archivo":"datos/trazas/21-planificador-5.json","config":{"etiqueta":"waking up","idea":"A pair passing an order to each other.","titulo":"Passing the turn by hand"}}
+{"archivo":"datos/trazas/21-planificador-5.json","config":{"etiqueta":"waking up","idea":"A pair passing an order to each other.","titulo":"Passing the turn hand to hand"}}
 ```
 
 `main` wants to hand over the order, but nobody is picking it up yet: it's left waiting (step 8). Next up is `clean`, the one that had cut in, and then `kitchen`. `kitchen` picks up the broth, and `main` wakes up. And since it has just woken up, it **cuts in line** (step 13): it will get its turn as soon as `kitchen` leaves the burner, before anybody else in the queue. It's the `runnext` from section 1 all over again: whoever wakes up another goroutine puts it first, so that the pair can go on working together.
@@ -328,15 +328,15 @@ In section 3, the goroutines finish and disappear, along with their stack. But e
 
 1. `dessert`, `broth`, `stew` and `bread`. The last one cuts in; the rest, in the order in which they got to the queue.
 
-2. `stew 1`, `stew 2`, `broth 1` and `broth 2`. Without giving up the burner, `stew` (the one that cut in) takes its two turns in a row, and then it's up to `broth`.
+2. `stew 1`, `stew 2`, `broth 1` and `broth 2`. Without giving up the burner, `stew` (the one that cut in) goes around its loop twice in a row, and then `broth` gets its turn.
 
 3. 1 second. Sleeping doesn't take up the burner: all 1000 sleep at the same time.
 
-4. With two burners, `chop` and `beat` can work at the same time, each on its own, and the order of what they print is no longer guaranteed.
+4. With two burners, `chop` and `beat` can work at the same time, each on its own burner, and the order of what they print is no longer guaranteed.
 
 5. `1001`: the 1000 that are asleep and `main`.
 
-6. 2.5 seconds at the very least: each burner does $\lceil 1000/4 \rceil = 250$ tasks of 10 ms (chapter 20). With 8, 1.25 seconds. That's the minimum: the one for a perfect split, with nothing else running.
+6. 2.5 seconds at the very least: each burner does $\lceil 1000/4 \rceil = 250$ tasks of 10 ms (chapter 20). With 8, 1.25 seconds. That's the minimum: it takes a perfect split, with nothing else running.
 
 7. `order delivered`, `bar clean` and `cooking broth`. With one slot, `main` leaves the order in the channel without waiting for anybody, keeps the burner and prints; only when it's left waiting at `wg.Wait()` do the others get their turn.
 

@@ -9,9 +9,9 @@ subtitle: Look first, and look again
 
 ## Starting point
 
-Watch the person at the door of a restaurant. People arrive, and they ask: “Do you have a reservation?”. If they do, they go to their table. If they don't, but there's room, they do too. And if there isn't any, they wait.
+Watch the person at the door of a restaurant. When people arrive, that person asks: “Do you have a reservation?” If they do, they go to their table. If they don't, but there's room, they get a table too. And if there isn't any room, they wait.
 
-Now watch the person who takes the orders. They go to table 1 and take the order; they go to 2 and take the order; they go to 3… Always the same thing, with a different table each time, until there are none left.
+Now watch the person who takes the orders. They go to table 1 and take the order; they go to 2 and take the order; they go to 3… It's always the same thing, with a different table each time, until there are none left.
 
 With those two things, **choosing** and **repeating**, you can run a restaurant. And you can write any program.
 
@@ -38,8 +38,8 @@ To ask questions you need comparisons:
 |---|---|
 | `a == b` | are they equal? |
 | `a != b` | are they different? |
-| `a < b`, `a <= b` | is it less?, is it less or equal? |
-| `a > b`, `a >= b` | is it greater?, is it greater or equal? |
+| `a < b`, `a <= b` | is it less than? is it less than or equal to? |
+| `a > b`, `a >= b` | is it greater than? is it greater than or equal to? |
 
 And you can combine them: `&&` is “and”, `||` is “or” and `!` is “not”.
 
@@ -79,7 +79,7 @@ The condition has no parentheses, and the braces are required, even if there's o
 
 ### 2 · More than two paths
 
-With `else if` you chain questions together. The block that runs is the one for **the first** question that is true.
+With `else if` you chain questions together. The block that runs is the one for **the first** condition that is true.
 
 ```go
 package main
@@ -153,11 +153,11 @@ func main() {
 {"archivo":"datos/trazas/04-decidir-4.json","config":{"etiqueta":"switch","idea":"Each case is a value, or several separated by commas. default is “in any other case”.","titulo":"Depending on the day"}}
 ```
 
-It tries them from top to bottom and, when one matches, it runs that one and finishes. In C and in other languages you have to remember to say “and stop here” at the end of each case. In Go there's no need.
+The `switch` tries its cases from top to bottom and, when one matches, it runs that one and finishes. In C and in other languages you have to remember to say “and stop here” at the end of each case. In Go there's no need.
 
 ### 5 · From table to table
 
-Now, for repeating. The best-known `for` has three parts, separated by semicolons:
+Now, on to repeating. The best-known `for` has three parts, separated by semicolons:
 
 ```text
 for table := 1; table <= 3; table++ {
@@ -214,7 +214,7 @@ func main() {
 {"archivo":"datos/trazas/04-decidir-6.json","config":{"etiqueta":"while","idea":"“While there are 3 or more servings left”. The condition is looked at before each pass.","titulo":"The pot of soup"}}
 ```
 
-Three tables, and one serving left over. Does it ring a bell? They're `10 / 3` and `10 % 3`. Dividing is subtracting many times.
+Three tables, and one serving left over. Does that ring a bell? Those are `10 / 3` and `10 % 3`. Dividing means subtracting many times.
 
 :::{warning} The loop that never ends
 If you forget the line `servings -= 3`, the condition is always true and the program never finishes. In the terminal you stop it with **Ctrl + C**.
@@ -222,7 +222,7 @@ If you forget the line `servings -= 3`, the condition is always true and the pro
 
 ### 7 · Leaving halfway through
 
-A `for` with nothing in it, `for {`, goes around forever. To get out of it there's `break`. Here the orders double every time, 32, 64…, in a `uint8`, which as you know only goes up to 255.
+A `for` with nothing after it, `for {`, goes around forever. To get out of it there's `break`. Here the orders double every time, 32, 64…, in a `uint8`, which as you know only goes up to 255.
 
 :::{tip} Predict
 Will it ever end?
@@ -282,7 +282,7 @@ Twelve trays, each with 4 croquetas and 3 empanadillas.
 
 Why does it work? Whatever divides 48 and 36 also divides what is left when you take 36 away from 48, which is 12. So the problem “48 and 36” has the same answer as “36 and 12”, which is smaller.
 
-Euclid did it by subtracting, over and over. With the remainder you save many passes: you've already seen that dividing is subtracting.
+Euclid did it by subtracting, over and over. With the remainder you save many passes: you've already seen that dividing means subtracting.
 
 ::::{div}
 :class: afondo
@@ -298,7 +298,7 @@ if remainder := 17 % 5; remainder != 0 {
 
 You'll see it all the time from chapter 12 on, with errors.
 
-**A `switch` with nothing in it.** `switch {`, on its own, is a chain of `else if` laid out better: each `case` has its own condition.
+**A `switch` with nothing after it.** `switch {`, on its own, is a tidier way to write a chain of `else if`: each `case` has its own condition.
 
 **Leaving two loops at once.** `break` only leaves the loop it's in. To leave the outer one too, you give it a name:
 
@@ -332,8 +332,8 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. Python also looks at the whole 
 
 ## Connections
 
-- **Math.** Euclid's loop is in book VII of his *Elements*. And there are three-line loops that nobody knows whether they always end: the one in exercise 6 has gone decades without an answer.
-- **Security.** In 2014, iPhones and Macs stopped checking properly who they were talking to when they connected to a secure page. The cause was [a repeated line](https://www.imperialviolet.org/2014/02/22/applebug.html) after an `if` in C without braces: the first one was inside the `if`, and the second one, outside. In Go braces are required, and there the slip jumps out at you.
+- **Math.** Euclid's loop is in book VII of his *Elements*. And for some three-line loops, nobody knows whether they always end: the one in exercise 6 has gone decades without an answer.
+- **Security.** In 2014 it was discovered that iPhones and Macs weren't properly checking who they were talking to when they connected to a secure page. The cause was [a repeated line](https://www.imperialviolet.org/2014/02/22/applebug.html) after an `if` in C without braces: the first one was inside the `if`, and the second one was outside. In Go braces are required, and with them the slip jumps out at you.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
@@ -346,7 +346,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. Python also looks at the whole 
 
 ## What is still missing
 
-Euclid's loop works with 48 and 36. What if you now want the greatest common divisor of 100 and 75? And of ten more pairs? You're not going to copy the three lines every time. You need to give them a **name**, and to be able to say: “do that thing of Euclid's, now with these two”.
+Euclid's loop works with 48 and 36. What if you now want the greatest common divisor of 100 and 75? What about ten more pairs? You're not going to copy the three lines every time. You need to give them a **name**, and to be able to say: “do that Euclid thing, now with these two”.
 
 ## Exercises
 
@@ -362,9 +362,9 @@ Euclid's loop works with 48 and 36. What if you now want the greatest common div
    (e) for i := 5; i < 5; i++ {
    ```
 
-3. **Order matters.** In the program at the door, someone changes the order and asks `people <= 6` first. Which people are sent to the wrong place, and where?
+3. **Order matters.** In the program at the door, someone changes the order and asks `people <= 6` first. Which people are sent to the wrong place, and where do they end up?
 
-4. **The times table.** Write the 7 times table, from 1 to 10, with lines like `7 x 3 = 21`.
+4. **The times table.** Print the 7 times table, from 1 to 10, with lines like `7 x 3 = 21`.
 
 5. **Gauss.** Add up the numbers from 1 to 100 with a loop. (Gauss, they say, only needed $\tfrac{100 \cdot 101}{2}$.)
 
@@ -380,7 +380,7 @@ Euclid's loop works with 48 and 36. What if you now want the greatest common div
    }
    ```
 
-8. **FizzBuzz.** For the numbers from 1 to 15, print `Fizz` if it's a multiple of 3, `Buzz` if it's a multiple of 5, `FizzBuzz` if it's a multiple of both, and the number in all other cases. Do it with a `switch` with nothing in it.
+8. **FizzBuzz.** For the numbers from 1 to 15, print `Fizz` if it's a multiple of 3, `Buzz` if it's a multiple of 5, `FizzBuzz` if it's a multiple of both, and the number in all other cases. Do it with a `switch` with nothing after it.
 ::::
 
 ## Answers
