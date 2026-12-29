@@ -296,8 +296,8 @@ hora⟹hour
 abrir⟹open
 "no es un número:"⟹"not a number:"
 "no hay %s en la carta"⟹"no %s on the menu"
-"solo quedan "⟹"only "
-" de "⟹" left of "
+"solo quedan "⟹"we only have "
+" de "⟹" "
 "no está en la carta"⟹"not on the menu"
 "dos"⟹"two"
 "salto"⟹"skipping"
@@ -415,7 +415,7 @@ todas⟹all
 "caliente:"⟹"hot:"
 "fría:"⟹"cold:"
 "las dos cocinas han acabado"⟹"both kitchens are done"
-"dejo"⟹"I leave"
+"dejo"⟹"putting down"
 "la repisa está llena:"⟹"the shelf is full:"
 "espera"⟹"waits"
 "cocina: listo"⟹"kitchen: ready"
@@ -1115,3 +1115,4 @@ fuente⟹source
 "siete"⟹"seven"
 "mensajes <- \"Ana: uno\"\n\tmensajes <- \"Ana: dos\"\n\tmensajes <- \"Ana: tres\""⟹"messages <- \"Ana: one\"\n\tmessages <- \"Ana: two\"\n\tmessages <- \"Ana: three\""
 "\nEjercicio 8: cien mil goroutines esperando"⟹"\nExercise 8: a hundred thousand goroutines waiting"
+[12] ag⟹so

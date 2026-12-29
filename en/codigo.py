@@ -122,7 +122,10 @@ def fragmento(es, en):
         t = "\n".join(x[margen:] for x in t.split("\n"))
         return re.sub(r"^(?: {4})+", lambda m: "\t" * (len(m[0]) // 4), t, flags=re.M) if espacios else t
     if gofmt(tabuladores(es)) != tabuladores(es) or not (nuevo := gofmt(tabuladores(en))):
-        return None
+        a, b = es.split("\n\n"), en.split("\n\n")
+        if len(a) == 1 or len(a) != len(b):
+            return None
+        return "\n\n".join(fragmento(x, y) or y for x, y in zip(a, b))
     if espacios:
         nuevo = re.sub(r"^\t+", lambda m: "    " * len(m[0]), nuevo, flags=re.M)
     return "\n".join(" " * margen + x if x else x for x in nuevo.split("\n"))
