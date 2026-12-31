@@ -56,7 +56,6 @@ En inglés están ya corregidas (ver `en/diferencias.txt`), salvo las que dicen 
 - `lab/instrumenta`: si una función sin nombre va en una sola línea, como `wg.Go(func() { cocinar(i) })`, el laboratorio no sabe ponerle los avisos: escribe `func() { _lab_P(); cocinar(i) _lab_P(); }`, sin el punto y coma, y no hay pasos, solo la salida. Repartida en tres líneas, funciona.
 - `lab/instrumenta` y `widgets/laboratorio.mjs`: el límite son 3000 avisos, no 3000 pasos: un bucle de 5000 vueltas se corta en el paso 2001, y el mensaje dice «se dibujan los 3000 primeros».
 - Cabecera de la web en español: se sale entre 1 y 173 px con ventanas de 640 a 840 px, y 7 px a 320 (medido con Chromium). En inglés no se sale.
-- `.github/workflows/publicar.yml`: no tiene el paso «Mapa del sitio», y `sitemap.xml` y `robots.txt` llevan `http://pre.render` en lugar de la dirección de la web.
 
 ## De matiz (en inglés, igual)
 
