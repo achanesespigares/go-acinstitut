@@ -353,7 +353,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. In all three, you don't kill a 
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"rust","ruta":"/capitulos/hilos","texto":"In Rust, join waits for a thread, and a channel comes to an end when there's nobody left on the other side. Letting a thread know that it should stop is done by hand."}
+{"libro":"rust","ruta":"/chapters/threads","texto":"In Rust, join waits for a thread, and a channel comes to an end when there's nobody left on the other side. Letting a thread know that it should stop is done by hand."}
 ]}
 ```
 

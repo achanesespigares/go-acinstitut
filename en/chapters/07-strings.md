@@ -265,7 +265,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. Python counts letters; Rust and
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
 {"libro":"c","ruta":"/chapters/strings","texto":"A string ends where a 0 byte appears, and nobody keeps track of its length."},
-{"libro":"rust","ruta":"/capitulos/trozos","texto":"String, which is yours, and &str, a borrowed slice: also in UTF-8."},
+{"libro":"rust","ruta":"/chapters/slices","texto":"String, which is yours, and &str, a borrowed slice: also in UTF-8."},
 {"libro":"python","ruta":"/chapters/strings","texto":"Strings that count letters: len(\"jamón\") gives 5."}
 ]}
 ```

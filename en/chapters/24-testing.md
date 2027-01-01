@@ -388,9 +388,9 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"rust","ruta":"/capitulos/pruebas","texto":"In Rust, cargo test, and Clippy, the red pencil in the margin."},
+{"libro":"rust","ruta":"/chapters/testing","texto":"In Rust, cargo test, and Clippy, the red pencil in the margin."},
 {"libro":"python","ruta":"/chapters/testing-and-debugging","texto":"In Python, testing and debugging: assert, unittest and the tracebacks of the errors."},
-{"libro":"haskell","ruta":"/capitulos/quickcheck","texto":"In Haskell, QuickCheck: properties with made-up inputs, the ancestor of fuzzing."},
+{"libro":"haskell","ruta":"/chapters/quickcheck","texto":"In Haskell, QuickCheck: properties with made-up inputs, the ancestor of fuzzing."},
 {"libro":"c","ruta":"/chapters/testing","texto":"In C there's nothing built in: you put the tests together by hand."}
 ]}
 ```

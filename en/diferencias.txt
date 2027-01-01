@@ -1,7 +1,7 @@
 # Lo que se ha adaptado en vez de traducir, y por qué. Formato de compara.py: «archivo inglés | qué | por qué».
 # Con «qué» = una de las cuentas de compara.py (cifras, párrafos…), esa cuenta deja de comprobarse en ese capítulo; con «texto», solo se anota.
 # «Corregido un error del original» quiere decir que el español sigue igual: están todos en erratas-original.md.
-00-how-to-read.md | texto | Se dice que lo que GitHub vuelve a comprobar en cada cambio es la edición original, en español. Los libros de la colección que no están en inglés llevan «(in Spanish)».
+00-how-to-read.md | texto | Se dice que lo que GitHub vuelve a comprobar en cada cambio es la edición original, en español.
 01-compiling.md | cifras | Corregido un error del original: lo de `7 / 2.0` con variables está en el capítulo 2, no en el 3. Y «una» sin número en una frase.
 01-compiling.md | texto | Se quita que los mensajes del compilador están en inglés, y su traducción. Corregido un error del original: el planificador no reparte el trabajo entre las goroutines, sino que decide cuál trabaja en cada momento.
 02-variables.md | texto | «Tapar» una variable es «shadow», que es como se dice en inglés, y en el visualizador, «hidden». Corregido un error del original: una constante sin tipo casi no tiene límite (el compilador de Go se para en 512 bits).

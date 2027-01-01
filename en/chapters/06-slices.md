@@ -256,9 +256,9 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. Watch out for the fourth row: i
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
 {"libro":"c","ruta":"/chapters/arrays","texto":"Arrays without a length and without checks: sales + 4 is just an address."},
-{"libro":"rust","ruta":"/capitulos/trozos","texto":"A &[T] slice is also a window, and Rust keeps an eye on who can change it."},
+{"libro":"rust","ruta":"/chapters/slices","texto":"A &[T] slice is also a window, and Rust keeps an eye on who can change it."},
 {"libro":"python","ruta":"/chapters/going-through-lists","texto":"Lists, where a slice is a copy."},
-{"libro":"haskell","ruta":"/capitulos/listas","texto":"Lists that don't change: adding means making another one."}
+{"libro":"haskell","ruta":"/chapters/lists","texto":"Lists that don't change: adding means making another one."}
 ]}
 ```
 

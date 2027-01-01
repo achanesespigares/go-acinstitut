@@ -273,7 +273,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"rust","ruta":"/capitulos/prestar","texto":"In Rust there's no collector: each value has an owner, and it's freed when the owner is done. The compiler checks it."}
+{"libro":"rust","ruta":"/chapters/borrowing","texto":"In Rust there's no collector: each value has an owner, and it's freed when the owner is done. The compiler checks it."}
 ]}
 ```
 

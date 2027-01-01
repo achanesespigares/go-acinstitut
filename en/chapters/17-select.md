@@ -333,7 +333,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. In Go, waiting for several thin
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"rust","ruta":"/capitulos/hilos","texto":"Threads and mpsc channels in Rust, which has no select in its standard library."}
+{"libro":"rust","ruta":"/chapters/threads","texto":"Threads and mpsc channels in Rust, which has no select in its standard library."}
 ]}
 ```
 

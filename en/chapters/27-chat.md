@@ -402,7 +402,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"rust","ruta":"/capitulos/hilos","texto":"In Rust, threads and mpsc channels: several hand over, one receives, like the room."},
+{"libro":"rust","ruta":"/chapters/threads","texto":"In Rust, threads and mpsc channels: several hand over, one receives, like the room."},
 {"libro":"python","ruta":"/chapters/dictionaries","texto":"In Python, dictionaries: the list of who is there, with names."}
 ]}
 ```

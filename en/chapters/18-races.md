@@ -405,7 +405,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. Rust won't let a data race comp
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"rust","ruta":"/capitulos/hilos","texto":"A Mutex that wraps the data, Arc to share it, and atomics: in Rust, a data race doesn't compile."}
+{"libro":"rust","ruta":"/chapters/threads","texto":"A Mutex that wraps the data, Arc to share it, and atomics: in Rust, a data race doesn't compile."}
 ]}
 ```
 

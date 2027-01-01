@@ -330,7 +330,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. In Go, `strconv.Atoi("4z")` on 
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"rust","ruta":"/capitulos/option","texto":"Option and Result: the package that may turn up empty or with a note explaining why, and the ?."},
+{"libro":"rust","ruta":"/chapters/option","texto":"Option and Result: the package that may turn up empty or with a note explaining why, and the ?."},
 {"libro":"python","ruta":"/chapters/exceptions","texto":"Exceptions that go up on their own until somebody catches them with try."}
 ]}
 ```

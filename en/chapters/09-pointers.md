@@ -253,7 +253,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. In Python, every variable is al
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
 {"libro":"c","ruta":"/chapters/pointers","texto":"Pointers you can do math with, and the address of something that has already been erased."},
-{"libro":"rust","ruta":"/capitulos/prestar","texto":"Borrowing instead of pointing: the compiler makes sure the address is still good."},
+{"libro":"rust","ruta":"/chapters/borrowing","texto":"Borrowing instead of pointing: the compiler makes sure the address is still good."},
 {"libro":"python","ruta":"/chapters/variables-assignment","texto":"Names that point to objects, without & or *."}
 ]}
 ```

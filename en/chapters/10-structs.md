@@ -376,7 +376,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. In Python, `b = a` doesn't copy
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
 {"libro":"c","ruta":"/chapters/struct","texto":"The same fields and the same padding, but without methods."},
-{"libro":"rust","ruta":"/capitulos/struct","texto":"&self looks, &mut self changes and self takes the card: three receivers."},
+{"libro":"rust","ruta":"/chapters/structs","texto":"&self looks, &mut self changes and self takes the card: three receivers."},
 {"libro":"python","ruta":"/chapters/classes","texto":"Classes with self, where a card is never copied on its own."}
 ]}
 ```

@@ -238,7 +238,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. Since Python 3.7, a dictionary 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
 {"libro":"c","ruta":"/chapters/hash-tables","texto":"The hash table built by hand: the function, the buckets and the collisions."},
-{"libro":"rust","ruta":"/capitulos/colecciones","texto":"HashMap, which also uses a Swiss table internally."},
+{"libro":"rust","ruta":"/chapters/collections","texto":"HashMap, which also uses a Swiss table internally."},
 {"libro":"python","ruta":"/chapters/dictionaries","texto":"Dictionaries that remember the order in which the keys arrived."}
 ]}
 ```

@@ -350,7 +350,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. All three pass values from one 
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"rust","ruta":"/capitulos/hilos","texto":"mpsc channels between threads: the value you send now belongs to whoever receives it, and the compiler checks it."}
+{"libro":"rust","ruta":"/chapters/threads","texto":"mpsc channels between threads: the value you send now belongs to whoever receives it, and the compiler checks it."}
 ]}
 ```
 

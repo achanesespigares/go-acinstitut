@@ -422,7 +422,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"rust","ruta":"/capitulos/hilos","texto":"In Rust, the channel in the standard library is mpsc: many senders, a single receiver. To merge several inputs, each thread takes a clone of the sender."}
+{"libro":"rust","ruta":"/chapters/threads","texto":"In Rust, the channel in the standard library is mpsc: many senders, a single receiver. To merge several inputs, each thread takes a clone of the sender."}
 ]}
 ```
 

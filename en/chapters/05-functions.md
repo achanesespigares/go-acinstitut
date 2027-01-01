@@ -305,8 +305,8 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. In Python, 1000 is the default 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
 {"libro":"c","ruta":"/chapters/functions","texto":"A function returns only one thing: for two, you have to pass it addresses."},
-{"libro":"rust","ruta":"/capitulos/funciones","texto":"The same stack of frames, and two results in a tuple."},
-{"libro":"haskell","ruta":"/capitulos/recursion","texto":"No loops: here recursion is the way to repeat."},
+{"libro":"rust","ruta":"/chapters/functions","texto":"The same stack of frames, and two results in a tuple."},
+{"libro":"haskell","ruta":"/chapters/recursion","texto":"No loops: here recursion is the way to repeat."},
 {"libro":"python","ruta":"/chapters/functions","texto":"Parameters with default values and with names, which Go doesn't have."}
 ]}
 ```

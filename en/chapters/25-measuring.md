@@ -383,9 +383,9 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"rust","ruta":"/capitulos/medir","texto":"In Rust, measuring: the stopwatch, the optimizer that throws the calculation away and the profile with callgrind."},
+{"libro":"rust","ruta":"/chapters/measuring","texto":"In Rust, measuring: the stopwatch, the optimizer that throws the calculation away and the profile with callgrind."},
 {"libro":"c","ruta":"/chapters/performance","texto":"In C, performance with the cache: measuring misses with Cachegrind."},
-{"libro":"haskell","ruta":"/capitulos/medir","texto":"In Haskell, measuring with laziness in the way: you have to force what you're timing."}
+{"libro":"haskell","ruta":"/chapters/measuring","texto":"In Haskell, measuring with laziness in the way: you have to force what you're timing."}
 ]}
 ```
 

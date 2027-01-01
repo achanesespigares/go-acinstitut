@@ -295,7 +295,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"rust","ruta":"/capitulos/hilos","texto":"In Rust, each thread from the standard library is a system thread (1:1 model): the one who decides who works is the operating system, not a scheduler of its own."}
+{"libro":"rust","ruta":"/chapters/threads","texto":"In Rust, each thread from the standard library is a system thread (1:1 model): the one who decides who works is the operating system, not a scheduler of its own."}
 ]}
 ```
 

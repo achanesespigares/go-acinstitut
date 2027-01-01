@@ -300,10 +300,10 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. The row with the decimals is th
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"rust","ruta":"/capitulos/expresiones","texto":"The same wrapping around, but here it's a panic, and there is a different function for each thing you may want."},
+{"libro":"rust","ruta":"/chapters/expressions","texto":"The same wrapping around, but here it's a panic, and there is a different function for each thing you may want."},
 {"libro":"c","ruta":"/chapters/expressions","texto":"Going too far with a signed integer doesn't wrap around: it's lawless territory."},
-{"libro":"haskell","ruta":"/capitulos/tipos","texto":"Two integers to choose from: `Int`, which wraps around, and `Integer`, which never runs out."},
-{"libro":"sage","ruta":"/capitulos/exacto-aproximado","texto":"Exact numbers: a third is a third, and one tenth plus two tenths is three."}
+{"libro":"haskell","ruta":"/chapters/types","texto":"Two integers to choose from: `Int`, which wraps around, and `Integer`, which never runs out."},
+{"libro":"sage","ruta":"/chapters/exact-and-approximate","texto":"Exact numbers: a third is a third, and one tenth plus two tenths is three."}
 ]}
 ```
 

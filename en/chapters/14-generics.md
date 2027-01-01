@@ -300,8 +300,8 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. In Python, the types in square 
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"rust","ruta":"/capitulos/traits","texto":"Generics with traits, and a copy of the code for each type: monomorphization."},
-{"libro":"haskell","ruta":"/capitulos/clases","texto":"Type classes: Go's constraints, thirty years earlier."},
+{"libro":"rust","ruta":"/chapters/traits","texto":"Generics with traits, and a copy of the code for each type: monomorphization."},
+{"libro":"haskell","ruta":"/chapters/classes","texto":"Type classes: Go's constraints, thirty years earlier."},
 {"libro":"c","ruta":"/chapters/qsort","texto":"Without generics: qsort sorts anything with void* and a size, and nobody checks the type."}
 ]}
 ```

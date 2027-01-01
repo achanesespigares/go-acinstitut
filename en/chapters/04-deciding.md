@@ -337,9 +337,9 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. Python also looks at the whole 
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"rust","ruta":"/capitulos/decidir","texto":"Here an `if` also has a value: you can store it in a variable."},
+{"libro":"rust","ruta":"/chapters/deciding","texto":"Here an `if` also has a value: you can store it in a variable."},
 {"libro":"c","ruta":"/chapters/deciding-and-repeating","texto":"The `switch` that doesn't stop on its own, and the `=` that compiles where a `==` should have been."},
-{"libro":"haskell","ruta":"/capitulos/decidir","texto":"A language without loops: to repeat, a function calls itself."},
+{"libro":"haskell","ruta":"/chapters/deciding","texto":"A language without loops: to repeat, a function calls itself."},
 {"libro":"python","ruta":"/chapters/loops","texto":"The same loops, with indentation instead of braces."}
 ]}
 ```

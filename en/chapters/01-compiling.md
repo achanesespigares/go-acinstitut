@@ -266,9 +266,9 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. In Go, `7 / 2.0` gives 3.5 beca
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
 {"libro":"c","ruta":"/chapters/compiling","texto":"The same path, with GCC, and the four stages between the text and the executable."},
-{"libro":"rust","ruta":"/capitulos/compilar","texto":"A compiler that takes longer and checks much more: a takeoff checklist, item by item."},
+{"libro":"rust","ruta":"/chapters/compiling","texto":"A compiler that takes longer and checks much more: a takeoff checklist, item by item."},
 {"libro":"cpp","texto":"The giant programs that took 45 minutes to compile were written in C++. Here you see why."},
-{"libro":"haskell","ruta":"/capitulos/ghci","texto":"The other extreme: a language in which printing to the terminal is a very serious matter."}
+{"libro":"haskell","ruta":"/chapters/ghci","texto":"The other extreme: a language in which printing to the terminal is a very serious matter."}
 ]}
 ```
 

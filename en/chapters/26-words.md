@@ -470,8 +470,8 @@ The output of all three is the same, character by character. Checked with Go 1.2
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
 {"libro":"c","ruta":"/chapters/words","texto":"In C, the same project: reading the file by hand, a hash table that grows and freeing it all."},
-{"libro":"rust","ruta":"/capitulos/palabras","texto":"In Rust, translating the program from C, without copies and with two threads."},
-{"libro":"haskell","ruta":"/capitulos/palabras","texto":"In Haskell, the same book counted with pure functions."},
+{"libro":"rust","ruta":"/chapters/words","texto":"In Rust, translating the program from C, without copies and with two threads."},
+{"libro":"haskell","ruta":"/chapters/words","texto":"In Haskell, the same book counted with pure functions."},
 {"libro":"python","ruta":"/chapters/dictionaries","texto":"In Python, dictionaries, and Counter for counting."}
 ]}
 ```

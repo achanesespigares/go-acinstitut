@@ -424,7 +424,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. In Python, a chair on the bill 
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"rust","ruta":"/capitulos/traits","texto":"The license: in Rust you have to say that a type has it, with impl."},
+{"libro":"rust","ruta":"/chapters/traits","texto":"The license: in Rust you have to say that a type has it, with impl."},
 {"libro":"python","ruta":"/chapters/classes-in-depth","texto":"Polymorphism with inheritance: different classes that answer to the same method."},
 {"libro":"julia","ruta":"/chapters/multiple-dispatch","texto":"Which method is called depending on the type of all the arguments, not just the first one."}
 ]}

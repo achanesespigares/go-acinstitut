@@ -426,9 +426,9 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97.
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"rust","ruta":"/capitulos/modulos","texto":"In Rust, what can be seen from outside is marked with pub, and Cargo places the orders."},
+{"libro":"rust","ruta":"/chapters/modules","texto":"In Rust, what can be seen from outside is marked with pub, and Cargo places the orders."},
 {"libro":"python","ruta":"/chapters/modules","texto":"In Python a module is a file, and its code runs the first time it's imported."},
-{"libro":"haskell","ruta":"/capitulos/modulos","texto":"In Haskell the module's header lists what it exports, and Cabal brings in what comes from outside."}
+{"libro":"haskell","ruta":"/chapters/modules","texto":"In Haskell the module's header lists what it exports, and Cabal brings in what comes from outside."}
 ]}
 ```
 

@@ -297,7 +297,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. In Python, `[f() for f in [lamb
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"rust","ruta":"/capitulos/closures","texto":"Closures that ask for permission: borrowed, borrowed to change it, or their own, with move."},
+{"libro":"rust","ruta":"/chapters/closures","texto":"Closures that ask for permission: borrowed, borrowed to change it, or their own, with move."},
 {"libro":"python","ruta":"/chapters/functions-as-values","texto":"Functions you can pass, store and return, and lambda for the one-line ones."}
 ]}
 ```

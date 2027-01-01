@@ -294,9 +294,9 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. Three answers to the same quest
 {"hilos":[
 {"libro":"c","ruta":"/chapters/variables","texto":"Every value takes up bytes, and here nobody washes the bowls: a variable without a value holds whatever was there before."},
 {"libro":"python","ruta":"/chapters/variables-assignment","texto":"Here there are no bowls, only labels: the same name can be stuck to a number today and to a string tomorrow."},
-{"libro":"rust","ruta":"/capitulos/variables","texto":"A variable that, unless you say otherwise, can't vary."},
+{"libro":"rust","ruta":"/chapters/variables","texto":"A variable that, unless you say otherwise, can't vary."},
 {"libro":"cpp","texto":"It inherits C's bowls, and adds `constexpr`: calculations done before the program runs."},
-{"libro":"haskell","ruta":"/capitulos/nombres","texto":"Nothing varies here: there isn't even an `=` that changes a value."}
+{"libro":"haskell","ruta":"/chapters/names","texto":"Nothing varies here: there isn't even an `=` that changes a value."}
 ]}
 ```
 

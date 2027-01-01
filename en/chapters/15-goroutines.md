@@ -313,7 +313,7 @@ Checked with Go 1.27, Python 3.13 and Rust 1.97. In Python, an exception in a th
 
 ```{anywidget} ../widgets/hilo.mjs
 {"hilos":[
-{"libro":"rust","ruta":"/capitulos/hilos","texto":"Operating system threads, and a compiler that won't let you share what can't be shared."},
+{"libro":"rust","ruta":"/chapters/threads","texto":"Operating system threads, and a compiler that won't let you share what can't be shared."},
 {"libro":"julia","ruta":"/chapters/parallelism","texto":"Tasks and threads to use every processor in a big calculation."}
 ]}
 ```
